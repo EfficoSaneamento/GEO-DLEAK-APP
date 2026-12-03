@@ -11,6 +11,12 @@ relatórios e bonificação.
 > Este repositório tem **só código e configuração**: nenhuma senha, token ou chave de API.
 > Quem só tiver o código **não acessa os dados**.
 
+## Site publicado
+
+**https://efficosaneamento.github.io/GEO-DLEAK-APP/** → botão "Abrir o GEO D.LEAK" (`geo-dleak/`).
+É o pacote do botão *Download* do Experience Builder, com um portão de login (`geo-dleak/ajustes/login.js`):
+o app só aparece depois do login na conta ArcGIS da Effico. A página **Bonificação não vai para o site**.
+
 ## Estrutura
 
 | Pasta | O que tem |

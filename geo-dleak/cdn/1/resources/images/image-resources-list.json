@@ -1,0 +1,28 @@
+{
+  "1753818760510": {
+    "originalName": "logo_effico.png",
+    "fileName": "1753818760510.png",
+    "size": 9045,
+    "url": "${appResourceUrl}/images/widget_7/1753818760510.png",
+    "created": 1753818760510,
+    "resourcesPrefix": "images/widget_7",
+    "referredIds": [],
+    "originId": "1753818760510",
+    "fileFormat": "image/png",
+    "originalWidth": 1080,
+    "originalHeight": 288
+  },
+  "1780408195908": {
+    "originalName": "Effico Saneamento (verde espinafre).png.png",
+    "fileName": "1780408195908.png",
+    "size": 44812,
+    "url": "${appResourceUrl}/images/widget_7/1780408195908.png",
+    "created": 1780408195908,
+    "resourcesPrefix": "images/widget_7",
+    "referredIds": [],
+    "originId": "1780408195908",
+    "fileFormat": "image/png",
+    "originalWidth": 3091,
+    "originalHeight": 800
+  }
+}

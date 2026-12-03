@@ -11,7 +11,8 @@ camada.json
 validacao.json
 # ambiente
 node_modules/
-dist/
+# dist só é ignorado no código-fonte; no site (geo-dleak/) ele é o app compilado e precisa ir
+/widgets/**/dist/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
