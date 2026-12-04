@@ -54,7 +54,7 @@
         "LARGE": "layout_55"
       },
       "isDefault": false,
-      "isVisible": false,
+      "isVisible": true,
       "label": "Indicadores",
       "header": true,
       "footer": false,
@@ -8870,6 +8870,9 @@
       "page_19": []
     },
     {
+      "page_11": []
+    },
+    {
       "page_14": []
     },
     {
@@ -8883,9 +8886,6 @@
     },
     {
       "page_8": []
-    },
-    {
-      "page_11": []
     }
   ],
   "customTheme": {

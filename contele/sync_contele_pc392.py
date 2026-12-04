@@ -1,31 +1,16 @@
-# %% [markdown]
-# # Sincronização Contele Fleet → ArcGIS (PC 392)
-# Busca a **posição atual dos veículos** das equipes no Contele Fleet (servidor oficial `cgv-prd-mcp-api.contele.io`,
-# ferramenta `obter_posicao_atual`) e grava no ArcGIS Online:
-# - **Veículos – posição atual**: um ponto por veículo, com placa, motorista, ignição, velocidade e horário da posição.
-#   Cor: verde = ligado, azul = desligado, cinza = sem comunicação (ou posição com mais de `HORAS_SEM_SINAL` horas);
-# - **Veículos – trajeto**: histórico das posições, guardado por `MANTER_DIAS` dias.
-#
-# Na primeira execução cria as camadas, compartilha com os grupos do mapa do app e coloca a camada no mapa PC 392.
-# **Agendar:** neste Notebook → *Tarefas* → *Criar tarefa* → repetir a cada 15 minutos.
-#
-# ⚠ A chave fica só aqui (Notebook privado). Não compartilhe este Notebook.
-
-# %%
 # ======== CONFIGURAÇÃO ========
-CONTELE_KEY = "COLE_AQUI_A_CHAVE_DO_CONTELE_FLEET"   # x-api-key
-WEBMAP_ID = "699d64937a184cf89462f290d1a8e6c7"         # mapa PC 392 usado pelo app
+CONTELE_KEY = "COLE_AQUI_A_CHAVE_DO_CONTELE_FLEET"   
+WEBMAP_ID = "699d64937a184cf89462f290d1a8e6c7"         
 TAG = "pc392-contele"
-MANTER_DIAS = 30           # histórico do trajeto
-HORAS_SEM_SINAL = 3        # posição mais antiga que isso = "sem comunicação"
-# Só os veículos do PC 392: a conta do Contele tem a frota toda da Effico. Os veículos são nomeados com o contrato
-# ("TJO6E54 - PC 392"), então o filtro é pelo nome. Em 03/12/2026 eram 5: TJO6E54, TXB9E39, SVW0F56, UAZ7I57, TYS9E58.
-CONTRATO = "392"          # vazio = todos os veículos
-PLACAS = []               # opcional: placas extras para incluir mesmo sem "PC 392" no nome
-GRUPO_VEICULOS = ""        # opcional: grupo de veículos do Contele (hoje a conta não tem grupos)
+MANTER_DIAS = 30          
+HORAS_SEM_SINAL = 3        
+
+CONTRATO = "392"          
+PLACAS = []               
+GRUPO_VEICULOS = ""        
 MCP_URL = "https://cgv-prd-mcp-api.contele.io/mcp"
 
-# %%
+
 import json
 import datetime as dt
 
@@ -168,7 +153,7 @@ def contele_posicoes(chave, sessao_http, grupo=""):
         hh = dict(h, **({"mcp-session-id": sid} if sid else {}))
         r = sessao_http.post(MCP_URL, data=json.dumps(corpo), headers=hh, timeout=90)
         if r.status_code in (401, 403):
-            raise SystemExit(f"O Contele Fleet recusou a chave (HTTP {r.status_code}). Confira CONTELE_KEY.")
+            raise RuntimeError(f"O Contele Fleet recusou a chave (HTTP {r.status_code}): token vencido ou errado. Gere outro no Contele, cole em CONTELE_KEY e salve.")
         r.raise_for_status()
         msgs = [json.loads(l[5:]) for l in r.text.splitlines() if l.startswith("data:")] or ([r.json()] if r.text.strip() else [])
         return msgs, r.headers.get("mcp-session-id") or sid
@@ -178,7 +163,7 @@ def contele_posicoes(chave, sessao_http, grupo=""):
         msgs, _ = rpc({"jsonrpc": "2.0", "id": n, "method": "tools/call", "params": {"name": nome, "arguments": args}}, sid)
         res = (msgs[-1] if msgs else {}).get("result", {})
         if res.get("isError"):
-            raise SystemExit(f"Erro do Contele Fleet ({nome}): " + json.dumps(res)[:300])
+            raise RuntimeError(f"Erro do Contele Fleet ({nome}): " + json.dumps(res)[:300])
         return res.get("structuredContent") or json.loads(res["content"][0]["text"])
     dados = ferramenta("obter_posicao_atual", {}, 2)
     if grupo:
@@ -186,7 +171,7 @@ def contele_posicoes(chave, sessao_http, grupo=""):
         lista = next((v for v in (gs.values() if isinstance(gs, dict) else []) if isinstance(v, list)), gs if isinstance(gs, list) else [])
         g = next((x for x in lista if str(x.get("name") or x.get("group_name") or "").strip().lower() == grupo.strip().lower()), None)
         if not g:
-            raise SystemExit(f"Grupo de veículos \"{grupo}\" não encontrado no Contele.")
+            raise RuntimeError(f"Grupo de veículos \"{grupo}\" não encontrado no Contele.")
         vs = ferramenta("buscar_veiculos", {"group_id": g.get("id") or g.get("group_id"), "limit": 500}, 4)
         lv = next((v for v in (vs.values() if isinstance(vs, dict) else []) if isinstance(v, list)), vs if isinstance(vs, list) else [])
         dados["_ids_grupo"] = {str(v.get("id") or v.get("vehicle_id")) for v in lv}
@@ -198,8 +183,8 @@ def executar():
     from arcgis.gis import GIS
     from arcgis.features import FeatureLayerCollection
 
-    if "COLE_AQUI" in CONTELE_KEY:
-        raise SystemExit("Preencha CONTELE_KEY na célula de configuração.")
+    if "COLE_AQUI" in CONTELE_KEY or not CONTELE_KEY.strip():
+        raise RuntimeError("Falta a chave do Contele: cole em CONTELE_KEY e SALVE o Notebook (a tarefa agendada roda a versão salva).")
     gis = GIS("home")
     agora = dt.datetime.now(dt.timezone.utc)
 
@@ -295,5 +280,7 @@ def executar():
     trajeto_lyr.delete_features(where=f"posicao_em < timestamp '{limite}'")
     print("Pronto:", agora.astimezone(dt.timezone(dt.timedelta(hours=-3))).strftime("%d/%m/%Y %H:%M"))
 
-if "COLE_AQUI" not in CONTELE_KEY:
+# Sempre executa no Notebook (lá __name__ == "__main__"). Sem a chave, dá ERRO de propósito:
+# assim a tarefa agendada aparece como "falhou" no histórico, em vez de "sucesso" sem fazer nada.
+if __name__ == "__main__":
     executar()

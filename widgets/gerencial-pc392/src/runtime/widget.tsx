@@ -106,6 +106,12 @@ const CSS = `
 .gpc-tip .r i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
 .gpc-legm{display:flex;gap:14px;font-size:11px;color:${T.muted};flex-wrap:wrap}
 .gpc-legm i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.gpc-legb{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:11px;color:${T.muted};margin:6px 0 8px;padding:6px 8px;background:#f7f9fb;border-radius:6px}
+.gpc-legb>b{color:${T.text};font-weight:600;margin-right:2px}
+.gpc-legb i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.gpc-legb .esc{display:inline-block;width:70px;height:10px;border-radius:3px;vertical-align:-1px;margin:0 5px}
+.gpc-legc{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:3px 14px;font-size:11px;color:${T.muted};margin:8px 0 2px;padding:8px 10px;background:#f7f9fb;border-radius:6px}
+.gpc-legc b{color:${T.text}}
 
 /* destaques e rankings */
 .gpc-ins{display:flex;flex-direction:column;gap:10px}
@@ -164,6 +170,12 @@ function useLargura (ref: React.RefObject<HTMLElement>) {
 const passo = (max: number) => { const bruto = max / 4; const p = Math.pow(10, Math.floor(Math.log10(Math.max(bruto, 1)))); return ([1, 2, 2.5, 5, 10].find(k => k * p >= bruto) || 10) * p }
 const barra = (x: number, y: number, w: number, h: number) => { if (h <= 0) return ''; const r = Math.min(4, w / 2, h); return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z` }
 const Info = ({ t }: { t: string }) => <i className='gpc-i' title={t}>i</i>
+/** Legenda das cores de situação (as mesmas do mapa). Mostra só as situações presentes. */
+const LegSit = ({ temOS, presentes, titulo = 'Cores da barra:' }: { temOS: boolean, presentes?: { [k: string]: number }, titulo?: string }) => {
+  const rot = ROT_SIT(temOS)
+  const lista = ORDEM_SIT.filter(s => !presentes || presentes[s])
+  return <div className='gpc-legb'><b>{titulo}</b>{lista.map(s => <span key={s}><i style={{ background: COR_SIT[s] }} />{rot[s]}</span>)}<span>· largura = proporção</span></div>
+}
 const variacao = (a: number, b: number) => { if (!b) return null; const v = (a - b) / b * 100; return { v, txt: `${v >= 0 ? '▲' : '▼'} ${fmt(Math.abs(v), 0)}%`, cor: Math.abs(v) < 0.5 ? T.muted : v > 0 ? '#15803d' : T.red } }
 
 // ---------- gráfico mensal ----------
@@ -246,6 +258,11 @@ function TipoPorPlanta ({ r, onPlanta }: { r: Resumo, onPlanta: (nome: string) =
   const rgba = (h: string, a: number) => { const n = parseInt(h.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})` }
   return (
     <div style={{ overflowX: 'auto' }}>
+      <div className='gpc-legb'>
+        <b>Cor = tipo:</b>{tipos.map(t => <span key={t}><i style={{ background: corTipo(t), borderRadius: '50%' }} />{t}</span>)}
+        <span>· <b style={{ color: T.text }}>intensidade = quantidade:</b> 1<span className='esc' style={{ background: `linear-gradient(90deg, ${rgba('#64748b', 0.12)}, ${rgba('#64748b', 0.72)})` }} />{fmt(max)}</span>
+        <span>· “·” = nenhum</span>
+      </div>
       <table className='gpc-mx'>
         <thead><tr><th className='p'>Planta</th>{tipos.map(t => <th key={t}><span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', background: corTipo(t), marginRight: 4 }} />{t}</th>)}<th>Total</th></tr></thead>
         <tbody>{r.tipoPorPlanta.map(p => (
@@ -298,7 +315,8 @@ function ListaRuas ({ r, dim, onDim, sel, onSel, foco, onFoco }: { r: Resumo, di
         </span>
       </div>
       <input className='gpc-busca' placeholder={dim === 'ruas' ? 'Buscar rua…' : 'Buscar planta…'} value={busca} onChange={e => setBusca(e.target.value)} />
-      <div className='gpc-nota' style={{ margin: '-2px 0 6px' }}>{fmt(lista.length)} {nome}</div>
+      <div className='gpc-nota' style={{ margin: '-2px 0 6px' }}>{fmt(lista.length)} {nome} · número à direita = total de vazamentos</div>
+      <LegSit temOS={r.temOS} presentes={r.porSit} titulo='Situação:' />
       <div className='gpc-lista' ref={ref}>
         {!itens.length && <div className='gpc-nota'>{dim === 'plantas' ? 'A camada não tem o campo Planta preenchido.' : 'Sem dados no filtro atual.'}</div>}
         {lista.slice(0, 300).map(x => {
@@ -367,6 +385,21 @@ function TabelaMensal ({ mensal, meta, apontados }: { mensal: Mes[], meta: numbe
           </tr>
         </tbody>
       </table>
+      <div className='gpc-legc'>
+        <span><b>Apontados</b>: vazamentos encontrados pelas equipes no mês</span>
+        <span><b>vs mês ant.</b>: <span className='up'>▲</span> subiu / <span className='dn'>▼</span> caiu em relação ao mês anterior</span>
+        {meta > 0 && <span><b>% meta</b>: apontados ÷ meta mensal ({fmt(meta)})</span>}
+        <span><b>Confirm.</b>: confirmados pelo cliente (Sabesp)</span>
+        <span><b>Não conf.</b>: validados e não confirmados</span>
+        <span><b>Assertiv.</b>: confirmados ÷ apontados</span>
+        <span><b>Reparados</b>: com reparo registrado</span>
+        <span><b>Km</b>: extensão de rede percorrida</span>
+        <span><b>Vaz/km</b>: apontados ÷ km (densidade)</span>
+        <span><b>Relatórios</b>: relatórios diários entregues</span>
+        <span><b>Dias</b>: dias com trabalho registrado</span>
+        <span><b>Tipos apontados</b>: os 3 tipos mais comuns no mês</span>
+        <span><b>*</b>: mês em andamento (números parciais)</span>
+      </div>
     </div>
   )
 }
@@ -377,6 +410,7 @@ function Setores ({ r }: { r: Resumo }) {
   if (!r.setores.length) return <div className='gpc-nota'>A camada não tem o campo de subsetor de abastecimento.</div>
   return (
     <div className='gpc-st'>
+      <LegSit temOS={r.temOS} presentes={r.porSit} titulo='Situação dos vazamentos:' />
       {r.setores.map(s => {
         const pend = s.confirmados - s.reparados
         return (
@@ -562,6 +596,14 @@ const Widget = (props: AllWidgetProps<any>) => {
                 </div>
 
                 <Funil r={resumo} />
+                <div className='gpc-legb' style={{ gridColumn: 'span 12', margin: '-4px 0 0' }}>
+                  <b>Como ler:</b>
+                  <span>cada cartão é uma etapa do vazamento (apontado → com OS → confirmado → reparado)</span>
+                  <span>· <b style={{ color: T.text }}>→ %</b> = quanto passou da etapa anterior para a seguinte</span>
+                  <span>· a cor da borda do cartão é a mesma do mapa</span>
+                  <span>· <b style={{ color: '#15803d' }}>▲</b>/<b style={{ color: T.red }}>▼</b> = variação do último mês vs o anterior</span>
+                  <span>· <i className='gpc-i' style={{ fontStyle: 'normal' }}>i</i> = passe o mouse para a explicação</span>
+                </div>
 
                 <div className='gpc-main'>
                   <div className='gpc-card gpc-mapa'>
@@ -592,6 +634,7 @@ const Widget = (props: AllWidgetProps<any>) => {
                     <span className='gpc-legm'>
                       <span><i style={{ background: S.total }} />Apontados</span><span><i style={{ background: S.confirmado }} />Confirmados</span>
                       {meta > 0 && <span><i style={{ background: 'transparent', borderTop: `2px dashed ${T.text}`, height: 0, borderRadius: 0, width: 14 }} />Meta</span>}
+                      <span><i style={{ background: `repeating-linear-gradient(45deg, ${S.total} 0 3px, #fff 3px 5px)` }} />Mês em andamento (parcial)</span>
                     </span>
                   </div>
                   <div className='gpc-exp'>
@@ -606,11 +649,13 @@ const Widget = (props: AllWidgetProps<any>) => {
                 <div className='gpc-card gpc-w4' style={{ gridColumn: 'span 4' }}>
                   <div className='gpc-h'><b>Destaques</b><small>gerados a partir dos dados</small></div>
                   <div className='gpc-ins'>{destaques(resumo, meta).map(([ic, txt], i) => <div className='gpc-in' key={i}><span className='ic'>{ic}</span><span>{txt}</span></div>)}</div>
+                  <div className='gpc-legb'><b>Ícones:</b><span>◷ mês atual</span><span>▲▼ variação</span><span>⌖ rua</span><span>! atenção</span><span>◆ tipo</span><span>▦ setor</span></div>
                 </div>
 
                 <div className='gpc-card gpc-w4' style={{ gridColumn: 'span 4' }}>
                   <div className='gpc-h'><b>Por tipo de vazamento<Info t='Onde o indício foi apontado (campo "Indício apontado em": Rede, Ramal, Registro…). UVV/VV é outra classificação e não entra aqui (vai no Excel).' /></b><small>qtd · %</small></div>
                   <Ranking itens={resumo.porTipo} total={resumo.apontados} cor={corTipo} />
+                  <div className='gpc-legb'><b>Legenda:</b><span>número = vazamentos do tipo</span><span>· % = parte do total apontado</span><span>· barra = comparada ao tipo com mais vazamentos</span><span>· a cor de cada tipo é a mesma no mapa e nas tabelas</span></div>
                 </div>
                 <div className='gpc-card gpc-w8' style={{ gridColumn: 'span 8' }}>
                   <div className='gpc-h'><b>Por setor<Info t='Subsetor de abastecimento informado no apontamento (Santana, Freguesia do Ó, Pirituba…).' /></b><small>{fmt(resumo.setores.length)} setores no filtro</small></div>
