@@ -8054,13 +8054,41 @@
           "mainDataSourceId": "dataSource_2-19905731c2e-layer-12-19905731fb9-layer-13",
           "rootDataSourceId": "dataSource_2",
           "fields": [
-            "objectid",
             "data_rel_v",
+            "vaz_confirmado",
+            "vaz_repaarado",
+            "tipo_vaz",
+            "subsetor_abastecimento_v",
+            "Local_vaz",
+            "planta_v",
+            "objectid",
             "endereco_vaz",
             "Num_imovel_vaz",
-            "tipo_vaz",
-            "vaz_confirmado",
-            "vaz_repaarado"
+            "num_os",
+            "status_os"
+          ]
+        },
+        {
+          "dataSourceId": "dataSource_2-19905731c2e-layer-12-19905731fba-layer-15",
+          "mainDataSourceId": "dataSource_2-19905731c2e-layer-12-19905731fba-layer-15",
+          "rootDataSourceId": "dataSource_2",
+          "fields": [
+            "data_relatorio",
+            "lider_tecnico",
+            "ligacao_total",
+            "objectid"
+          ]
+        },
+        {
+          "dataSourceId": "dataSource_2-19905731c2e-layer-12-19905731fba-layer-14",
+          "mainDataSourceId": "dataSource_2-19905731c2e-layer-12-19905731fba-layer-14",
+          "rootDataSourceId": "dataSource_2",
+          "fields": [
+            "data_rel_r",
+            "km_percorrido",
+            "lider_tecnico_r",
+            "objectid",
+            "diametro_rede"
           ]
         }
       ]
