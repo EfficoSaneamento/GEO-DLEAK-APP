@@ -219,7 +219,7 @@
         "SMALL": "layout_83"
       },
       "isDefault": false,
-      "isVisible": true,
+      "isVisible": false,
       "label": "Monitoramento",
       "header": true,
       "footer": false,
@@ -243,7 +243,7 @@
         "SMALL": "layout_85"
       },
       "isDefault": false,
-      "isVisible": true,
+      "isVisible": false,
       "label": "Veículos",
       "header": true,
       "footer": false,
@@ -252,6 +252,30 @@
         "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\"><path fill=\"#000\" d=\"M3.2 4.2h9.6L14.6 8v3.2h-1.1a2 2 0 0 0-3.9 0H6.4a2 2 0 0 0-3.9 0H1.4V8zM4 5.4 3 7.6h4.3V5.4zm4.6 0v2.2H13l-1-2.2zM4.5 10.4a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4zm7 0a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z\"/></svg>",
         "properties": {
           "filename": "Veiculos",
+          "color": "var(--ref-palette-neutral-1100)",
+          "inlineSvg": true,
+          "isUploaded": false
+        }
+      }
+    },
+    "page_23": {
+      "id": "page_23",
+      "mode": "FIT_WINDOW",
+      "type": "NORMAL",
+      "layout": {
+        "LARGE": "layout_86",
+        "SMALL": "layout_87"
+      },
+      "isDefault": false,
+      "isVisible": true,
+      "label": "Visão Executiva",
+      "header": true,
+      "footer": false,
+      "bodyBackgroundColor": "#0a1520",
+      "icon": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\"><rect x=\"1\" y=\"2\" width=\"14\" height=\"10\" rx=\"1.5\" fill=\"none\" stroke=\"#000\" stroke-width=\"1.3\"/><path d=\"M5 14.5h6M8 12v2.5\" stroke=\"#000\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><circle cx=\"8\" cy=\"7\" r=\"2\" fill=\"#000\"/></svg>",
+        "properties": {
+          "filename": "VisaoExecutiva",
           "color": "var(--ref-palette-neutral-1100)",
           "inlineSvg": true,
           "isUploaded": false
@@ -2063,6 +2087,72 @@
         "0": {
           "type": "WIDGET",
           "widgetId": "widget_115",
+          "bbox": {
+            "left": "0%",
+            "top": "0%",
+            "width": "100%",
+            "height": "100%",
+            "right": "0%",
+            "bottom": "0%"
+          },
+          "setting": {
+            "autoProps": {
+              "left": false,
+              "right": false,
+              "top": false,
+              "bottom": false,
+              "width": "STRETCH",
+              "height": "STRETCH"
+            },
+            "lockParent": false,
+            "hCenter": false,
+            "vCenter": false
+          }
+        }
+      },
+      "order": [
+        "0"
+      ]
+    },
+    "layout_86": {
+      "type": "FIXED",
+      "content": {
+        "0": {
+          "type": "WIDGET",
+          "widgetId": "widget_116",
+          "bbox": {
+            "left": "0%",
+            "top": "0%",
+            "width": "100%",
+            "height": "100%",
+            "right": "0%",
+            "bottom": "0%"
+          },
+          "setting": {
+            "autoProps": {
+              "left": false,
+              "right": false,
+              "top": false,
+              "bottom": false,
+              "width": "STRETCH",
+              "height": "STRETCH"
+            },
+            "lockParent": false,
+            "hCenter": false,
+            "vCenter": false
+          }
+        }
+      },
+      "order": [
+        "0"
+      ]
+    },
+    "layout_87": {
+      "type": "FIXED",
+      "content": {
+        "0": {
+          "type": "WIDGET",
+          "widgetId": "widget_116",
           "bbox": {
             "left": "0%",
             "top": "0%",
@@ -8311,7 +8401,7 @@
           "abrirOS": "page_20",
           "validar": "page_20",
           "programacao": "page_14",
-          "monitoramento": "page_21"
+          "monitoramento": "page_23"
         },
         "programacaoUrl": ""
       },
@@ -8442,6 +8532,50 @@
       "label": "Veículos (Contele)",
       "id": "widget_115",
       "config": {}
+    },
+    "widget_116": {
+      "uri": "widgets/visao-executiva-pc392/",
+      "version": "1.0.0",
+      "label": "Visão Executiva (modo TV)",
+      "id": "widget_116",
+      "useDataSourcesEnabled": true,
+      "config": {
+        "calculo": {
+          "metodo": "viabilidade",
+          "fonte": "Viabilidade Técnica P.607-26 (aba CALC REC VPR_DV)",
+          "cd": 0.6,
+          "pressaoMca": 52.35,
+          "dnRede": 0.005,
+          "dnRamal": 0.002,
+          "dnCavalete": 0.001,
+          "diasVisivel": 7,
+          "diasNaoVisivel": 9,
+          "tarifaM3": null
+        },
+        "tourSeg": 10,
+        "tourAutomatico": false
+      },
+      "useDataSources": [
+        {
+          "dataSourceId": "dataSource_2-19905731c2e-layer-12-19905731fb9-layer-13",
+          "mainDataSourceId": "dataSource_2-19905731c2e-layer-12-19905731fb9-layer-13",
+          "rootDataSourceId": "dataSource_2",
+          "fields": [
+            "objectid",
+            "data_rel_v",
+            "endereco_vaz",
+            "Num_imovel_vaz",
+            "Local_vaz",
+            "vaz_confirmado",
+            "vaz_repaarado",
+            "medicao_vaz",
+            "EditDate",
+            "planta_v",
+            "subsetor_abastecimento_v",
+            "tipo_vaz"
+          ]
+        }
+      ]
     }
   },
   "widgetsManifest": {},
@@ -8943,6 +9077,9 @@
   "pageStructure": [
     {
       "page_0": []
+    },
+    {
+      "page_23": []
     },
     {
       "page_21": []

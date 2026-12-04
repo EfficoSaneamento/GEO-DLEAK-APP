@@ -1,6 +1,8 @@
 import { React, type AllWidgetProps, DataSourceComponent, type DataSource } from 'jimu-core'
 import { T, S, FONTE, fmt, buscar, atualizarCamada, dataBR, vazio, nomeDe, type Fonte } from 'widgets/shared-code/pc392'
 import { MapaPC392, SVG_CANO_QUEBRADO, SVG_CANO_REMENDADO } from 'widgets/shared-code/mapa-pc392'
+import { calcular, editDateValido, periodosIgnorar, PADRAO_VIAB } from 'widgets/shared-code/volume-pc392'
+export { PADRAO_VIAB }
 
 // Central de Monitoramento (no estilo do Falcão): indicadores, avisos de vazamento de REDE e mapa com
 // cano quebrado (em alerta) / cano remendado (reparado). Atualiza sozinho a cada 2 minutos.
@@ -16,7 +18,6 @@ import { MapaPC392, SVG_CANO_QUEBRADO, SVG_CANO_REMENDADO } from 'widgets/shared
 const CAMPOS = ['objectid', 'data_rel_v', 'endereco_vaz', 'Num_imovel_vaz', 'Local_vaz', 'vaz_confirmado', 'vaz_repaarado', 'medicao_vaz', 'tipo_vaz', 'EditDate', 'planta_v', 'subsetor_abastecimento_v']
 const WEBMAP = '699d64937a184cf89462f290d1a8e6c7'
 const ATUALIZA_MS = 120000
-const FATOR: { [u: string]: number } = { 'L/h': 0.001, 'L/min': 0.06, 'm3/h': 1, 'm3/dia': 1 / 24 } // -> m³/h
 
 interface Aviso { id: number, estado: 'alerta' | 'ok', quando: any, detectado: any, end: string, num: string, tipo: string, planta: string, setor: string }
 const svgUrl = (s: string) => `data:image/svg+xml;utf8,${encodeURIComponent(s)}`
@@ -71,65 +72,8 @@ const CSS = `
 @media (max-width:620px){.mon-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.mon-mapa{display:none}}
 `
 
-/** Método da Viabilidade Técnica P.607-26 (aba "CALC REC VPR_DV"), por vazamento:
- *  vazão Q (m³/h) = Cd · (π/4 · DN²) · √(2·9,8·H) · 3600   — orifício; DN pelo tipo (rede 5 mm, ramal 2 mm, cavalete 1 mm)
- *  volume = Q × 24 h × duração (visível 7 dias = 1 conhecimento + 1 locação + 5 reparo; não visível 9 dias = 1 + 1 + 7)
- *  desperdiçado = soma dos encontrados · recuperado = soma dos reparados. R$ = volume × tarifa (quando houver tarifa). */
-export const PADRAO_VIAB = { metodo: 'viabilidade', cd: 0.6, pressaoMca: 52.35, dnRede: 0.005, dnRamal: 0.002, dnCavalete: 0.001, diasVisivel: 7, diasNaoVisivel: 9, tarifaM3: null as number | null }
-const vazaoOrificio = (dn: number, h: number, cd: number) => cd * (Math.PI / 4) * dn * dn * Math.sqrt(2 * 9.8 * h) * 3600
-function calcularViabilidade (f: Fonte, cfg: any) {
-  const p = { ...PADRAO_VIAB, ...cfg }
-  const ehSim = (c: string, v: any) => !vazio(v) && (String(v).toLowerCase() === 'sim' || nomeDe(f, c, v).toLowerCase() === 'sim')
-  let desperdicado = 0; let recuperado = 0; let semTipo = 0; const porTipo = { rede: 0, ramal: 0, cavalete: 0 }
-  f.linhas.forEach(l => {
-    const tipo = nomeDe(f, 'Local_vaz', l.Local_vaz)
-    if (/fraude/i.test(tipo)) return // fraude não é vazamento físico
-    const grupo = /cavalete/i.test(tipo) ? 'cavalete' : /rede/i.test(tipo) ? 'rede' : 'ramal' // ramal, colar de tomada e sem tipo = ramal
-    if (!/ramal|colar|rede|cavalete/i.test(tipo)) semTipo++
-    porTipo[grupo]++
-    const dn = grupo === 'rede' ? p.dnRede : grupo === 'cavalete' ? p.dnCavalete : p.dnRamal
-    const visivel = /^vv$/i.test(nomeDe(f, 'tipo_vaz', l.tipo_vaz).trim()) // VV = visível; UVV/sem informação = não visível
-    const vol = vazaoOrificio(dn, p.pressaoMca, p.cd) * 24 * (visivel ? p.diasVisivel : p.diasNaoVisivel)
-    desperdicado += vol
-    if (ehSim('vaz_repaarado', l.vaz_repaarado)) recuperado += vol
-  })
-  const tarifa = Number(p.tarifaM3) > 0 ? Number(p.tarifaM3) : null
-  return { desperdicado, recuperado, valorReal: tarifa ? desperdicado * tarifa : null, receita: tarifa ? recuperado * tarifa : null, tarifa, semVazao: 0, semTipo, metodo: 'viabilidade', p, porTipo }
-}
-
-// Cargas em massa (ex.: importação da planilha de OS) mudam o EditDate de muitos registros de uma vez.
-// config.editDateIgnorar = [[inicioMs, fimMs], …]: EditDate dentro desses períodos não conta como data de reparo.
-let PERIODOS_IGNORAR: Array<[number, number]> = []
-const editDateValido = (v: any): number | null => {
-  const t = Number(v); if (!t) return null
-  return PERIODOS_IGNORAR.some(([a, b]) => t >= a && t <= b) ? null : t
-}
-
-/** Cálculo de volume e valores (só roda quando config.calculo estiver completo). */
-function calcular (f: Fonte, cfg: any): any {
-  if (cfg?.metodo === 'viabilidade') return calcularViabilidade(f, cfg)
-  const unidade = cfg?.unidade; const metodo = cfg?.metodo; const tarifa = Number(cfg?.tarifaM3)
-  if (!FATOR[unidade] || !['mensal', 'tempoReal'].includes(metodo) || !(tarifa > 0)) return null
-  const padrao: { [t: string]: number } = cfg?.vazaoPadraoM3h || {}
-  const agora = Date.now(); const H = 3600000
-  let desperdicado = 0; let recuperado = 0; let semVazao = 0
-  const ehSim = (c: string, v: any) => !vazio(v) && (String(v).toLowerCase() === 'sim' || nomeDe(f, c, v).toLowerCase() === 'sim')
-  f.linhas.forEach(l => {
-    const tipo = nomeDe(f, 'Local_vaz', l.Local_vaz)
-    const med = Number(l.medicao_vaz)
-    const vazao = med > 0 ? med * FATOR[unidade] : (Number(padrao[tipo]) || 0) // m³/h
-    if (!vazao) { semVazao++; return }
-    const det = Number(l.data_rel_v) || agora
-    const reparado = ehSim('vaz_repaarado', l.vaz_repaarado)
-    const rep = reparado ? (editDateValido(l.EditDate) || agora) : agora
-    desperdicado += vazao * Math.max(0, rep - det) / H
-    if (reparado) recuperado += metodo === 'mensal' ? vazao * 720 : vazao * Math.max(0, agora - rep) / H
-  })
-  return { desperdicado, recuperado, valorReal: desperdicado * tarifa, receita: recuperado * tarifa, tarifa, semVazao, metodo }
-}
-
 const Widget = (props: AllWidgetProps<any>) => {
-  PERIODOS_IGNORAR = Array.isArray(props.config?.editDateIgnorar) ? props.config.editDateIgnorar.filter((x: any) => Array.isArray(x) && x.length === 2).map((x: any) => [Number(x[0]), Number(x[1])] as [number, number]) : []
+  const ignorar = React.useMemo(() => periodosIgnorar(props.config?.editDateIgnorar), [props.config?.editDateIgnorar])
   const uds: any[] = (props.useDataSources as any) || []
   const webmap = props.config?.webmapItemId || WEBMAP
   const dsRef = React.useRef<DataSource | null>(null)
@@ -168,20 +112,20 @@ const Widget = (props: AllWidgetProps<any>) => {
       .map(({ l, tipo }) => {
         const ok = ehSim('vaz_repaarado', l.vaz_repaarado)
         return {
-          id: l.objectid, estado: ok ? 'ok' as const : 'alerta' as const, quando: ok ? (editDateValido(l.EditDate) || l.data_rel_v) : l.data_rel_v, detectado: l.data_rel_v,
+          id: l.objectid, estado: ok ? 'ok' as const : 'alerta' as const, quando: ok ? (editDateValido(l.EditDate, ignorar) || l.data_rel_v) : l.data_rel_v, detectado: l.data_rel_v,
           end: vazio(l.endereco_vaz) ? 'Endereço não informado' : String(l.endereco_vaz).trim(), num: vazio(l.Num_imovel_vaz) ? '' : String(l.Num_imovel_vaz),
           tipo, planta: vazio(l.planta_v) ? '' : String(l.planta_v), setor: nomeDe(fonte, 'subsetor_abastecimento_v', l.subsetor_abastecimento_v)
         }
       })
       .sort((a, b) => Number(b.quando || 0) - Number(a.quando || 0))
-  }, [fonte])
+  }, [fonte, ignorar])
 
   if (!uds.length) return <div className='mon'><style>{CSS}</style>Configure a camada OCORRÊNCIAS.</div>
 
   const total = fonte?.linhas.length ?? null
   const reparados = fonte ? fonte.linhas.filter(l => ehSim('vaz_repaarado', l.vaz_repaarado)).length : null
   const confirmados = fonte ? fonte.linhas.filter(l => ehSim('vaz_confirmado', l.vaz_confirmado)).length : null
-  const calc = fonte ? calcular(fonte, props.config?.calculo) : null
+  const calc = fonte ? calcular(fonte, props.config?.calculo, ignorar) : null
   const emAlerta = avisos.filter(a => a.estado === 'alerta').length
   const lista = avisos.filter(a => aba === 'todos' || a.estado === aba)
   const recente = (ms: any) => ms && Date.now() - Number(ms) < 48 * 3600000

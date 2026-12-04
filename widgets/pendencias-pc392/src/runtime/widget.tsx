@@ -114,7 +114,7 @@ const Widget = (props: AllWidgetProps<any>) => {
       )}
       {!faltam.length && <Cartao v={n.semOS} cor={S.semOS} titulo='Aguardando OS' sub='vazamentos sem OS ou devolvidos → Fluxo de OS' page={pag.abrirOS} />}
       {!faltam.length && <Cartao v={n.validar} cor={S.osAberta} titulo='Aguardando validação' sub='OS aberta, sem confirmação/reparo → Fluxo de OS' page={pag.validar} />}
-      {n.rede !== null && pag.monitoramento && <Cartao v={n.rede} cor={S.devolvido} titulo='⚠ Vazamentos de rede em alerta' sub='detectados e ainda não reparados → Monitoramento' page={pag.monitoramento} />}
+      {n.rede !== null && pag.monitoramento && <Cartao v={n.rede} cor={S.devolvido} titulo='⚠ Vazamentos de rede em alerta' sub='detectados e ainda não reparados → Visão Executiva' page={pag.monitoramento} />}
       {n.devolvidos !== null && <Cartao v={n.devolvidos} cor={S.devolvido} titulo='Devolvidos para nova OS' sub='precisam de uma nova OS → Fluxo de OS' page={pag.abrirOS} />}
       {progUrl && <Cartao v={n.hoje} cor={T.navy} titulo='Programadas para hoje' sub='equipes em campo hoje → Programação' page={pag.programacao} />}
       <button type='button' className='pdc-aj' onClick={() => setAjustar(true)} title='Lista as camadas do mapa, aponta duplicadas, traz redes/DN do Mapa de Despachante e deixa o mapa mais leve'>⚙ Ajustar camadas do mapa</button>

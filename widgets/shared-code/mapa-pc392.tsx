@@ -76,9 +76,11 @@ interface Props {
   onPonto?: (p: PontoClicado) => void
   onModo?: (m: 'sit' | 'tipo') => void
   monitor?: boolean // modo Central de Monitoramento: rede em alerta = cano quebrado, reparado = cano remendado
+  limpo?: boolean // modo TV: sem controles nem avisos sobre o mapa
+  onView?: (view: any) => void // mapa pronto: devolve a MapView (para desenhar outras coisas por cima)
 }
 
-export function MapaPC392 ({ webmap, temOS, ocWhere = '1=1', extWhere = '1=1', destaque = null, focoId = null, tipos = [], onPonto, onModo, monitor = false }: Props) {
+export function MapaPC392 ({ webmap, temOS, ocWhere = '1=1', extWhere = '1=1', destaque = null, focoId = null, tipos = [], onPonto, onModo, monitor = false, limpo = false, onView }: Props) {
   const div = React.useRef<HTMLDivElement>(null)
   const st = React.useRef<any>({})
   const [erro, setErro] = React.useState('')
@@ -90,6 +92,7 @@ export function MapaPC392 ({ webmap, temOS, ocWhere = '1=1', extWhere = '1=1', d
   const [ajustar, setAjustar] = React.useState(false)
   const [versao, setVersao] = React.useState(0) // recarrega o mapa depois de trazer camadas
   const cb = React.useRef(onPonto); cb.current = onPonto
+  const cbView = React.useRef(onView); cbView.current = onView
   const w = (x?: string) => (x && x !== '1=1' ? x : null)
 
   React.useEffect(() => {
@@ -102,7 +105,7 @@ export function MapaPC392 ({ webmap, temOS, ocWhere = '1=1', extWhere = '1=1', d
         st.current.view = view
         await view.when(); await map.loadAll()
         // camadas: setores, plantas, DM das redes e demais ficam na lista para ligar/desligar
-        try {
+        if (!limpo) try {
           const lista = new LayerList({ view, listItemCreatedFunction: (e: any) => { if (e.item.layer?.type !== 'group') e.item.panel = { content: 'legend', open: false } } })
           view.ui.add(new Expand({ view, content: lista, expandTooltip: 'Camadas do mapa', group: 'top-left' }), 'top-left')
         } catch (e) { /* lista de camadas indisponível */ }
@@ -138,7 +141,7 @@ export function MapaPC392 ({ webmap, temOS, ocWhere = '1=1', extWhere = '1=1', d
           const a = r?.features?.[0]?.attributes || {}
           cb.current?.({ oid, endereco: String(a.endereco_vaz || ''), planta: String(a.planta_v || '') })
         })
-        if (vivo) setPronto(true)
+        if (vivo) { setPronto(true); try { cbView.current?.(view) } catch (e) { /* ok */ } }
       })
       .catch((e: any) => { if (vivo) setErro(`Não foi possível abrir o mapa: ${e?.message || e}`) })
     return () => { vivo = false; try { st.current.hl?.remove() } catch (e) { /* ok */ } try { st.current.view?.destroy() } catch (e) { /* ok */ } }
@@ -209,14 +212,14 @@ export function MapaPC392 ({ webmap, temOS, ocWhere = '1=1', extWhere = '1=1', d
       <div className='mpc-v' ref={div} />
       {erro && <div className='mpc-msg'>{erro}</div>}
       {ajustar && <DiagnosticoMapa webmap={webmap} onFechar={mudou => { setAjustar(false); if (mudou) { setPronto(false); setVersao(v => v + 1) } }} />}
-      {pronto && semRef && (
+      {pronto && semRef && !limpo && (
         <div className='mpc-ref'>
           <button type='button' className='x' aria-label='Fechar' onClick={() => setSemRef(false)}>×</button>
           <span>Setores, plantas e DM das redes ainda não estão neste mapa.</span>
           <BotaoTrazerCamadas webmap={webmap} onFeito={() => { setPronto(false); setVersao(v => v + 1) }} />
         </div>
       )}
-      {pronto && (
+      {pronto && !limpo && (
         <div className='mpc-cam'>
           {!monitor && <div className='mpc-seg' role='group' aria-label='Colorir vazamentos por'>
             <button type='button' className={modo === 'sit' ? 'on' : ''} onClick={() => setModo('sit')}>Situação</button>

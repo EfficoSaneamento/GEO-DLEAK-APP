@@ -1,0 +1,15 @@
+{
+  "name": "visao-executiva-pc392",
+  "label": "Visão Executiva PC 392 (modo TV)",
+  "type": "widget",
+  "version": "1.0.0",
+  "exbVersion": "1.21.0",
+  "author": "Effico Saneamento",
+  "description": "Monitoramento de vazamentos de rede e veículos das equipes numa tela só, escura e com letras grandes, para TV.",
+  "copyright": "",
+  "license": "http://www.apache.org/licenses/LICENSE-2.0",
+  "dependency": ["jimu-arcgis"],
+  "defaultSize": { "width": 1600, "height": 900 },
+  "translatedLocales": ["en"],
+  "properties": { "hasSettingPage": false }
+}
