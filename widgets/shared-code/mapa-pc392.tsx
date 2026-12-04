@@ -4,6 +4,7 @@ import { T, S, FONTE } from './pc392'
 import { BotaoTrazerCamadas, ehCamadaReferencia } from './configurar'
 import { DiagnosticoMapa } from './diagnostico-mapa'
 import { Icone } from './ui-pc392'
+import { PNG_ALERTA, PNG_REPARADA, PNG_SETA } from './icones-pc392'
 
 // Mapa padrão dos widgets do PC 392 (Gerencial, Fluxo de OS): o mesmo mapa do app, com
 //  - vazamentos coloridos pela situação OU pelo tipo (Rede/Ramal/Registro… = campo Local_vaz);
@@ -22,18 +23,26 @@ export const corTipo = (nome: string) => (CORES_TIPO.find(([re]) => re.test(nome
 /** Ícones do monitoramento: cano quebrado (vazamento de rede em alerta) e cano remendado (reparado). */
 export const SVG_CANO_QUEBRADO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.5" fill="#fff" stroke="#dc2626" stroke-width="2"/><path d="M4.5 12.5h8.5l-1.6 2.2 1.6 2.3-1.2 1.5H4.5z" fill="#dc2626"/><path d="M27.5 12.5H19l1.6 2.2-1.6 2.3 1.2 1.5h7.3z" fill="#dc2626"/><path d="M14.4 7.6l1.6 2.6 1.6-2.6M12.4 9.4l1.6 1.6M19.6 9.4L18 11" stroke="#2563eb" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M16 19.2c-.9 1.4-1.6 2.4-1.6 3.4a1.6 1.6 0 0 0 3.2 0c0-1-.7-2-1.6-3.4z" fill="#2563eb"/></svg>'
 export const SVG_CANO_REMENDADO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.5" fill="#fff" stroke="#15803d" stroke-width="2"/><rect x="4.5" y="12.5" width="23" height="7" rx="1.2" fill="#15803d"/><rect x="12.8" y="10" width="6.4" height="12" rx="1.4" fill="#0f766e" stroke="#fff" stroke-width="1.2"/><circle cx="16" cy="12.6" r=".9" fill="#fff"/><circle cx="16" cy="19.4" r=".9" fill="#fff"/></svg>'
-const dataSvg = (svg: string) => `data:image/svg+xml;base64,${typeof btoa === 'function' ? btoa(svg) : ''}`
 
-/** Expressão Arcade do monitoramento: vazamento de REDE (tipo contém "rede") em alerta / reparado; demais em segundo plano. */
-function expressaoMonitor () {
-  return `
+/** Categoria de cada vazamento no modo monitoramento (Arcade). Descartado = cliente disse que não há vazamento (vaz_confirmado = não).
+ *  redeAlerta = rede não reparada e não descartada · redeOk · ramalAberto · ramalOk · outroAberto (cavalete e demais) · outroOk · descartado */
+const CATEGORIA_MONITOR = `
 function sim(c) { var v = $feature[c]; if (IsEmpty(v)) return false; var n = DomainName($feature, c); return Lower(Text(v)) == 'sim' || (!IsEmpty(n) && Lower(Text(n)) == 'sim') }
+function nao(c) { var v = $feature[c]; if (IsEmpty(v)) return false; var n = Lower(Text(DefaultValue(DomainName($feature, c), v))); return n == 'nao' || n == 'não' || Lower(Text(v)) == 'nao' }
 var n = DomainName($feature, 'Local_vaz'); var t = Lower(Text(IIf(IsEmpty(n), DefaultValue($feature.Local_vaz, ''), n)));
-var rede = Find('rede', t) > -1;
-if (rede && sim('vaz_repaarado')) return 'redeOk';
-if (rede) return 'redeAlerta';
-if (sim('vaz_repaarado')) return 'outroOk';
-return 'outro';`
+var rep = sim('vaz_repaarado');
+var cat = 'outroAberto';
+if (Find('rede', t) > -1) { cat = IIf(rep, 'redeOk', 'redeAlerta') }
+else if (Find('ramal', t) > -1 || Find('colar', t) > -1 || t == '') { cat = IIf(rep, 'ramalOk', 'ramalAberto') }
+else if (rep) { cat = 'outroOk' }
+if (!rep && nao('vaz_confirmado')) { cat = 'descartado' }
+`
+function expressaoMonitor () { return CATEGORIA_MONITOR + 'return cat;' }
+/** Tamanho (px) por categoria e escala: maior de perto, menor de longe. */
+function expressaoTamanho () {
+  return CATEGORIA_MONITOR + `
+var s = $view.scale; var k = IIf(s <= 4000, 1.45, IIf(s <= 15000, 1.2, IIf(s >= 120000, 0.75, 1)));
+return k * Decode(cat, 'redeAlerta', 40, 'redeOk', 22, 'ramalOk', 13, 'ramalAberto', 7, 'outroAberto', 6, 'outroOk', 6, 4);`
 }
 
 const hex = (h: string) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 1] }
@@ -152,14 +161,19 @@ export function MapaPC392 ({ webmap, temOS, ocWhere = '1=1', extWhere = '1=1', d
   React.useEffect(() => {
     if (!pronto || !st.current.oc) return
     const rot = ROT_SIT(temOS)
-    const pic = (svg: string, t: number) => ({ type: 'picture-marker', url: dataSvg(svg), width: t, height: t })
+    const png = (url: string, t: number) => ({ type: 'picture-marker', url, width: t, height: t })
+    const ponto = (cor: number[], t: number) => ({ type: 'simple-marker', size: t, color: cor, outline: { color: [255, 255, 255, 0.85], width: 0.6 } })
     const renderer = () => monitor
       ? { type: 'unique-value', valueExpression: expressaoMonitor(), valueExpressionTitle: 'Monitoramento', uniqueValueInfos: [
-          { value: 'redeAlerta', label: 'Vazamento de rede (em alerta)', symbol: pic(SVG_CANO_QUEBRADO, 24) },
-          { value: 'redeOk', label: 'Vazamento de rede reparado', symbol: pic(SVG_CANO_REMENDADO, 20) },
-          { value: 'outroOk', label: 'Outros reparados', symbol: { type: 'simple-marker', size: 5, color: [21, 128, 61, 0.55], outline: { color: [255, 255, 255, 0.8], width: 0.5 } } },
-          { value: 'outro', label: 'Outros vazamentos', symbol: { type: 'simple-marker', size: 5, color: [100, 116, 139, 0.45], outline: { color: [255, 255, 255, 0.8], width: 0.5 } } }
-        ], defaultSymbol: marcador('#94a3b8') }
+          { value: 'redeAlerta', label: 'Vazamento de rede em alerta', symbol: png(PNG_ALERTA, 40) },
+          { value: 'redeOk', label: 'Vazamento de rede reparado', symbol: png(PNG_REPARADA, 22) },
+          { value: 'ramalAberto', label: 'Ramal apontado', symbol: ponto([96, 165, 250, 0.9], 7) },
+          { value: 'ramalOk', label: 'Ramal reparado', symbol: png(PNG_SETA, 13) },
+          { value: 'outroAberto', label: 'Cavalete e outros (apontados)', symbol: ponto([148, 163, 184, 0.75], 6) },
+          { value: 'outroOk', label: 'Cavalete e outros (reparados)', symbol: ponto([34, 197, 94, 0.7], 6) },
+          { value: 'descartado', label: 'Não confirmado pelo cliente', symbol: ponto([120, 130, 140, 0.35], 4) }
+        ], defaultSymbol: marcador('#94a3b8'),
+        visualVariables: [{ type: 'size', valueExpression: expressaoTamanho(), valueExpressionTitle: 'Tamanho', stops: [{ value: 1, size: 1 }, { value: 200, size: 200 }] }] }
       : modo === 'sit'
       ? { type: 'unique-value', valueExpression: expressaoSit(temOS), valueExpressionTitle: 'Situação', uniqueValueInfos: (Object.keys(COR_SIT) as Sit[]).map(k => ({ value: k, label: rot[k], symbol: marcador(COR_SIT[k]) })), defaultSymbol: marcador('#94a3b8'), defaultLabel: 'Outros' }
       : { type: 'unique-value', valueExpression: "var n = DomainName($feature, 'Local_vaz'); return IIf(IsEmpty(n), DefaultValue($feature.Local_vaz, 'Não informado'), n)", valueExpressionTitle: 'Tipo de vazamento', uniqueValueInfos: tipos.map(t => ({ value: t, label: t, symbol: marcador(corTipo(t)) })), defaultSymbol: marcador('#94a3b8'), defaultLabel: 'Outros / não informado' }

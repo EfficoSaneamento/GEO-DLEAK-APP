@@ -8362,8 +8362,37 @@
           "dnCavalete": 0.001,
           "diasVisivel": 7,
           "diasNaoVisivel": 9,
-          "tarifaM3": 15.95,
-          "fonteTarifa": "ARSESP Deliberação 1.749/2025 (vigente 01/01/2026), tabela ON, Residencial 21 a 50 m³, água"
+          "tarifaM3": 6.98,
+          "tarifa": {
+            "valor": 6.98,
+            "categoria": "Valor de referência informado pela Effico",
+            "fonte": "Informado pelo usuário em 04/12/2026",
+            "vigencia": "a partir de 04/12/2026",
+            "historico": [
+              {
+                "valor": 2.18,
+                "categoria": "Residencial Social 11 a 20 m³ (simulação provisória)",
+                "fonte": "Especificação da Visão Executiva",
+                "alteradoEm": "2026-12-04",
+                "obs": "valor provisório de simulação, não aplicado"
+              },
+              {
+                "valor": 15.95,
+                "categoria": "Residencial 21 a 50 m³ (água)",
+                "fonte": "ARSESP Deliberação 1.749/2025, tabela ON",
+                "vigencia": "01/01/2026",
+                "alteradoEm": "2026-12-04",
+                "obs": "substituído"
+              },
+              {
+                "valor": 6.98,
+                "categoria": "Valor de referência informado pela Effico",
+                "fonte": "Informado pelo usuário",
+                "alteradoEm": "2026-12-04",
+                "obs": "em uso"
+              }
+            ]
+          }
         }
       },
       "useDataSources": [
@@ -8411,11 +8440,42 @@
           "dnCavalete": 0.001,
           "diasVisivel": 7,
           "diasNaoVisivel": 9,
-          "tarifaM3": 15.95,
-          "fonteTarifa": "ARSESP Deliberação 1.749/2025 (vigente 01/01/2026), tabela ON, Residencial 21 a 50 m³, água"
+          "tarifaM3": 6.98,
+          "tarifa": {
+            "valor": 6.98,
+            "categoria": "Valor de referência informado pela Effico",
+            "fonte": "Informado pelo usuário em 04/12/2026",
+            "vigencia": "a partir de 04/12/2026",
+            "historico": [
+              {
+                "valor": 2.18,
+                "categoria": "Residencial Social 11 a 20 m³ (simulação provisória)",
+                "fonte": "Especificação da Visão Executiva",
+                "alteradoEm": "2026-12-04",
+                "obs": "valor provisório de simulação, não aplicado"
+              },
+              {
+                "valor": 15.95,
+                "categoria": "Residencial 21 a 50 m³ (água)",
+                "fonte": "ARSESP Deliberação 1.749/2025, tabela ON",
+                "vigencia": "01/01/2026",
+                "alteradoEm": "2026-12-04",
+                "obs": "substituído"
+              },
+              {
+                "valor": 6.98,
+                "categoria": "Valor de referência informado pela Effico",
+                "fonte": "Informado pelo usuário",
+                "alteradoEm": "2026-12-04",
+                "obs": "em uso"
+              }
+            ]
+          },
+          "horizonteEvitadoDias": 365
         },
         "tourSeg": 10,
-        "tourAutomatico": false
+        "tourAutomatico": false,
+        "notifReparoSeg": 25
       },
       "useDataSources": [
         {
