@@ -17,5 +17,7 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 
-# Bonificação tem nomes de funcionários e regras de valores: só entra quando o repositório for PRIVADO
-widgets/bonificacao-pc392/
+# Bonificação: o código entra, mas a página, as regras e os nomes ficam num item do ArcGIS
+# (só organização). Se algum dia alguém trouxer a página de volta para o código, ela é barrada aqui:
+**/bonificacao-pc392/src/runtime/pagina.ts
+pagina-bonificacao.html

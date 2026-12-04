@@ -116,6 +116,29 @@
       },
       "bodyBackgroundColor": "#eef2f5"
     },
+    "page_17": {
+      "id": "page_17",
+      "mode": "FIT_WINDOW",
+      "type": "NORMAL",
+      "layout": {
+        "LARGE": "layout_70"
+      },
+      "isDefault": false,
+      "isVisible": true,
+      "label": "Bonificação",
+      "header": true,
+      "footer": false,
+      "bodyBackgroundColor": "#eef2f5",
+      "icon": {
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" viewBox=\"0 0 16 16\" stroke=\"#000\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m8 2 1.8 3.7 4 .6-2.9 2.8.7 4L8 11.2 4.4 13.1l.7-4L2.2 6.3l4-.6z\"/></svg>",
+        "properties": {
+          "filename": "Bonificação",
+          "color": "var(--ref-palette-neutral-1100)",
+          "inlineSvg": true,
+          "isUploaded": false
+        }
+      }
+    },
     "page_18": {
       "id": "page_18",
       "mode": "FIT_WINDOW",
@@ -1266,6 +1289,36 @@
             "lockParent": false,
             "hCenter": false,
             "vCenter": false
+          }
+        }
+      },
+      "order": [
+        "0"
+      ]
+    },
+    "layout_70": {
+      "type": "FIXED",
+      "content": {
+        "0": {
+          "type": "WIDGET",
+          "widgetId": "widget_102",
+          "bbox": {
+            "left": "0.0%",
+            "right": "0.0%",
+            "top": "0.0%",
+            "bottom": "0.0%",
+            "width": "100.0%",
+            "height": "100.0%"
+          },
+          "setting": {
+            "autoProps": {
+              "left": true,
+              "right": false,
+              "top": true,
+              "bottom": false
+            },
+            "vCenter": false,
+            "hCenter": false
           }
         }
       },
@@ -7934,6 +7987,16 @@
         }
       }
     },
+    "widget_102": {
+      "uri": "widgets/bonificacao-pc392/",
+      "version": "1.0.0",
+      "label": "Bonificação PC 392",
+      "id": "widget_102",
+      "config": {
+        "serviceUrl": "https://services6.arcgis.com/QJAp6nG4ishOkuMg/arcgis/rest/services/service_54092af3defc462aa66799c7dd2fb04b_form/FeatureServer/0",
+        "itemConteudo": "761cae48056447459b2f3a14eaeb3386"
+      }
+    },
     "widget_104": {
       "uri": "widgets/gerencial-pc392/",
       "version": "1.0.0",
@@ -8880,6 +8943,9 @@
     },
     {
       "page_13": []
+    },
+    {
+      "page_17": []
     },
     {
       "page_18": []

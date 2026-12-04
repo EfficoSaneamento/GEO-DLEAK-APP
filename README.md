@@ -15,13 +15,18 @@ relatórios e bonificação.
 
 **https://efficosaneamento.github.io/GEO-DLEAK-APP/** → botão "Abrir o GEO D.LEAK" (`geo-dleak/`).
 É o pacote do botão *Download* do Experience Builder, com um portão de login (`geo-dleak/ajustes/login.js`):
-o app só aparece depois do login na conta ArcGIS da Effico. A página **Bonificação não vai para o site**.
+o app só aparece depois do login na conta ArcGIS da Effico.
+
+**Bonificação:** o widget aqui é só um carregador. A página, as regras e os nomes ficam num item do ArcGIS
+compartilhado **só com a organização** (tag `pc392-bonificacao-conteudo`), lido com o login de quem abre.
+Sem login, ou sem conta na organização, nada aparece. Para mudar a Bonificação, edite a cópia-mestra
+(fora do Git) e rode `publicar_bonificacao_arcgis.py`, que atualiza o item.
 
 ## Estrutura
 
 | Pasta | O que tem |
 |---|---|
-| `widgets/` | Os widgets próprios (`*-pc392`) e o código compartilhado (`shared-code/`). O widget **Bonificação** não está aqui (tem nomes de funcionários); só entra quando o repositório for privado. |
+| `widgets/` | Os widgets próprios (`*-pc392`) e o código compartilhado (`shared-code/`). O widget **Bonificação** só carrega o conteúdo do ArcGIS depois do login (ver acima). |
 | `config/config.json` | Configuração do app (id 2): páginas, menu, widgets e fontes de dados. |
 | `contele/` | Notebook do ArcGIS que traz a posição dos veículos do **Contele Fleet** (a cada 15 min). |
 | `sync_os/` | Script que leva a gestão de OS da planilha gerencial para a camada (simulação → backup → piloto → gravação). |

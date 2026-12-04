@@ -1,0 +1,24 @@
+{
+  "name": "bonificacao-pc392",
+  "label": "Bonificação PC 392",
+  "type": "widget",
+  "version": "1.0.0",
+  "exbVersion": "1.21.0",
+  "author": "Effico Saneamento",
+  "description": "Painel de bonificação GE D.LEAK (PC 392), lendo a camada RELATÓRIOS direto do ArcGIS com o login do app. Substitui o site do GitHub.",
+  "copyright": "",
+  "license": "http://www.apache.org/licenses/LICENSE-2.0",
+  "dependency": [
+    "jimu-arcgis"
+  ],
+  "defaultSize": {
+    "width": 1200,
+    "height": 800
+  },
+  "translatedLocales": [
+    "en"
+  ],
+  "properties": {
+    "hasSettingPage": false
+  }
+}
