@@ -8362,7 +8362,8 @@
           "dnCavalete": 0.001,
           "diasVisivel": 7,
           "diasNaoVisivel": 9,
-          "tarifaM3": null
+          "tarifaM3": 15.95,
+          "fonteTarifa": "ARSESP Deliberação 1.749/2025 (vigente 01/01/2026), tabela ON, Residencial 21 a 50 m³, água"
         }
       },
       "useDataSources": [
@@ -8410,7 +8411,8 @@
           "dnCavalete": 0.001,
           "diasVisivel": 7,
           "diasNaoVisivel": 9,
-          "tarifaM3": null
+          "tarifaM3": 15.95,
+          "fonteTarifa": "ARSESP Deliberação 1.749/2025 (vigente 01/01/2026), tabela ON, Residencial 21 a 50 m³, água"
         },
         "tourSeg": 10,
         "tourAutomatico": false

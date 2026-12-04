@@ -5,6 +5,7 @@ import { MapaPC392, SVG_CANO_QUEBRADO, SVG_CANO_REMENDADO } from 'widgets/shared
 import { calcular, editDateValido, periodosIgnorar } from 'widgets/shared-code/volume-pc392'
 import { type Sit, type Veic, COR, ROT, urlCarro, haQuanto, hora, acharCamada, lerVeiculos, SYNC_ATRASADO_MIN } from 'widgets/shared-code/frota-pc392'
 import { Icone, Esqueleto, EstiloUI } from 'widgets/shared-code/ui-pc392'
+import { LOGO_EFFICOGIS_CLARO } from './logo-efficogis'
 
 // Visão Executiva (modo TV): Central de Monitoramento + Veículos numa tela só, escura, com letras grandes,
 // relógio e atualização automática (vazamentos a cada 2 min, veículos a cada 1 min). Botão de tela cheia e
@@ -21,15 +22,18 @@ const svgUrl = (s: string) => `data:image/svg+xml;utf8,${encodeURIComponent(s)}`
 
 interface Alerta { id: number, quando: number, end: string, setor: string, planta: string, tipo: string }
 
-const C = { bg: '#0a1520', painel: '#0f202c', borda: 'rgba(255,255,255,.09)', texto: '#e8eef3', fraco: '#8ea3b4', verde: '#4ade80', vermelho: '#f87171', ambar: '#fbbf24', azul: '#60a5fa' }
+// Identidade visual Effico: verde-petróleo escuro, verde Effico (#687c5a) e menta como destaque
+const C = { bg: '#0b1917', painel: '#12241f', borda: 'rgba(190,220,195,.11)', texto: '#eef3ee', fraco: '#9bb2a4', verde: '#7fd18b', vermelho: '#f87171', ambar: '#fbbf24', azul: '#3fd6b0', effico: '#8fae7a' }
 
 const CSS = `
-.vex{position:relative;height:100%;width:100%;background:${C.bg};color:${C.texto};font-family:"Segoe UI",Roboto,Arial,sans-serif;box-sizing:border-box;padding:clamp(8px,1vw,18px);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:clamp(8px,.9vw,16px);overflow:hidden}
+.vex{position:relative;height:100%;width:100%;background:radial-gradient(1100px 520px at -5% -10%,rgba(104,124,90,.32),transparent 60%),radial-gradient(900px 600px at 105% 110%,rgba(31,74,74,.45),transparent 60%),${C.bg};color:${C.texto};font-family:"Segoe UI",Roboto,Arial,sans-serif;box-sizing:border-box;padding:clamp(8px,1vw,18px);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:clamp(8px,.9vw,16px);overflow:hidden}
 .vex *{box-sizing:border-box}
 .vex-top{display:flex;align-items:center;gap:clamp(10px,1.4vw,28px)}
 .vex-marca{display:flex;align-items:center;gap:12px;min-width:0}
-.vex-marca .lg{width:clamp(34px,2.6vw,52px);height:clamp(34px,2.6vw,52px);border-radius:12px;background:linear-gradient(135deg,#1d4ed8,#0ea5e9);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(14px,1.1vw,22px);color:#fff;flex:none}
-.vex-marca h1{margin:0;font-size:clamp(17px,1.5vw,30px);font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.vex-marca .lg{height:clamp(38px,3.2vw,62px);width:auto;flex:none;display:block}
+.vex-marca .sep{width:1px;align-self:stretch;margin:4px 2px;background:linear-gradient(180deg,transparent,rgba(190,220,195,.35),transparent);flex:none}
+.vex-marca h1{margin:0;color:${C.texto};font-size:clamp(17px,1.5vw,30px);font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.vex-marca h1 b{color:${C.effico};font-weight:800}
 .vex-marca p{margin:2px 0 0;font-size:clamp(11px,.8vw,15px);color:${C.fraco};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vex-dir{margin-left:auto;display:flex;align-items:center;gap:clamp(10px,1.2vw,24px)}
 .vex-vivo{display:inline-flex;align-items:center;gap:8px;font-size:clamp(11px,.8vw,15px);color:${C.fraco};white-space:nowrap}
@@ -43,7 +47,7 @@ const CSS = `
 .vex-bt:hover{background:rgba(255,255,255,.12)}
 .vex-bt.on{border-color:${C.azul};color:${C.azul}}
 .vex-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,.8vw,16px)}
-.vex-k{background:${C.painel};border:1px solid ${C.borda};border-radius:14px;padding:clamp(10px,.9vw,18px) clamp(12px,1vw,20px);position:relative;overflow:hidden;min-width:0}
+.vex-k{background:linear-gradient(180deg,rgba(255,255,255,.025),transparent),${C.painel};border:1px solid ${C.borda};border-radius:14px;padding:clamp(10px,.9vw,18px) clamp(12px,1vw,20px);position:relative;overflow:hidden;min-width:0}
 .vex-k:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--c)}
 .vex-k .t{font-size:clamp(10px,.72vw,14px);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:${C.fraco};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vex-k .v{font-size:clamp(26px,2.7vw,58px);font-weight:700;line-height:1.08;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -54,15 +58,15 @@ const CSS = `
 .vex-k.alerta.pulsa{animation:vexa 2.4s infinite}
 @keyframes vexa{0%,100%{box-shadow:0 0 0 0 rgba(248,113,113,0)}50%{box-shadow:0 0 0 3px rgba(248,113,113,.35)}}
 .vex-corpo{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,26vw,520px);gap:clamp(8px,.8vw,16px);min-height:0}
-.vex-mapa{position:relative;border-radius:14px;overflow:hidden;border:1px solid ${C.borda};background:#0d1b26;min-height:0}
+.vex-mapa{position:relative;border-radius:14px;overflow:hidden;border:1px solid ${C.borda};background:#0f201d;min-height:0}
 .vex-mapa .mpc{height:100%}
-.vex-leg{position:absolute;left:12px;bottom:12px;z-index:3;background:rgba(10,21,32,.88);border:1px solid ${C.borda};border-radius:10px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:clamp(11px,.75vw,14px);max-width:calc(100% - 24px)}
+.vex-leg{position:absolute;left:12px;bottom:12px;z-index:3;background:rgba(11,25,23,.88);border:1px solid ${C.borda};border-radius:10px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:clamp(11px,.75vw,14px);max-width:calc(100% - 24px)}
 .vex-leg span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .vex-leg img{height:18px}
-.vex-foco{position:absolute;right:12px;top:12px;z-index:3;background:rgba(10,21,32,.92);border:1px solid rgba(248,113,113,.5);border-radius:12px;padding:10px 14px;max-width:min(420px,60%);font-size:clamp(12px,.85vw,16px)}
+.vex-foco{position:absolute;right:12px;top:12px;z-index:3;background:rgba(11,25,23,.92);border:1px solid rgba(248,113,113,.5);border-radius:12px;padding:10px 14px;max-width:min(420px,60%);font-size:clamp(12px,.85vw,16px)}
 .vex-foco .h{color:${C.vermelho};font-weight:700;font-size:.85em;letter-spacing:.06em;text-transform:uppercase}
-.vex-lado{display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(8px,.8vw,16px);min-height:0}
-.vex-p{background:${C.painel};border:1px solid ${C.borda};border-radius:14px;padding:clamp(10px,.9vw,16px);display:flex;flex-direction:column;min-height:0}
+.vex-lado{min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(8px,.8vw,16px);min-height:0}
+.vex-p{min-width:0;background:${C.painel};border:1px solid ${C.borda};border-radius:14px;padding:clamp(10px,.9vw,16px);display:flex;flex-direction:column;min-height:0}
 .vex-p h3{margin:0 0 8px;font-size:clamp(12px,.85vw,16px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:${C.fraco};display:flex;justify-content:space-between;align-items:center;gap:8px}
 .vex-p h3 small{font-weight:600;letter-spacing:0;text-transform:none;font-size:.9em}
 .vex-fr{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:hidden}
@@ -83,7 +87,7 @@ const CSS = `
 .vex-a .c{flex:1;min-width:0}
 .vex-a .l1{display:flex;justify-content:space-between;gap:8px;font-size:clamp(12px,.85vw,16px);font-weight:700}
 .vex-a .l1 span{font-weight:500;color:${C.fraco};font-size:.85em;white-space:nowrap}
-.vex-a .l2{font-size:clamp(11px,.78vw,15px);color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vex-a .l2{font-size:clamp(11px,.78vw,15px);color:#cfdcd3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vex-novo{font-size:10px;font-weight:800;color:#fff;background:${C.vermelho};border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:2px}
 .vex-ok{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;color:${C.verde};font-size:clamp(14px,1vw,20px);font-weight:600}
 .vex-msg{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;color:${C.fraco};font-size:clamp(12px,.85vw,16px);padding:12px;line-height:1.5}
@@ -113,7 +117,7 @@ const CSS = `
 .vex-sr{display:grid;grid-template-columns:clamp(26px,1.8vw,36px) minmax(120px,1.2fr) minmax(0,3fr) repeat(3,minmax(70px,.7fr));gap:clamp(8px,.8vw,16px);align-items:center;font-size:clamp(12px,.95vw,18px)}
 .vex-sr.h{font-size:clamp(10px,.72vw,13px);color:${C.fraco};text-transform:uppercase;letter-spacing:.06em;font-weight:700}
 .vex-sr .o{width:clamp(24px,1.7vw,34px);height:clamp(24px,1.7vw,34px);border-radius:8px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;font-weight:700;color:${C.fraco}}
-.vex-sr .o.top{background:${C.azul};color:#0a1520}
+.vex-sr .o.top{background:${C.azul};color:${C.bg}}
 .vex-sr .n{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vex-sr .b{height:clamp(10px,.8vw,16px);border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden;display:flex}
 .vex-sr .b span{height:100%}
@@ -189,7 +193,7 @@ function TelaEvolucao ({ mensal }: { mensal: MesV[] }) {
         </div>
       </div>
       <div className='vex-st'>
-        <div className='vex-k' style={{ '--c': '#94a3b8' } as any}><div className='t'>Média mensal</div><div className='v'>{fmt(media, 0)}</div><div className='s'>vazamentos apontados por mês</div></div>
+        <div className='vex-k' style={{ '--c': C.effico } as any}><div className='t'>Média mensal</div><div className='v'>{fmt(media, 0)}</div><div className='s'>vazamentos apontados por mês</div></div>
         <div className='vex-k' style={{ '--c': C.azul } as any}><div className='t'>Melhor mês</div><div className='v'>{melhor ? fmt(melhor.ap) : '—'}</div><div className='s'>{melhor ? rotuloMes(melhor.mes) : ''}</div></div>
         <div className='vex-k' style={{ '--c': C.verde } as any}><div className='t'>Assertividade no período</div><div className='v'>{tot.cf + tot.nao ? `${fmt(tot.cf / (tot.cf + tot.nao) * 100, 1)}%` : '—'}</div><div className='s'>{fmt(tot.cf)} confirmados de {fmt(tot.cf + tot.nao)} validados</div></div>
       </div>
@@ -457,8 +461,8 @@ const Widget = (props: AllWidgetProps<any>) => {
 
       <div className='vex-top'>
         <div className='vex-marca'>
-          <div className='lg'>DL</div>
-          <div><h1>Visão Executiva · PC 392</h1><p>DV Extremo Norte II · Sabesp · vazamentos e frota em tempo real</p></div>
+          <img className='lg' src={LOGO_EFFICOGIS_CLARO} alt='EfficoGIS' /><span className='sep' />
+          <div><h1>Visão Executiva · <b>PC 392</b></h1><p>DV Extremo Norte II · Sabesp · vazamentos e frota em tempo real</p></div>
         </div>
         <div className='vex-dir'>
           <span className={`vex-vivo ${atrasoV ? 'atraso' : ''}`}><i />{quando ? `Atualizado às ${quando.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : 'Carregando…'}</span>
@@ -472,7 +476,7 @@ const Widget = (props: AllWidgetProps<any>) => {
       </div>
 
       <div className='vex-kpis'>
-        <Kpi t='Vazamentos encontrados' c='#94a3b8' v={n ? fmt(n.total) : '…'} s={n ? <><b>+{fmt(n.novos7)}</b> nos últimos 7 dias</> : ''} />
+        <Kpi t='Vazamentos encontrados' c={C.effico} v={n ? fmt(n.total) : '…'} s={n ? <><b>+{fmt(n.novos7)}</b> nos últimos 7 dias</> : ''} />
         <Kpi t='Confirmados pelo cliente' c={C.verde} v={n ? <>{fmt(n.conf)}</> : '…'} s={n ? <><b>{assert === null ? '—' : `${fmt(assert, 1)}%`}</b> de assertividade</> : ''} />
         <Kpi t='Reparados' c={S.reparado} v={n ? fmt(n.rep) : '…'} s={n ? <><b>+{fmt(n.rep7)}</b> nos últimos 7 dias</> : ''} />
         <Kpi t='Rede em alerta' c={C.vermelho} cls={`alerta ${alertas.length ? 'pulsa' : ''}`} v={n ? fmt(alertas.length) : '…'} s={n ? `${fmt(n.redeOk)} vazamentos de rede já reparados` : ''} />
