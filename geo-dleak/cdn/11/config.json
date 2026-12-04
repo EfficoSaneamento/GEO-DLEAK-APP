@@ -2551,20 +2551,20 @@
       "label": "Logo",
       "config": {
         "functionConfig": {
-          "altText": "",
+          "altText": "EfficoGIS",
           "toolTip": "",
           "linkParam": {},
           "scale": "Fit",
           "imageParam": {
-            "url": "${appResourceUrl}/images/widget_7/1780408195908.png",
-            "originalUrl": "${appResourceUrl}/images/widget_7/1780408195908.png",
-            "fileName": "1780408195908.png",
-            "originalName": "Effico Saneamento (verde espinafre).png.png",
+            "url": "${appResourceUrl}/images/widget_7/efficogis.png",
+            "originalUrl": "${appResourceUrl}/images/widget_7/efficogis.png",
+            "fileName": "efficogis.png",
+            "originalName": "EfficoGIS.png",
             "imgSourceType": "BY_UPLOAD",
             "fileFormat": "image/png",
-            "originalId": "1780408195908",
-            "originalWidth": 3091,
-            "originalHeight": 800
+            "originalId": "efficogis",
+            "originalWidth": 1201,
+            "originalHeight": 446
           },
           "imgSourceType": "",
           "srcExpression": null
