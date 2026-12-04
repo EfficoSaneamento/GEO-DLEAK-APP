@@ -26,6 +26,24 @@ export const ORDEM_SIT: Sit[] = ['semOS', 'osAberta', 'confirmado', 'reparado', 
 export interface VazRua { id: number, data: any, numero: string, tipo: string, sit: Sit, os: string }
 export interface Rua { nome: string, brutos: string[], total: number, porSit: { [k in Sit]?: number }, vazamentos: VazRua[] }
 
+/** Um relatório de campo (camada RELATÓRIOS) com os vazamentos apontados nele (OCORRÊNCIAS.parentglobalid = globalid) */
+export interface RelatorioLinha {
+  id: number // objectid = número do relatório
+  globalid: string
+  data: number | null
+  planta: string
+  tecnico: string
+  equipe: string
+  turno: string
+  setor: string
+  km: number
+  ligacoes: number
+  vazamentos: number
+  confirmados: number
+  reparados: number
+  porTipo: { [tipo: string]: number }
+}
+
 export interface Resumo {
   temOS: boolean
   porSit: { [k in Sit]?: number }
@@ -46,6 +64,8 @@ export interface Resumo {
   plantas: Rua[]
   tipos: string[] // tipos presentes, do mais ao menos frequente
   tipoPorPlanta: Array<{ planta: string, total: number, porTipo: { [tipo: string]: number } }> // plantas com mais vazamentos × tipo
+  porRelatorio: RelatorioLinha[] // um por relatório do filtro, do mais recente ao mais antigo
+  temVinculo: boolean // OCORRÊNCIAS tem parentglobalid e RELATÓRIOS tem globalid
   porRegional: Array<{ nome: string, valor: number }>
   setores: Setor[]
   campoRegional: string
@@ -170,13 +190,44 @@ export function calcular (oc: Fonte, rel: Fonte, ext: Fonte): Resumo {
     setores.sort((a, b) => b.apontados - a.apontados)
   }
 
-  // plantas e tipo × planta
+  // vazamentos por relatório (OCORRÊNCIAS.parentglobalid → RELATÓRIOS.globalid)
+  const guid = (v: any) => String(v ?? '').trim().replace(/[{}]/g, '').toLowerCase()
+  const texto = (f: Fonte, c: string, v: any) => vazio(v) ? '' : nomeDe(f, c, v)
+  const temVinculo = tem(oc, 'parentglobalid') && tem(rel, 'globalid')
+  const porGuid = new Map<string, RelatorioLinha>()
+  const porRelatorio: RelatorioLinha[] = temVinculo
+    ? rel.linhas.map(l => {
+        const x: RelatorioLinha = {
+          id: Number(l.objectid), globalid: String(l.globalid ?? ''), data: vazio(l.data_relatorio) ? null : Number(l.data_relatorio),
+          planta: texto(rel, 'planta', l.planta).trim(), tecnico: texto(rel, 'lider_tecnico', l.lider_tecnico), equipe: texto(rel, 'equipe_1', l.equipe_1),
+          turno: texto(rel, 'turno_executado', l.turno_executado), setor: texto(rel, 'subsetor_abastecimento', l.subsetor_abastecimento),
+          km: Number(l.extensao_total) || 0, ligacoes: Number(l.ligacao_total) || 0, vazamentos: 0, confirmados: 0, reparados: 0, porTipo: {}
+        }
+        porGuid.set(guid(l.globalid), x)
+        return x
+      })
+    : []
+  if (temVinculo) {
+    oc.linhas.forEach(l => {
+      const x = porGuid.get(guid(l.parentglobalid)); if (!x) return
+      x.vazamentos++
+      if (ehSim(oc, 'vaz_confirmado', l.vaz_confirmado)) x.confirmados++
+      if (ehSim(oc, 'vaz_repaarado', l.vaz_repaarado)) x.reparados++
+      const t = tipoDe(oc, l); x.porTipo[t] = (x.porTipo[t] || 0) + 1
+    })
+    porRelatorio.sort((a, b) => (b.data || 0) - (a.data || 0) || b.id - a.id)
+  }
+
+  // plantas e tipo × planta (vazamento sem planta herda a planta do relatório)
   const plantas = agruparLocal(oc, 'planta_v', 'Planta não informada')
   const contTipo = new Map<string, number>()
   oc.linhas.forEach(l => { const t = tipoDe(oc, l); contTipo.set(t, (contTipo.get(t) || 0) + 1) })
   const tipos = tem(oc, 'Local_vaz') ? [...contTipo.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]) : []
+  const ocPlanta: Fonte = temVinculo && tem(oc, 'planta_v')
+    ? { ...oc, linhas: oc.linhas.map(l => { const p = vazio(l.planta_v) ? porGuid.get(guid(l.parentglobalid))?.planta : ''; return p ? { ...l, planta_v: p } : l }) }
+    : oc
   const tipoPorPlanta = tipos.length
-    ? plantas.slice(0, 12).map(p => {
+    ? agruparLocal(ocPlanta, 'planta_v', 'Planta não informada').slice(0, 12).map(p => {
         const porTipo: { [t: string]: number } = {}
         p.vazamentos.forEach(v => { porTipo[v.tipo] = (porTipo[v.tipo] || 0) + 1 })
         return { planta: p.nome, total: p.total, porTipo }
@@ -194,7 +245,7 @@ export function calcular (oc: Fonte, rel: Fonte, ext: Fonte): Resumo {
 
   return {
     temOS: tem(oc, 'num_os'), porSit, ruas: agruparLocal(oc, 'endereco_vaz', 'Rua não informada'),
-    plantas, tipos, tipoPorPlanta, porUvv: tem(oc, 'tipo_vaz') ? agrupar(oc, 'tipo_vaz') : [],
+    plantas, tipos, tipoPorPlanta, porRelatorio, temVinculo, porUvv: tem(oc, 'tipo_vaz') ? agrupar(oc, 'tipo_vaz') : [],
     apontados, validados, confirmados, reparados, comOS, devolvidos, km, relatorios,
     diasTrabalhados: dias.size, ligacoes, mensal,
     porTipo: tem(oc, 'Local_vaz') ? agrupar(oc, 'Local_vaz', 99) : [],

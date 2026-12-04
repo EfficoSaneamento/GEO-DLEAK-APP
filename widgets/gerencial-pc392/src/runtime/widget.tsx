@@ -1,6 +1,6 @@
 import { React, type AllWidgetProps, DataSourceComponent, type DataSource, type IMUseDataSource } from 'jimu-core'
 import { buscar, fmt, pct, T, S, FONTE, baixarCSV, imprimirPainel, filtroAtual, dia, dataBR } from 'widgets/shared-code/pc392'
-import { calcular, kpisDoMes, ORDEM_SIT, type Resumo, type Mes, type Rua, type Setor } from './calc'
+import { calcular, kpisDoMes, ORDEM_SIT, type Resumo, type Mes, type Rua, type Setor, type RelatorioLinha } from './calc'
 import { MapaPC392, COR_SIT, ROT_SIT, corTipo, whereValores } from 'widgets/shared-code/mapa-pc392'
 import { Icone, Esqueleto, ErroCaixa, EstiloUI, Tendencia, SeloMeta, corMeta, UI_CSS } from 'widgets/shared-code/ui-pc392'
 
@@ -12,8 +12,8 @@ import { Icone, Esqueleto, ErroCaixa, EstiloUI, Tendencia, SeloMeta, corMeta, UI
 // config.metas.apontadosMes (opcional): linha de meta. config.webmapItemId (opcional): mapa de fundo.
 
 const CAMPOS = [
-  ['objectid', 'data_rel_v', 'endereco_vaz', 'Num_imovel_vaz', 'planta_v', 'Local_vaz', 'vaz_confirmado', 'vaz_repaarado', 'tipo_vaz', 'regional', 'subsetor_abastecimento_v', 'num_os', 'status_os'],
-  ['data_relatorio', 'lider_tecnico', 'ligacao_total'],
+  ['objectid', 'data_rel_v', 'endereco_vaz', 'Num_imovel_vaz', 'planta_v', 'Local_vaz', 'vaz_confirmado', 'vaz_repaarado', 'tipo_vaz', 'regional', 'subsetor_abastecimento_v', 'num_os', 'status_os', 'parentglobalid'],
+  ['objectid', 'globalid', 'data_relatorio', 'lider_tecnico', 'ligacao_total', 'planta', 'equipe_1', 'turno_executado', 'extensao_total', 'subsetor_abastecimento'],
   ['data_rel_r', 'km_percorrido', 'lider_tecnico_r']
 ]
 const WEBMAP = '699d64937a184cf89462f290d1a8e6c7'
@@ -161,10 +161,37 @@ const CSS = `
 .gpc-se .num b{display:block;font-size:15px;color:${T.text};font-variant-numeric:tabular-nums}
 .gpc-se .pilha{display:flex;height:8px;border-radius:4px;overflow:hidden;background:#eef2f5;margin-top:8px;gap:1px}
 .gpc-se .rod{font-size:11.5px;color:${T.muted};margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.gpc-rl-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.gpc-rl-bar .gpc-busca{flex:1;min-width:200px;margin:0}
+.gpc-rl-bar select{height:32px;border:1px solid ${T.border};border-radius:8px;padding:0 8px;font:inherit;font-size:12.5px;background:#fff;color:${T.text}}
+.gpc-rl-bar label{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:${T.muted};cursor:pointer;white-space:nowrap}
+.gpc-rl-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px}
+.gpc-rl-res div{border:1px solid #edf1f4;border-radius:8px;padding:7px 10px;font-size:11px;color:${T.muted};background:#fafbfc}
+.gpc-rl-res b{display:block;font-size:17px;color:${T.navy};font-variant-numeric:tabular-nums;margin-top:1px}
+.gpc-rl{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.gpc-rl thead th{background:${T.navy};color:#fff;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:8px;text-align:right;white-space:nowrap;position:sticky;top:0;z-index:1}
+.gpc-rl thead th.e{text-align:left}
+.gpc-rl thead th:first-child{border-top-left-radius:8px}.gpc-rl thead th:last-child{border-top-right-radius:8px}
+.gpc-rl thead th button{all:unset;cursor:pointer}
+.gpc-rl thead th i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;border:1px solid rgba(255,255,255,.7)}
+.gpc-rl td{padding:7px 8px;border-bottom:1px solid #edf1f4;text-align:right;white-space:nowrap}
+.gpc-rl td.e{text-align:left;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+.gpc-rl tbody tr:nth-child(even) td{background:#f8fafc}
+.gpc-rl tbody tr{cursor:pointer}
+.gpc-rl tbody tr:hover td{background:#eef4f8}
+.gpc-rl tbody tr.sel td{background:#e3eef6;box-shadow:inset 0 1px 0 ${T.navy},inset 0 -1px 0 ${T.navy}}
+.gpc-rl td .z{color:#c3ccd5}
+.gpc-rl td.v{font-weight:700;color:${T.navy}}
+.gpc-rl tfoot td{font-weight:700;border-top:2px solid ${T.navy};border-bottom:0;background:#f3f6f9;padding:8px}
+.gpc-nr{display:inline-block;font-family:ui-monospace,Consolas,monospace;font-weight:700;font-size:11.5px;color:${T.navy};background:#eaf1f6;border:1px solid #d5e2ec;border-radius:5px;padding:1px 7px}
+.gpc-pag{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:${T.muted};flex-wrap:wrap}
+.gpc-pag div{display:flex;gap:6px}
+.gpc-pag button{border:1px solid ${T.border};background:#fff;border-radius:6px;padding:4px 10px;font:inherit;font-size:12px;color:${T.navy};cursor:pointer}
+.gpc-pag button:disabled{opacity:.4;cursor:default}
 .gpc-rod{grid-column:span 12;font-size:11px;color:${T.muted};text-align:right}
 @media (max-width:1100px){.gpc-main{grid-template-columns:1fr;height:auto}.gpc-mapa{height:460px}.gpc-ruas{height:460px}.gpc-w8,.gpc-w4{grid-column:span 12!important}}
 @media (max-width:640px){.gpc{padding:8px}.gpc-funil{flex-direction:column;overflow:visible}.gpc-seta{width:auto;flex-direction:row;gap:8px;padding:2px 0}.gpc-seta svg{transform:rotate(90deg);width:18px}.gpc-sep{height:8px}.gpc-k{min-width:0}.gpc-idx{flex-wrap:nowrap;overflow-x:auto}.gpc-idx button{flex:none}.gpc-se .num{grid-template-columns:repeat(2,minmax(0,1fr))}.gpc-top h2{font-size:17px}.gpc-acoes{width:100%}.gpc-acoes .gpc-btn{flex:1;justify-content:center}}
-@media print{.gpc{overflow:visible;height:auto}.gpc-acoes,.gpc-mapa,.gpc-busca,.gpc-idx{display:none}.gpc-main{grid-template-columns:1fr;height:auto}.gpc-lista{overflow:visible}}
+@media print{.gpc{overflow:visible;height:auto}.gpc-acoes,.gpc-mapa,.gpc-busca,.gpc-idx,.gpc-rl-bar,.gpc-pag div{display:none}.gpc-rl thead th{position:static}.gpc-main{grid-template-columns:1fr;height:auto}.gpc-lista{overflow:visible}}
 `
 
 const mesAtual = () => (dia(Date.now()) || '').slice(0, 7)
@@ -269,6 +296,100 @@ function destaques (r: Resumo, meta: number): Array<[string, any]> {
   const st = r.setores[0]
   if (st && r.setores.length > 1 && st.nome !== 'Não informado') out.push(['▦', <>O setor <b>{st.nome}</b> concentra <b>{pct(st.apontados, r.apontados)}</b> dos apontamentos ({fmt(st.apontados)}), com <b>{pct(st.confirmados, st.confirmados + st.naoConfirmados)}</b> de assertividade.</>])
   return out.slice(0, 5)
+}
+
+type OrdemRel = 'data' | 'vaz' | 'num'
+/** Relatórios de campo como num relatório impresso: Nº do relatório, data, planta, técnico, setor, km, ligações e vazamentos por tipo.
+ *  Clique numa linha para ver no mapa os vazamentos daquele relatório. */
+function RelatoriosTabela ({ r, sel, onSel }: { r: Resumo, sel: RelatorioLinha | null, onSel: (x: RelatorioLinha) => void }) {
+  const [q, setQ] = React.useState('')
+  const [ordem, setOrdem] = React.useState<OrdemRel>('data')
+  const [soVaz, setSoVaz] = React.useState(false)
+  const [pag, setPag] = React.useState(0)
+  const POR_PAG = 15
+  const tipos = r.tipos.slice(0, 5)
+  const outros = r.tipos.length > tipos.length
+  const norm = (x: string) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase()
+  const lista = React.useMemo(() => {
+    const t = norm(q.trim().replace(/^(n[ºo°.]*|rel\.?)\s*/i, ''))
+    const l = r.porRelatorio.filter(x => (!soVaz || x.vazamentos > 0) &&
+      (!t || (/^\d+$/.test(t) ? String(x.id) === t : norm(`${x.planta} ${x.tecnico} ${x.setor} ${dataBR(x.data)}`).includes(t))))
+    if (ordem === 'vaz') l.sort((a, b) => b.vazamentos - a.vazamentos || (b.data || 0) - (a.data || 0))
+    else if (ordem === 'num') l.sort((a, b) => b.id - a.id)
+    return l
+  }, [r, q, ordem, soVaz])
+  React.useEffect(() => { setPag(0) }, [q, ordem, soVaz, r])
+  if (!r.temVinculo) return <div className='gpc-nota'>As camadas não têm o vínculo relatório → vazamento (campos globalid / parentglobalid).</div>
+  const paginas = Math.max(1, Math.ceil(lista.length / POR_PAG))
+  const p = Math.min(pag, paginas - 1)
+  const vis = lista.slice(p * POR_PAG, (p + 1) * POR_PAG)
+  const soma = (f: (x: RelatorioLinha) => number) => lista.reduce((s, x) => s + f(x), 0)
+  const nOut = (x: RelatorioLinha) => Object.entries(x.porTipo).filter(([t]) => !tipos.includes(t)).reduce((s, [, v]) => s + v, 0)
+  const totVaz = soma(x => x.vazamentos)
+  const totKm = soma(x => x.km)
+  const n = (v: number, dec = 0) => v ? fmt(v, dec) : <span className='z'>–</span>
+  return (
+    <>
+      <div className='gpc-rl-res'>
+        <div>Relatórios<b>{fmt(lista.length)}</b></div>
+        <div>Com vazamento<b>{fmt(lista.filter(x => x.vazamentos).length)}</b></div>
+        <div>Vazamentos<b>{fmt(totVaz)}</b></div>
+        <div>Km percorridos<b>{fmt(totKm, 1)}</b></div>
+        <div>Vazamentos por km<b>{totKm ? fmt(totVaz / totKm, 2) : '–'}</b></div>
+      </div>
+      <div className='gpc-rl-bar'>
+        <input className='gpc-busca' type='search' placeholder='Buscar por nº do relatório, planta, técnico, setor ou data…' value={q} onChange={e => setQ(e.target.value)} aria-label='Buscar relatório' />
+        <select value={ordem} onChange={e => setOrdem(e.target.value as OrdemRel)} aria-label='Ordenar'>
+          <option value='data'>Mais recentes</option><option value='vaz'>Mais vazamentos</option><option value='num'>Nº do relatório</option>
+        </select>
+        <label><input type='checkbox' checked={soVaz} onChange={e => setSoVaz(e.target.checked)} />só com vazamento</label>
+      </div>
+      <div style={{ overflowX: 'auto' }}>
+        <table className='gpc-rl'>
+          <thead><tr>
+            <th className='e'>Nº relatório</th><th className='e'>Data</th><th className='e'>Planta</th><th className='e'>Técnico</th><th className='e'>Setor</th>
+            <th>Km</th><th>Ligações</th>
+            {tipos.map(t => <th key={t}><i style={{ background: corTipo(t) }} />{t}</th>)}{outros && <th>Outros</th>}
+            <th>Vazamentos</th><th>Confirm.</th>
+          </tr></thead>
+          <tbody>
+            {vis.map(x => (
+              <tr key={x.id} className={sel?.id === x.id ? 'sel' : ''} title={x.vazamentos ? `Ver no mapa os ${x.vazamentos} vazamentos do relatório Nº ${x.id}` : `Relatório Nº ${x.id} sem vazamento apontado`}
+                onClick={() => onSel(x)}>
+                <td className='e'><span className='gpc-nr'>Nº {x.id}</span></td>
+                <td className='e'>{dataBR(x.data)}{x.turno && x.turno.toLowerCase() !== 'diurno' ? <small style={{ color: T.muted }}> · {x.turno}</small> : null}</td>
+                <td className='e'>{x.planta || <span className='z'>–</span>}</td>
+                <td className='e' title={x.tecnico}>{x.tecnico || <span className='z'>–</span>}</td>
+                <td className='e'>{x.setor || <span className='z'>–</span>}</td>
+                <td>{n(x.km, 2)}</td><td>{n(x.ligacoes)}</td>
+                {tipos.map(t => <td key={t}>{n(x.porTipo[t] || 0)}</td>)}{outros && <td>{n(nOut(x))}</td>}
+                <td className='v'>{n(x.vazamentos)}</td><td>{n(x.confirmados)}</td>
+              </tr>
+            ))}
+            {!vis.length && <tr><td colSpan={9 + tipos.length + (outros ? 1 : 0)} className='e' style={{ textAlign: 'center', color: T.muted, padding: 16 }}>Nenhum relatório encontrado.</td></tr>}
+          </tbody>
+          {lista.length > 0 && (
+            <tfoot><tr>
+              <td className='e' colSpan={5}>Total ({fmt(lista.length)} relatórios)</td>
+              <td>{fmt(totKm, 2)}</td><td>{fmt(soma(x => x.ligacoes))}</td>
+              {tipos.map(t => <td key={t}>{fmt(soma(x => x.porTipo[t] || 0))}</td>)}{outros && <td>{fmt(soma(nOut))}</td>}
+              <td>{fmt(totVaz)}</td><td>{fmt(soma(x => x.confirmados))}</td>
+            </tr></tfoot>
+          )}
+        </table>
+      </div>
+      <div className='gpc-pag'>
+        <span>{lista.length ? `Mostrando ${fmt(p * POR_PAG + 1)}–${fmt(Math.min(lista.length, (p + 1) * POR_PAG))} de ${fmt(lista.length)} relatórios` : ''}</span>
+        {paginas > 1 && <div>
+          <button type='button' disabled={p === 0} onClick={() => setPag(0)}>«</button>
+          <button type='button' disabled={p === 0} onClick={() => setPag(p - 1)}>‹ Anterior</button>
+          <span style={{ alignSelf: 'center' }}>Página {p + 1} de {paginas}</span>
+          <button type='button' disabled={p >= paginas - 1} onClick={() => setPag(p + 1)}>Próxima ›</button>
+          <button type='button' disabled={p >= paginas - 1} onClick={() => setPag(paginas - 1)}>»</button>
+        </div>}
+      </div>
+    </>
+  )
 }
 
 /** Plantas com mais vazamentos × tipo (cores = tipo; intensidade = quantidade). Clique na planta para vê-la no mapa. */
@@ -539,6 +660,7 @@ function exportarExcel (r: Resumo, filtro: string, quando: Date) {
     ['PLANTAS COM MAIS VAZAMENTOS', 'Total', ...ORDEM_SIT.map(s => rot[s])], ...r.plantas.map(x => [x.nome, x.total, ...ORDEM_SIT.map(s => x.porSit[s] || 0)]), [],
     ['POR TIPO DE VAZAMENTO (Rede, Ramal, Registro…)', 'Quantidade'], ...r.porTipo.map(x => [x.nome, x.valor]), [],
     ['TIPO POR PLANTA', ...r.tipos, 'Total'], ...r.tipoPorPlanta.map(p => [p.planta, ...r.tipos.map(t => p.porTipo[t] || 0), p.total]), [],
+    ...(r.temVinculo ? [['VAZAMENTOS POR RELATÓRIO', 'Data', 'Planta', 'Técnico', 'Setor', 'Turno', 'Km', 'Ligações', ...r.tipos, 'Vazamentos', 'Confirmados', 'Reparados'], ...r.porRelatorio.map(x => [`Nº ${x.id}`, dataBR(x.data), x.planta, x.tecnico, x.setor, x.turno, x.km, x.ligacoes, ...r.tipos.map(t => x.porTipo[t] || 0), x.vazamentos, x.confirmados, x.reparados]), []] : []),
     ['UVV / VV (outra classificação)', 'Quantidade'], ...r.porUvv.map(x => [x.nome, x.valor]), [],
     ['POR SETOR (subsetor de abastecimento)', 'Apontados', '% do total', 'Confirmados', 'Assertividade', 'Não confirmados', 'Aguardando validação', 'Reparados', 'Confirmados sem reparo', 'Ruas', 'Plantas', ...r.tipos],
     ...r.setores.map(s => [s.nome, s.apontados, k(s.apontados, r.apontados), s.confirmados, k(s.confirmados, s.confirmados + s.naoConfirmados), s.naoConfirmados, s.aguardando, s.reparados, s.confirmados - s.reparados, s.ruas, s.plantas, ...r.tipos.map(t => s.porTipo.find(x => x.nome === t)?.valor || 0)])
@@ -560,6 +682,8 @@ const Widget = (props: AllWidgetProps<any>) => {
   const [dim, setDim] = React.useState<Dim>('ruas')
   const [rua, setRua] = React.useState<Rua | null>(null) // rua OU planta escolhida (conforme dim)
   const [foco, setFoco] = React.useState<number | null>(null)
+  const [relSel, setRelSel] = React.useState<RelatorioLinha | null>(null) // relatório escolhido na tabela (destaca seus vazamentos)
+  const [abaRel, setAbaRel] = React.useState<'rel' | 'planta'>('rel')
   const [modoMapa, setModoMapa] = React.useState<'sit' | 'tipo'>('sit')
   const dimRef = React.useRef<Dim>('ruas'); dimRef.current = dim
   const timer = React.useRef<any>(null)
@@ -577,6 +701,7 @@ const Widget = (props: AllWidgetProps<any>) => {
         setResumo(r); setErro(''); setQuando(new Date())
         setWhere(String((dss.current[0] as any)?.getCurrentQueryParams?.()?.where || '1=1'))
         setWhereExt(String((dss.current[2] as any)?.getCurrentQueryParams?.()?.where || '1=1')) // filtro da extensão no mapa
+        setRelSel(atual => atual ? (r.porRelatorio.find(x => x.id === atual.id) || null) : null)
         setRua(atual => atual ? ((dimRef.current === 'ruas' ? r.ruas : r.plantas).find(x => x.nome === atual.nome) || null) : null)
       } catch (e) { if (n === seq.current) setErro(String((e as any)?.message || e)) }
     }, 300)
@@ -593,10 +718,11 @@ const Widget = (props: AllWidgetProps<any>) => {
     if (!resumo) return
     const valor = dim === 'ruas' ? p.endereco : p.planta
     const x = (dim === 'ruas' ? resumo.ruas : resumo.plantas).find(r => norm(r.nome) === norm(valor || ''))
-    if (x) { setFoco(null); setRua(x) }
+    if (x) { setFoco(null); setRelSel(null); setRua(x) }
   }
-  const destaque = rua ? whereValores(dim === 'ruas' ? 'endereco_vaz' : 'planta_v', rua.brutos) : null
-  const trocarDim = (d: Dim) => { setDim(d); setRua(null); setFoco(null) }
+  const destaque = relSel ? `parentglobalid = '${relSel.globalid.replace(/[^0-9a-fA-F{}-]/g, '')}'` : rua ? whereValores(dim === 'ruas' ? 'endereco_vaz' : 'planta_v', rua.brutos) : null
+  const trocarDim = (d: Dim) => { setDim(d); setRua(null); setFoco(null); setRelSel(null) }
+  const irMapa = () => painel.current?.querySelector('.gpc-main')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
   const rot = resumo ? ROT_SIT(resumo.temOS) : null
   const periodo = resumo?.mensal.length ? `${resumo.mensal[0].rotulo} a ${resumo.mensal[resumo.mensal.length - 1].rotulo}` : ''
 
@@ -626,7 +752,7 @@ const Widget = (props: AllWidgetProps<any>) => {
                 </div>
 
                 <nav className='gpc-idx' aria-label='Seções'>
-                  {([['gpc-s-funil', 'Funil', 'lista'], ['gpc-s-mapa', 'Mapa e ruas', 'mapa'], ['gpc-s-mensal', 'Evolução mensal', 'grafico'], ['gpc-s-dest', 'Destaques', 'info'], ['gpc-s-tipo', 'Por tipo', 'losango'], ['gpc-s-setor', 'Por setor', 'setor'], ['gpc-s-planta', 'Tipo por planta', 'camadas']] as const).map(([id, t, ic]) => (
+                  {([['gpc-s-funil', 'Funil', 'lista'], ['gpc-s-mapa', 'Mapa e ruas', 'mapa'], ['gpc-s-mensal', 'Evolução mensal', 'grafico'], ['gpc-s-dest', 'Destaques', 'info'], ['gpc-s-tipo', 'Por tipo', 'losango'], ['gpc-s-setor', 'Por setor', 'setor'], ['gpc-s-planta', 'Relatórios', 'documento']] as const).map(([id, t, ic]) => (
                     <button key={id} type='button' onClick={() => painel.current?.querySelector(`#${id}`)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })}><Icone n={ic} s={13} />{t}</button>
                   ))}
                 </nav>
@@ -650,7 +776,13 @@ const Widget = (props: AllWidgetProps<any>) => {
                           : resumo.porTipo.map(t => <span key={t.nome} className='gpc-chip'><i style={{ background: corTipo(t.nome) }} />{t.nome} <b>{fmt(t.valor)}</b></span>)}
                       </span>
                     </div>
-                    {rua && (
+                    {relSel && (
+                      <div className='gpc-foco'>
+                        <span><Icone n='documento' s={13} /> Relatório <b>Nº {relSel.id}</b> · {dataBR(relSel.data)}{relSel.planta ? ` · planta ${relSel.planta}` : ''} · {relSel.vazamentos ? `${fmt(relSel.vazamentos)} vazamento${relSel.vazamentos > 1 ? 's' : ''}` : 'sem vazamento apontado'}</span>
+                        <button type='button' onClick={() => setRelSel(null)}><Icone n='fechar' s={11} /> Ver todos</button>
+                      </div>
+                    )}
+                    {rua && !relSel && (
                       <div className='gpc-foco'>
                         <span><Icone n='pino' s={13} /> {dim === 'plantas' ? 'Planta ' : ''}<b>{rua.nome}</b> · {fmt(rua.total)} vazamentos{foco !== null ? ` · EF.VAZ.${foco}` : ''}</span>
                         <button type='button' onClick={() => { setRua(null); setFoco(null) }}><Icone n='fechar' s={11} /> Ver todos</button>
@@ -661,7 +793,7 @@ const Widget = (props: AllWidgetProps<any>) => {
                         tipos={resumo.tipos} onPonto={escolherPorPonto} onModo={setModoMapa} />
                     </div>
                   </div>
-                  <ListaRuas r={resumo} dim={dim} onDim={trocarDim} sel={rua} onSel={setRua} foco={foco} onFoco={setFoco} />
+                  <ListaRuas r={resumo} dim={dim} onDim={trocarDim} sel={rua} onSel={x => { setRelSel(null); setRua(x) }} foco={foco} onFoco={setFoco} />
                 </div>
 
                 <div className='gpc-card gpc-w8' id='gpc-s-mensal' style={{ gridColumn: 'span 8', scrollMarginTop: 48 }}>
@@ -700,8 +832,19 @@ const Widget = (props: AllWidgetProps<any>) => {
                   <Setores r={resumo} />
                 </div>
                 <div className='gpc-card' id='gpc-s-planta' style={{ gridColumn: 'span 12', scrollMarginTop: 48 }}>
-                  <div className='gpc-h'><b>Tipo de vazamento por planta<Info t='As 12 plantas com mais vazamentos e quantos são de cada tipo. Quanto mais forte a cor, mais vazamentos. Clique no nome da planta para vê-la no mapa.' /></b><small>plantas com mais vazamentos</small></div>
-                  <TipoPorPlanta r={resumo} onPlanta={nome => { const p = resumo.plantas.find(x => x.nome === nome); if (p) { setDim('plantas'); setFoco(null); setRua(p); painel.current?.querySelector('.gpc-main')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }) } }} />
+                  <div className='gpc-h'>
+                    <b>Vazamentos por relatório<Info t='Cada linha é um relatório de campo (camada RELATÓRIOS), identificado pelo seu número. Os vazamentos são os apontados naquele relatório, separados por tipo. Clique numa linha para ver os vazamentos do relatório no mapa.' /></b>
+                    <span className='gpc-dim'>
+                      <button type='button' className={abaRel === 'rel' ? 'on' : ''} onClick={() => setAbaRel('rel')}>Por relatório</button>
+                      <button type='button' className={abaRel === 'planta' ? 'on' : ''} onClick={() => setAbaRel('planta')}>Por planta</button>
+                    </span>
+                  </div>
+                  {abaRel === 'rel'
+                    ? <RelatoriosTabela r={resumo} sel={relSel} onSel={x => { setRua(null); setFoco(null); setRelSel(x); if (x.vazamentos) irMapa() }} />
+                    : <>
+                        <div className='gpc-nota' style={{ margin: '0 0 8px' }}>As 12 plantas com mais vazamentos. Vazamento sem planta preenchida usa a planta do seu relatório. Clique no nome da planta para vê-la no mapa.</div>
+                        <TipoPorPlanta r={resumo} onPlanta={nome => { const p = resumo.plantas.find(x => x.nome === nome); if (p) { setDim('plantas'); setFoco(null); setRelSel(null); setRua(p); irMapa() } }} />
+                      </>}
                 </div>
                 <div className='gpc-rod'>Respeita o filtro do cabeçalho · clique numa rua ou num ponto do mapa para destacar · atualizado às {quando.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</div>
               </div>

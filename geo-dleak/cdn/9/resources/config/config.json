@@ -7991,7 +7991,8 @@
             "tipo_vaz",
             "subsetor_abastecimento_v",
             "Local_vaz",
-            "planta_v"
+            "planta_v",
+            "parentglobalid"
           ]
         },
         {
@@ -8001,7 +8002,14 @@
           "fields": [
             "data_relatorio",
             "lider_tecnico",
-            "ligacao_total"
+            "ligacao_total",
+            "objectid",
+            "globalid",
+            "planta",
+            "equipe_1",
+            "turno_executado",
+            "extensao_total",
+            "subsetor_abastecimento"
           ]
         },
         {
