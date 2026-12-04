@@ -8,7 +8,7 @@
   "description": "Relatórios, km, ligações, apontados e confirmados (assertividade) com tendência dos últimos 30 dias e minigráfico semanal.",
   "copyright": "",
   "license": "http://www.apache.org/licenses/LICENSE-2.0",
-  "dependency": [],
+  "dependency": ["jimu-arcgis"],
   "defaultSize": { "width": 1400, "height": 110 },
   "translatedLocales": ["en"],
   "properties": { "hasSettingPage": false }
