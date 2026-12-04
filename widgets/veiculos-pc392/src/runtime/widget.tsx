@@ -2,6 +2,7 @@ import { React, type AllWidgetProps } from 'jimu-core'
 import { loadArcGISJSAPIModules } from 'jimu-arcgis'
 import { T, FONTE, fmt, rest, dataBR } from 'widgets/shared-code/pc392'
 import { type Sit, type Veic, COR, ROT, svgCarro, urlCarro, haQuanto, hora, hojeISO, somaDia, situacao, acharCamada, lerVeiculos, SYNC_ATRASADO_MIN } from 'widgets/shared-code/frota-pc392'
+import { Icone, Esqueleto, ErroCaixa, EstiloUI } from 'widgets/shared-code/ui-pc392'
 export { svgCarro, situacao }
 
 // Página "Veículos": onde estão os veículos das equipes agora (Contele Fleet), com um carrinho no mapa.
@@ -187,7 +188,7 @@ const Widget = (props: AllWidgetProps<any>) => {
 
   return (
     <div className='jimu-widget vpc'>
-      <style>{CSS}</style>
+      <style>{CSS}</style><EstiloUI />
       <div className='vpc-top'>
         <div>
           <h2><img src={urlCarro(COR.ligado)} alt='' />Veículos das equipes</h2>
@@ -200,18 +201,18 @@ const Widget = (props: AllWidgetProps<any>) => {
               <div className='v' style={{ color: s === 'semSinal' ? T.muted : COR[s] }}>{veics ? fmt(contagem(s)) : '…'}</div><div className='t'>{ROT[s]}</div>
             </button>
           ))}
-          <button type='button' className='vpc-btn' onClick={() => carregar()} title='Ler de novo as posições'>↻ Atualizar</button>
+          <button type='button' className='vpc-btn' onClick={() => carregar()} title='Ler de novo as posições'><Icone n='atualizar' s={14} /> Atualizar</button>
         </div>
       </div>
 
       {atrasado && <div className='vpc-aviso'><b>As posições não são atualizadas desde as {hora(ultimaSync)} ({dataBR(ultimaSync)}).</b> A tarefa agendada do Notebook "Sincronizar Contele PC392" pode ter parado. Confira o histórico da tarefa no ArcGIS Online; se aparecer erro 401/403, o token da Contele venceu: gere outro na Contele e cole no Notebook.</div>}
-      {erro && <div className='vpc-aviso' style={{ borderColor: '#f3c4c4', background: '#fef2f2', color: T.red }}>Erro: {erro}</div>}
+      {erro && <ErroCaixa msg={erro} onTentar={carregar} />}
 
       <div className='vpc-corpo'>
         <div className='vpc-card vpc-lista'>
           {procurando && <div className='vpc-vazio'>Procurando a camada de veículos…</div>}
           {!procurando && !url && <div className='vpc-vazio'>Não encontrei a camada de veículos.<br />Rode o Notebook "Sincronizar Contele PC392" no ArcGIS Online: na primeira execução ele cria a camada (tag pc392-contele).</div>}
-          {url && !veics && !erro && <div className='vpc-vazio'>Carregando…</div>}
+          {url && !veics && !erro && <Esqueleto tipo='cartoes' linhas={3} />}
           {veics && !lista.length && <div className='vpc-vazio'>{veics.length ? 'Nenhum veículo nesta situação.' : 'A camada ainda não tem veículos.'}</div>}
           {lista.map(v => {
             const ativo = v.id === selId
@@ -234,7 +235,7 @@ const Widget = (props: AllWidgetProps<any>) => {
                     </div>
                     <div className='a'>
                       <label style={{ fontSize: 12, color: T.muted }}>Dia do trajeto <input type='date' value={diaTraj} max={hojeISO()} onChange={e => setDiaTraj(e.target.value || hojeISO())} /></label>
-                      <button type='button' className='vpc-btn' onClick={() => google(v)} disabled={v.lat === null}>📍 Google Maps</button>
+                      <button type='button' className='vpc-btn' onClick={() => google(v)} disabled={v.lat === null}><Icone n='pino' s={14} /> Google Maps</button>
                     </div>
                     <div style={{ fontSize: 11, color: T.muted }}>O trajeto liga as posições gravadas a cada 15 min (não é o caminho exato pelas ruas).</div>
                   </div>

@@ -1,5 +1,6 @@
 import { React, SessionManager } from 'jimu-core'
 import { T, FONTE, rest } from './pc392'
+import { Icone } from './ui-pc392'
 
 // Configuração automática pelo próprio app, com o login de quem está usando (precisa ser dono/admin da camada e poder publicar):
 // - criarCamposOcorrencias: acrescenta os campos do fluxo de OS na camada OCORRÊNCIAS (só adiciona; não altera dados).
@@ -102,7 +103,7 @@ export function BotaoTrazerCamadas ({ webmap, onFeito }: { webmap: string, onFei
   }
   return (
     <div className='cfg'><style>{CSS}</style>
-      {st !== 'ok' && <button type='button' className='cfg-btn' onClick={ir} disabled={st === 'rodando'}>{st === 'rodando' ? 'Trazendo…' : '⚙ Trazer Setores, Plantas e DM'}</button>}
+      {st !== 'ok' && <button type='button' className='cfg-btn' onClick={ir} disabled={st === 'rodando'}>{st === 'rodando' ? 'Trazendo…' : <><Icone n='camadas' s={14} /> Trazer Setores, Plantas e DM</>}</button>}
       {msg && <div className={st === 'erro' ? 'cfg-erro' : st === 'ok' ? 'cfg-ok' : 'cfg-log'}>{st === 'erro' ? `Não foi possível: ${msg}` : msg}</div>}
     </div>
   )
@@ -269,7 +270,7 @@ export function BotaoCriarCampos ({ layerUrl, texto = 'Criar campos agora' }: { 
     <div className='cfg'><style>{CSS}</style>
       {st !== 'ok' && <button type='button' className='cfg-btn' onClick={ir} disabled={st === 'rodando'}>{st === 'rodando' ? 'Criando…' : texto}</button>}
       {st === 'rodando' && msg && <div className='cfg-log'>{msg}</div>}
-      {st === 'ok' && <div className='cfg-ok'>✓ {msg} <button type='button' className='cfg-btn sec' style={{ marginLeft: 6 }} onClick={() => window.location.reload()}>Recarregar o app</button></div>}
+      {st === 'ok' && <div className='cfg-ok'><Icone n='ok' s={14} /> {msg} <button type='button' className='cfg-btn sec' style={{ marginLeft: 6 }} onClick={() => window.location.reload()}>Recarregar o app</button></div>}
       {st === 'erro' && <div className='cfg-erro'>Não foi possível criar: {msg}</div>}
     </div>
   )
@@ -285,7 +286,7 @@ export function BotaoCriarProgramacao ({ webmapItemId, onCriada, qualquerCamada 
   }
   return (
     <div className='cfg'><style>{CSS}</style>
-      <button type='button' className='cfg-btn' onClick={ir} disabled={st === 'rodando'}>{st === 'rodando' ? 'Criando…' : '⚡ Criar camada PROGRAMAÇÃO automaticamente'}</button>
+      <button type='button' className='cfg-btn' onClick={ir} disabled={st === 'rodando'}>{st === 'rodando' ? 'Criando…' : <><Icone n='raio' s={14} /> Criar camada PROGRAMAÇÃO automaticamente</>}</button>
       {st === 'rodando' && msg && <div className='cfg-log'>{msg}</div>}
       {st === 'erro' && <div className='cfg-erro'>Não foi possível criar: {msg}. Use o passo a passo manual abaixo.</div>}
     </div>

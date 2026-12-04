@@ -2,6 +2,7 @@ import { React, type AllWidgetProps, DataSourceComponent, type DataSource } from
 import { T, S, FONTE, fmt, buscar, atualizarCamada, dataBR, vazio, nomeDe, type Fonte } from 'widgets/shared-code/pc392'
 import { MapaPC392, SVG_CANO_QUEBRADO, SVG_CANO_REMENDADO } from 'widgets/shared-code/mapa-pc392'
 import { calcular, editDateValido, periodosIgnorar, PADRAO_VIAB } from 'widgets/shared-code/volume-pc392'
+import { Icone, Esqueleto, ErroCaixa, EstiloUI } from 'widgets/shared-code/ui-pc392'
 export { PADRAO_VIAB }
 
 // Central de Monitoramento (no estilo do Falcão): indicadores, avisos de vazamento de REDE e mapa com
@@ -138,7 +139,7 @@ const Widget = (props: AllWidgetProps<any>) => {
 
   return (
     <div className='jimu-widget mon'>
-      <style>{CSS}</style>
+      <style>{CSS}</style><EstiloUI />
       <DataSourceComponent useDataSource={uds[0]} widgetId={props.id} onDataSourceCreated={(ds) => { dsRef.current = ds; recarregar() }}
         onQueryRequired={() => recarregar()} onCreateDataSourceFailed={() => setErro('Não foi possível abrir a camada OCORRÊNCIAS.')} />
 
@@ -172,7 +173,7 @@ const Widget = (props: AllWidgetProps<any>) => {
       )}
 
       {erro
-        ? <div className='mon-vazio' style={{ color: T.red }}>Erro ao carregar: {erro}</div>
+        ? <ErroCaixa msg={erro} onTentar={recarregar} />
         : (
           <div className='mon-corpo'>
             <div className='mon-card mon-mapa'>
@@ -190,17 +191,17 @@ const Widget = (props: AllWidgetProps<any>) => {
               <div className='mon-h'><b>Avisos · vazamentos de rede</b><small style={{ fontSize: 11, color: T.muted }}>{fmt(avisos.length)} no filtro</small></div>
               <div className='mon-abas' role='tablist'>
                 <button type='button' className={aba === 'todos' ? 'on' : ''} onClick={() => setAba('todos')}>Todos ({fmt(avisos.length)})</button>
-                <button type='button' className={aba === 'alerta' ? 'on' : ''} onClick={() => setAba('alerta')}>⚠ Em alerta ({fmt(emAlerta)})</button>
-                <button type='button' className={aba === 'ok' ? 'on' : ''} onClick={() => setAba('ok')}>✓ Reparados ({fmt(avisos.length - emAlerta)})</button>
+                <button type='button' className={aba === 'alerta' ? 'on' : ''} onClick={() => setAba('alerta')}><Icone n='alerta' s={13} /> Em alerta ({fmt(emAlerta)})</button>
+                <button type='button' className={aba === 'ok' ? 'on' : ''} onClick={() => setAba('ok')}><Icone n='check' s={13} /> Reparados ({fmt(avisos.length - emAlerta)})</button>
               </div>
               <div className='mon-lista'>
-                {!fonte && <div className='mon-vazio'>Carregando…</div>}
-                {fonte && !lista.length && <div className='mon-vazio'>{aba === 'alerta' ? '✓ Nenhum vazamento de rede em alerta.' : 'Nenhum vazamento de rede no filtro atual.'}</div>}
+                {!fonte && <Esqueleto linhas={6} />}
+                {fonte && !lista.length && <div className='mon-vazio'>{aba === 'alerta' ? <><Icone n='ok' s={16} /> Nenhum vazamento de rede em alerta.</> : 'Nenhum vazamento de rede no filtro atual.'}</div>}
                 {lista.slice(0, 300).map(a => (
                   <button type='button' key={a.id} className={`mon-av ${a.estado} ${foco === a.id ? 'sel' : ''}`} onClick={() => setFoco(foco === a.id ? null : a.id)} title='Ver no mapa'>
                     <img src={svgUrl(a.estado === 'alerta' ? SVG_CANO_QUEBRADO : SVG_CANO_REMENDADO)} alt={a.estado === 'alerta' ? 'Em alerta' : 'Reparado'} />
                     <span className='c'>
-                      <span className='l1'>{a.estado === 'alerta' ? '⚠ Vazamento de rede detectado' : '✓ Reparado · ok'}{a.estado === 'alerta' && recente(a.detectado) && <span className='mon-novo'>NOVO</span>}<span>{dataBR(a.quando)}</span></span>
+                      <span className='l1'>{a.estado === 'alerta' ? <><Icone n='alerta' s={12} /> Vazamento de rede detectado</> : <><Icone n='check' s={12} /> Reparado</>}{a.estado === 'alerta' && recente(a.detectado) && <span className='mon-novo'>NOVO</span>}<span>{dataBR(a.quando)}</span></span>
                       <span className='l2' style={{ display: 'block' }}>EF.VAZ.{a.id} · {a.end}{a.num ? `, ${a.num}` : ''}</span>
                       <span className='l3' style={{ display: 'block' }}>{[a.tipo, a.planta ? `planta ${a.planta}` : '', a.setor && a.setor !== 'Não informado' ? a.setor : '', a.estado === 'ok' ? `detectado em ${dataBR(a.detectado)}` : ''].filter(Boolean).join(' · ')}</span>
                     </span>

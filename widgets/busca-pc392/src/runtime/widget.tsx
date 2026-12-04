@@ -1,5 +1,6 @@
 import { React, ReactDOM, type AllWidgetProps, DataSourceComponent, type DataSource, jimuHistory } from 'jimu-core'
 import { T, S, FONTE, rest, dataBR, vazio } from 'widgets/shared-code/pc392'
+import { Icone } from 'widgets/shared-code/ui-pc392'
 
 // Cabeçalho: (1) busca por código EF.VAZ, nº da OS ou rua em toda a camada OCORRÊNCIAS (ignora o filtro), leva à
 // página certa e seleciona o vazamento; (2) avisos depois de cada ação feita em qualquer página (OS registrada,
@@ -188,7 +189,7 @@ const Widget = (props: AllWidgetProps<any>) => {
         </div>, document.body)}
       {toast && ReactDOM.createPortal(
         <div className='bpc-toast' role='status'><style>{CSS}</style>
-          <span className='ic'>✓</span>
+          <span className='ic'><Icone n='check' s={16} /></span>
           <div>{toast.msg}{toast.ir && <div><button type='button' onClick={() => { jimuHistory.changePage(toast.ir[0]); setToast(null) }}>{toast.ir[1]} →</button></div>}</div>
           <button type='button' className='fechar' onClick={() => setToast(null)} aria-label='Fechar'>×</button>
         </div>, document.body)}

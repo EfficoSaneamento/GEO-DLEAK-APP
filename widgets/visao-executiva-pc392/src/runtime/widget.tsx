@@ -1,9 +1,10 @@
 import { React, type AllWidgetProps, DataSourceComponent, type DataSource } from 'jimu-core'
 import { loadArcGISJSAPIModules } from 'jimu-arcgis'
-import { S, fmt, buscar, atualizarCamada, dataBR, vazio, nomeDe, type Fonte } from 'widgets/shared-code/pc392'
+import { S, fmt, buscar, atualizarCamada, dataBR, vazio, nomeDe, dia, rotuloMes, type Fonte } from 'widgets/shared-code/pc392'
 import { MapaPC392, SVG_CANO_QUEBRADO, SVG_CANO_REMENDADO } from 'widgets/shared-code/mapa-pc392'
 import { calcular, editDateValido, periodosIgnorar } from 'widgets/shared-code/volume-pc392'
 import { type Sit, type Veic, COR, ROT, urlCarro, haQuanto, hora, acharCamada, lerVeiculos, SYNC_ATRASADO_MIN } from 'widgets/shared-code/frota-pc392'
+import { Icone, Esqueleto, EstiloUI } from 'widgets/shared-code/ui-pc392'
 
 // Visão Executiva (modo TV): Central de Monitoramento + Veículos numa tela só, escura, com letras grandes,
 // relógio e atualização automática (vazamentos a cada 2 min, veículos a cada 1 min). Botão de tela cheia e
@@ -23,7 +24,7 @@ interface Alerta { id: number, quando: number, end: string, setor: string, plant
 const C = { bg: '#0a1520', painel: '#0f202c', borda: 'rgba(255,255,255,.09)', texto: '#e8eef3', fraco: '#8ea3b4', verde: '#4ade80', vermelho: '#f87171', ambar: '#fbbf24', azul: '#60a5fa' }
 
 const CSS = `
-.vex{height:100%;width:100%;background:${C.bg};color:${C.texto};font-family:"Segoe UI",Roboto,Arial,sans-serif;box-sizing:border-box;padding:clamp(8px,1vw,18px);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:clamp(8px,.9vw,16px);overflow:hidden}
+.vex{position:relative;height:100%;width:100%;background:${C.bg};color:${C.texto};font-family:"Segoe UI",Roboto,Arial,sans-serif;box-sizing:border-box;padding:clamp(8px,1vw,18px);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:clamp(8px,.9vw,16px);overflow:hidden}
 .vex *{box-sizing:border-box}
 .vex-top{display:flex;align-items:center;gap:clamp(10px,1.4vw,28px)}
 .vex-marca{display:flex;align-items:center;gap:12px;min-width:0}
@@ -94,12 +95,129 @@ const CSS = `
 .vex-tk b{color:#fff}
 @keyframes vext{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
 .vex-aviso{color:${C.ambar}}
+.vex-dots{display:inline-flex;gap:5px;align-items:center}
+.vex-dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.22);cursor:pointer}
+.vex-dots i.on{background:${C.azul};width:20px;border-radius:4px}
+.vex-slide{min-height:0;display:grid;gap:clamp(8px,.8vw,16px);animation:vexf .6s ease}
+@keyframes vexf{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.vex-sl-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.vex-sl-h h2{margin:0;font-size:clamp(16px,1.3vw,26px)}
+.vex-sl-h span{color:${C.fraco};font-size:clamp(11px,.8vw,15px)}
+.vex-ev{grid-template-columns:minmax(0,1fr) clamp(240px,20vw,380px);grid-template-rows:minmax(0,1fr)}
+.vex-ch{background:${C.painel};border:1px solid ${C.borda};border-radius:14px;padding:clamp(10px,1vw,20px);display:flex;flex-direction:column;min-height:0}
+.vex-ch svg{flex:1;min-height:0;width:100%}
+.vex-ch svg text{font-family:"Segoe UI",Roboto,Arial,sans-serif}
+.vex-st{display:flex;flex-direction:column;gap:clamp(8px,.8vw,16px)}
+.vex-st .vex-k{flex:1;display:flex;flex-direction:column;justify-content:center}
+.vex-se{background:${C.painel};border:1px solid ${C.borda};border-radius:14px;padding:clamp(10px,1vw,20px);display:flex;flex-direction:column;gap:clamp(6px,.6vw,12px);min-height:0;overflow:hidden}
+.vex-sr{display:grid;grid-template-columns:clamp(26px,1.8vw,36px) minmax(120px,1.2fr) minmax(0,3fr) repeat(3,minmax(70px,.7fr));gap:clamp(8px,.8vw,16px);align-items:center;font-size:clamp(12px,.95vw,18px)}
+.vex-sr.h{font-size:clamp(10px,.72vw,13px);color:${C.fraco};text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.vex-sr .o{width:clamp(24px,1.7vw,34px);height:clamp(24px,1.7vw,34px);border-radius:8px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;font-weight:700;color:${C.fraco}}
+.vex-sr .o.top{background:${C.azul};color:#0a1520}
+.vex-sr .n{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vex-sr .b{height:clamp(10px,.8vw,16px);border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden;display:flex}
+.vex-sr .b span{height:100%}
+.vex-sr .x{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.vex-novoal{position:absolute;left:50%;top:clamp(70px,7vw,120px);transform:translateX(-50%);z-index:20;background:#7f1d1d;border:2px solid ${C.vermelho};color:#fff;border-radius:16px;padding:clamp(10px,1vw,18px) clamp(16px,1.6vw,30px);box-shadow:0 12px 40px rgba(0,0,0,.5);display:flex;gap:14px;align-items:center;font-size:clamp(14px,1.1vw,22px);animation:vexn 1s ease 3;max-width:80%}
+.vex-novoal small{display:block;color:#fecaca;font-size:.75em;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.vex-novoal button{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:8px;padding:4px 8px;cursor:pointer;margin-left:6px}
+@keyframes vexn{0%,100%{box-shadow:0 12px 40px rgba(0,0,0,.5)}50%{box-shadow:0 0 0 8px rgba(248,113,113,.45)}}
 @media (max-width:1100px){.vex{overflow:auto;grid-template-rows:auto auto auto auto}.vex-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.vex-corpo{grid-template-columns:1fr}.vex-mapa{height:460px}.vex-fr{max-height:none}.vex-av{max-height:420px}}
 @media (max-width:640px){.vex-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.vex-top{flex-wrap:wrap}.vex-dir{margin-left:0}}
 @media (prefers-reduced-motion:reduce){.vex-avl.rola,.vex-tk div,.vex-vivo i,.vex-k.alerta.pulsa{animation:none}}
 `
 
+/** Dois bipes curtos (Web Audio). Os navegadores só tocam som depois de um clique na página — por isso o botão "Som". */
+function bipe () {
+  try {
+    const Ctx = (window as any).AudioContext || (window as any).webkitAudioContext; if (!Ctx) return
+    const ctx = new Ctx()
+    ;[0, 0.28].forEach(t0 => {
+      const o = ctx.createOscillator(); const g = ctx.createGain()
+      o.type = 'sine'; o.frequency.value = 880
+      g.gain.setValueAtTime(0.0001, ctx.currentTime + t0); g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t0 + 0.2)
+      o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime + t0); o.stop(ctx.currentTime + t0 + 0.22)
+    })
+    setTimeout(() => { try { ctx.close() } catch (e) { /* ok */ } }, 1000)
+  } catch (e) { /* sem som */ }
+}
+
 const ehNao = (f: Fonte, v: any) => !vazio(v) && /^n[aã]o$/i.test(String(nomeDe(f, 'vaz_confirmado', v) || v).trim())
+
+type MesV = { mes: string, ap: number, cf: number, nao: number }
+function TelaEvolucao ({ mensal }: { mensal: MesV[] }) {
+  const W = 1000; const H = 420; const m = { l: 56, r: 56, t: 24, b: 40 }
+  const iw = W - m.l - m.r; const ih = H - m.t - m.b
+  const max = Math.max(1, ...mensal.map(x => x.ap))
+  const y = (v: number) => m.t + ih - v / max * ih
+  const yp = (p: number) => m.t + ih - p / 100 * ih
+  const gw = iw / Math.max(1, mensal.length); const bw = Math.min(34, gw / 2 - 6)
+  const taxa = (x: MesV) => x.cf + x.nao ? x.cf / (x.cf + x.nao) * 100 : null
+  const pts = mensal.map((x, i) => [m.l + gw * i + gw / 2, taxa(x)] as [number, number | null]).filter(p => p[1] !== null) as Array<[number, number]>
+  const media = mensal.length ? mensal.reduce((s, x) => s + x.ap, 0) / mensal.length : 0
+  const melhor = mensal.reduce((b, x) => (!b || x.ap > b.ap ? x : b), null as MesV | null)
+  const tot = mensal.reduce((s, x) => ({ cf: s.cf + x.cf, nao: s.nao + x.nao }), { cf: 0, nao: 0 })
+  const atual = (dia(Date.now()) || '').slice(0, 7)
+  return (
+    <div className='vex-slide vex-ev'>
+      <div className='vex-ch'>
+        <div className='vex-sl-h'><h2>Evolução mensal</h2><span>apontados · confirmados · assertividade (linha) · últimos {mensal.length} meses</span></div>
+        {mensal.length
+          ? <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio='none' role='img' aria-label='Evolução mensal'>
+              {[0.25, 0.5, 0.75, 1].map(f => <line key={f} x1={m.l} x2={W - m.r} y1={m.t + ih - f * ih} y2={m.t + ih - f * ih} stroke='rgba(255,255,255,.06)' />)}
+              <line x1={m.l} x2={W - m.r} y1={m.t + ih} y2={m.t + ih} stroke='rgba(255,255,255,.2)' />
+              {mensal.map((x, i) => {
+                const cx = m.l + gw * i + gw / 2; const ult = i === mensal.length - 1
+                return (
+                  <g key={x.mes} opacity={ult ? 1 : 0.8}>
+                    <rect x={cx - bw - 2} y={y(x.ap)} width={bw} height={m.t + ih - y(x.ap)} rx={4} fill='#64748b' />
+                    <rect x={cx + 2} y={y(x.cf)} width={bw} height={m.t + ih - y(x.cf)} rx={4} fill={C.verde} />
+                    <text x={cx - bw / 2 - 2} y={y(x.ap) - 8} textAnchor='middle' fontSize='15' fontWeight='700' fill={C.texto}>{fmt(x.ap)}</text>
+                    <text x={cx} y={H - 12} textAnchor='middle' fontSize='15' fill={ult ? C.texto : C.fraco} fontWeight={ult ? 700 : 400}>{rotuloMes(x.mes)}{x.mes === atual ? '*' : ''}</text>
+                  </g>
+                )
+              })}
+              {pts.length > 1 && <polyline points={pts.map(([x, p]) => `${x},${yp(p)}`).join(' ')} fill='none' stroke={C.azul} strokeWidth={3} strokeLinejoin='round' />}
+              {pts.map(([x, p], i) => <g key={i}><circle cx={x} cy={yp(p)} r={5} fill={C.bg} stroke={C.azul} strokeWidth={3} /><text x={x} y={yp(p) - 12} textAnchor='middle' fontSize='13' fontWeight='700' fill={C.azul}>{fmt(p, 0)}%</text></g>)}
+            </svg>
+          : <div className='vex-msg'>Sem dados no filtro atual.</div>}
+        <div className='vex-leg' style={{ position: 'static', marginTop: 8, alignSelf: 'flex-start' }}>
+          <span><i style={{ display: 'inline-block', width: 12, height: 12, borderRadius: 3, background: '#64748b' }} />Apontados</span>
+          <span><i style={{ display: 'inline-block', width: 12, height: 12, borderRadius: 3, background: C.verde }} />Confirmados</span>
+          <span><i style={{ display: 'inline-block', width: 16, height: 3, background: C.azul }} />Assertividade do mês</span>
+          <span>* mês em andamento</span>
+        </div>
+      </div>
+      <div className='vex-st'>
+        <div className='vex-k' style={{ '--c': '#94a3b8' } as any}><div className='t'>Média mensal</div><div className='v'>{fmt(media, 0)}</div><div className='s'>vazamentos apontados por mês</div></div>
+        <div className='vex-k' style={{ '--c': C.azul } as any}><div className='t'>Melhor mês</div><div className='v'>{melhor ? fmt(melhor.ap) : '—'}</div><div className='s'>{melhor ? rotuloMes(melhor.mes) : ''}</div></div>
+        <div className='vex-k' style={{ '--c': C.verde } as any}><div className='t'>Assertividade no período</div><div className='v'>{tot.cf + tot.nao ? `${fmt(tot.cf / (tot.cf + tot.nao) * 100, 1)}%` : '—'}</div><div className='s'>{fmt(tot.cf)} confirmados de {fmt(tot.cf + tot.nao)} validados</div></div>
+      </div>
+    </div>
+  )
+}
+function TelaSetores ({ setores }: { setores: Array<{ nome: string, ap: number, cf: number, nao: number, alerta: number }> }) {
+  const top = setores.slice(0, 10); const max = Math.max(1, ...top.map(s => s.ap))
+  return (
+    <div className='vex-slide' style={{ gridTemplateRows: 'minmax(0,1fr)' }}>
+      <div className='vex-se'>
+        <div className='vex-sl-h'><h2>Setores com mais vazamentos</h2><span>{fmt(setores.length)} setores no filtro · barra = apontados (verde = confirmados)</span></div>
+        <div className='vex-sr h'><span /><span>Setor</span><span>Apontados</span><span style={{ textAlign: 'right' }}>Total</span><span style={{ textAlign: 'right' }}>Assertiv.</span><span style={{ textAlign: 'right' }}>Rede em alerta</span></div>
+        {top.map((s, i) => (
+          <div key={s.nome} className='vex-sr'>
+            <span className={`o ${i < 3 ? 'top' : ''}`}>{i + 1}</span>
+            <span className='n' title={s.nome}>{s.nome}</span>
+            <span className='b' style={{ width: `${Math.max(4, s.ap / max * 100)}%` }}><span style={{ width: `${s.cf / s.ap * 100}%`, background: C.verde }} /><span style={{ flex: 1, background: '#64748b' }} /></span>
+            <span className='x'>{fmt(s.ap)}</span>
+            <span className='x' style={{ color: C.verde }}>{s.cf + s.nao ? `${fmt(s.cf / (s.cf + s.nao) * 100, 0)}%` : '—'}</span>
+            <span className='x' style={{ color: s.alerta ? C.vermelho : C.fraco }}>{fmt(s.alerta)}</span>
+          </div>
+        ))}
+        {!top.length && <div className='vex-msg'>Sem dados no filtro atual.</div>}
+      </div>
+    </div>
+  )
+}
 
 const Widget = (props: AllWidgetProps<any>) => {
   const uds: any[] = (props.useDataSources as any) || []
@@ -116,6 +234,13 @@ const Widget = (props: AllWidgetProps<any>) => {
   const [cheia, setCheia] = React.useState(false)
   const [tour, setTour] = React.useState(!!props.config?.tourAutomatico)
   const [passo, setPasso] = React.useState(-1)
+  const rodizioMs = Math.max(10, Number(props.config?.rodizioSeg) || 25) * 1000
+  const [rodizio, setRodizio] = React.useState(!!props.config?.rodizioAutomatico)
+  const [slide, setSlide] = React.useState(0)
+  const [som, setSom] = React.useState(false)
+  const somRef = React.useRef(false); somRef.current = som
+  const [novoAl, setNovoAl] = React.useState<Alerta | null>(null)
+  const vistos = React.useRef<{ ids: Set<number>, where: string } | null>(null)
   // veículos
   const [urlV, setUrlV] = React.useState('')
   const [procV, setProcV] = React.useState(true)
@@ -185,9 +310,17 @@ const Widget = (props: AllWidgetProps<any>) => {
       const vazs = view.map.allLayers.toArray().filter((l: any) => l.type === 'feature' && campos(l).has('vaz_confirmado') && l.renderer?.type !== 'heatmap')
       const oc = vazs.find((l: any) => /service_54092af3defc462aa66799c7dd2fb04b/.test(String(l.url || ''))) || vazs[0] || null
       mapa.current = { view, gl, Graphic, oc, enquadrou: false }
+      // mapa de fundo escuro (combina com a tela); se não carregar, volta ao fundo original
+      if (props.config?.mapaEscuro !== false && view.map.basemap) {
+        const antigo = view.map.basemap
+        try {
+          view.map.basemap = 'dark-gray-vector'
+          Promise.resolve(view.map.basemap?.load?.()).catch(() => { try { view.map.basemap = antigo } catch (e) { /* ok */ } })
+        } catch (e) { try { view.map.basemap = antigo } catch (e2) { /* ok */ } }
+      }
       setMapaOk(true)
     }).catch(() => { /* sem carrinhos, o mapa de vazamentos continua */ })
-  }, [])
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   React.useEffect(() => () => { mapa.current = null }, [])
 
   React.useEffect(() => {
@@ -219,16 +352,52 @@ const Widget = (props: AllWidgetProps<any>) => {
       }
     })
     alertas.sort((a, b) => b.quando - a.quando)
-    return { total: fonte.linhas.length, conf, nao, rep, novos7, rep7, alertas, redeOk, calc: calcular(fonte, props.config?.calculo, ignorar) }
+    // por mês (data do apontamento) e por setor
+    const meses = new Map<string, { ap: number, cf: number, nao: number }>()
+    const setores = new Map<string, { ap: number, cf: number, nao: number, alerta: number }>()
+    fonte.linhas.forEach(l => {
+      const sim = ehSimF('vaz_confirmado', l.vaz_confirmado); const nn = !sim && ehNao(fonte, l.vaz_confirmado)
+      const d = dia(l.data_rel_v)
+      if (d) { const k = d.slice(0, 7); const m = meses.get(k) || { ap: 0, cf: 0, nao: 0 }; m.ap++; if (sim) m.cf++; if (nn) m.nao++; meses.set(k, m) }
+      const st = nomeDe(fonte, 'subsetor_abastecimento_v', l.subsetor_abastecimento_v) || 'Não informado'
+      const x = setores.get(st) || { ap: 0, cf: 0, nao: 0, alerta: 0 }; x.ap++; if (sim) x.cf++; if (nn) x.nao++
+      if (/rede/i.test(nomeDe(fonte, 'Local_vaz', l.Local_vaz)) && !ehSimF('vaz_repaarado', l.vaz_repaarado)) x.alerta++
+      setores.set(st, x)
+    })
+    const mensal = [...meses.entries()].sort((a, b) => a[0].localeCompare(b[0])).slice(-12).map(([mes, v]) => ({ mes, ...v }))
+    const porSetor = [...setores.entries()].map(([nome, v]) => ({ nome, ...v })).sort((a, b) => b.ap - a.ap)
+    return { total: fonte.linhas.length, conf, nao, rep, novos7, rep7, alertas, redeOk, mensal, porSetor, calc: calcular(fonte, props.config?.calculo, ignorar) }
   }, [fonte, ignorar, props.config?.calculo]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ---- rodízio de telas: mapa e frota → evolução mensal → setores ----
+  React.useEffect(() => {
+    if (!rodizio) return
+    const t = setInterval(() => setSlide(x => (x + 1) % 3), rodizioMs)
+    return () => clearInterval(t)
+  }, [rodizio, rodizioMs])
+
+  // ---- vazamento de rede NOVO: aviso grande na tela (e bipe, se o som estiver ligado) ----
+  React.useEffect(() => {
+    if (!n) return
+    const ids = new Set(n.alertas.map(a => a.id))
+    const v = vistos.current
+    vistos.current = { ids, where }
+    if (!v || v.where !== where) return // primeira leitura ou filtro trocado: não é "novo"
+    const novos = n.alertas.filter(a => !v.ids.has(a.id))
+    if (!novos.length) return
+    setNovoAl(novos[0])
+    if (somRef.current) bipe()
+    const t = setTimeout(() => setNovoAl(null), 30000)
+    return () => clearTimeout(t)
+  }, [n]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---- tour: passa pelos vazamentos de rede em alerta (mais novos primeiro) e volta à visão geral ----
   const nTour = Math.min(8, n?.alertas.length || 0)
   React.useEffect(() => {
-    if (!tour || !nTour) { setPasso(-1); return }
+    if (!tour || !nTour || slide !== 0) { setPasso(-1); return }
     const t = setInterval(() => setPasso(p => (p + 1 >= nTour ? -1 : p + 1)), tourMs)
     return () => clearInterval(t)
-  }, [tour, nTour, tourMs])
+  }, [tour, nTour, tourMs, slide])
   const focoAlerta = passo >= 0 && n ? n.alertas[passo] : null
   React.useEffect(() => {
     const m = mapa.current; if (!m || !mapaOk) return
@@ -282,7 +451,7 @@ const Widget = (props: AllWidgetProps<any>) => {
 
   return (
     <div className='jimu-widget vex' ref={raiz}>
-      <style>{CSS}</style>
+      <style>{CSS}</style><EstiloUI />
       <DataSourceComponent useDataSource={uds[0]} widgetId={props.id} onDataSourceCreated={(ds) => { dsRef.current = ds; recarregar() }}
         onQueryRequired={() => recarregar()} onCreateDataSourceFailed={() => setErro('Não foi possível abrir a camada OCORRÊNCIAS.')} />
 
@@ -293,8 +462,11 @@ const Widget = (props: AllWidgetProps<any>) => {
         </div>
         <div className='vex-dir'>
           <span className={`vex-vivo ${atrasoV ? 'atraso' : ''}`}><i />{quando ? `Atualizado às ${quando.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : 'Carregando…'}</span>
-          <button type='button' className={`vex-bt ${tour ? 'on' : ''}`} onClick={() => setTour(!tour)} title='Passa pelos vazamentos de rede em alerta, um a um'>{tour ? '■ Parar tour' : '▶ Tour'}</button>
-          <button type='button' className='vex-bt' onClick={alternarTela} title='Tela cheia (TV)'>{cheia ? '✕ Sair da tela cheia' : '⛶ Tela cheia'}</button>
+          <span className='vex-dots' aria-label='Telas'>{['Mapa e frota', 'Evolução mensal', 'Setores'].map((t, i) => <i key={t} className={slide === i ? 'on' : ''} title={t} onClick={() => setSlide(i)} />)}</span>
+          <button type='button' className={`vex-bt ${rodizio ? 'on' : ''}`} onClick={() => setRodizio(!rodizio)} title='Alterna sozinho entre as telas: mapa e frota, evolução mensal e setores'><Icone n='atualizar' s={13} /> {rodizio ? 'Rodízio ligado' : 'Rodízio'}</button>
+          <button type='button' className={`vex-bt ${som ? 'on' : ''}`} onClick={() => { const x = !som; setSom(x); if (x) bipe() }} title='Bipe quando surgir um vazamento de rede novo'><Icone n={som ? 'som' : 'semSom'} s={14} /></button>
+          <button type='button' className={`vex-bt ${tour ? 'on' : ''}`} onClick={() => { setSlide(0); setTour(!tour) }} title='Passa pelos vazamentos de rede em alerta, um a um'>{tour ? <><Icone n='stop' s={13} /> Parar tour</> : <><Icone n='play' s={13} /> Tour</>}</button>
+          <button type='button' className='vex-bt' onClick={alternarTela} title='Tela cheia (TV)'>{cheia ? <><Icone n='sairTela' s={14} /> Sair da tela cheia</> : <><Icone n='telaCheia' s={14} /> Tela cheia</>}</button>
           <div className='vex-rel'><b>{relogio}</b><span>{dataLonga}</span></div>
         </div>
       </div>
@@ -311,7 +483,16 @@ const Widget = (props: AllWidgetProps<any>) => {
           s={veics ? (atrasoV ? <span className='vex-aviso'>Contele sem atualizar desde {hora(ultimaSync)}</span> : `ligados agora · Contele ${haQuanto(ultimaSync)}`) : (urlV || procV ? '' : 'camada de veículos não encontrada')} />
       </div>
 
-      <div className='vex-corpo'>
+      {novoAl && (
+        <div className='vex-novoal' role='alert'>
+          <Icone n='alerta' s={30} />
+          <div><small>Novo vazamento de rede detectado</small><b>EF.VAZ.{novoAl.id}</b> · {novoAl.end}{novoAl.setor && novoAl.setor !== 'Não informado' ? ` · ${novoAl.setor}` : ''}</div>
+          <button type='button' onClick={() => setNovoAl(null)} aria-label='Fechar'><Icone n='fechar' s={14} /></button>
+        </div>
+      )}
+      {slide === 1 && n && <TelaEvolucao mensal={n.mensal} />}
+      {slide === 2 && n && <TelaSetores setores={n.porSetor} />}
+      <div className='vex-corpo' style={slide !== 0 ? { display: 'none' } : undefined}>
         <div className='vex-mapa'>
           {erro
             ? <div className='vex-msg' style={{ height: '100%', color: C.vermelho }}>Erro ao carregar: {erro}</div>
@@ -323,7 +504,7 @@ const Widget = (props: AllWidgetProps<any>) => {
           </div>
           {focoAlerta && (
             <div className='vex-foco'>
-              <div className='h'>⚠ Vazamento de rede em alerta · {passo + 1} de {nTour}</div>
+              <div className='h'><Icone n='alerta' s={13} /> Vazamento de rede em alerta · {passo + 1} de {nTour}</div>
               <div style={{ fontWeight: 700, marginTop: 2 }}>EF.VAZ.{focoAlerta.id} · {focoAlerta.end}</div>
               <div style={{ color: C.fraco, fontSize: '.88em' }}>{[`detectado em ${dataBR(focoAlerta.quando)}`, focoAlerta.setor && focoAlerta.setor !== 'Não informado' ? focoAlerta.setor : '', focoAlerta.planta ? `planta ${focoAlerta.planta}` : ''].filter(Boolean).join(' · ')}</div>
             </div>
@@ -352,8 +533,8 @@ const Widget = (props: AllWidgetProps<any>) => {
           </div>
           <div className='vex-p'>
             <h3>Rede em alerta <small style={{ color: C.vermelho }}>{n ? `${fmt(alertas.length)} vazamentos` : ''}</small></h3>
-            {!n && <div className='vex-msg'>Carregando…</div>}
-            {n && !alertas.length && <div className='vex-ok'>✓ Nenhum vazamento de rede em alerta</div>}
+            {!n && <Esqueleto linhas={6} escuro />}
+            {n && !alertas.length && <div className='vex-ok'><Icone n='ok' s={22} />&nbsp;Nenhum vazamento de rede em alerta</div>}
             {n && !!alertas.length && (
               <div className='vex-av'>
                 <div className={`vex-avl ${rolar ? 'rola' : ''}`} style={{ '--dur': `${Math.max(30, Math.min(alertas.length, 40) * 4)}s` } as any}>

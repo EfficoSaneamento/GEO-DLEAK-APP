@@ -1,6 +1,7 @@
 import { React, type AllWidgetProps, DataSourceComponent, type DataSource } from 'jimu-core'
 import { buscar, fmt, pct, T, S, dia, rotuloMes, dataBR, vazio, nomeDe, ehSim, baixarCSV, type Fonte } from './pc392'
 import { MapaPC392, COR_SIT, ROT_SIT, corTipo, whereValores, type Sit } from './mapa-pc392'
+import { Icone, Esqueleto, ErroCaixa, EstiloUI } from './ui-pc392'
 
 // Indicadores PC 392: a mesma lógica do painel antigo (ArcGIS Dashboards) com o visual do app.
 //  useDataSources: [0] OCORRÊNCIAS, [1] RELATÓRIOS, [2] EXTENSÃO PERCORRIDA. Respeita o filtro do cabeçalho
@@ -348,7 +349,7 @@ export const Indicadores = (props: AllWidgetProps<any>) => {
 
   return (
     <div className='jimu-widget ind'>
-      <style>{CSS}</style>
+      <style>{CSS}</style><EstiloUI />
       {[0, 1, 2].slice(0, Math.min(3, uds.length)).map(i => (
         <DataSourceComponent key={i} useDataSource={uds[i]} widgetId={props.id}
           onDataSourceCreated={(ds) => { dss.current[i] = ds; recarregar() }} onQueryRequired={() => recarregar()}
@@ -380,14 +381,14 @@ export const Indicadores = (props: AllWidgetProps<any>) => {
               <button type='button' key={k} className={valid === k ? 'on' : ''} onClick={() => setValid(k)}>{t}</button>)}</div>
           </div>
           {filtrosAtivos && <button type='button' className='ind-limpa' onClick={() => { setPeriodo('tudo'); setTiposSel([]); setValid('todos'); setDe(''); setAte('') }}>Limpar filtros</button>}
-          <button type='button' className='ind-btn' title='Planilha (CSV) com os indicadores e a lista de vazamentos do filtro' onClick={exportar}>⭳ Excel</button>
+          <button type='button' className='ind-btn' title='Planilha (CSV) com os indicadores e a lista de vazamentos do filtro' onClick={exportar}><Icone n='baixar' s={14} /> Excel</button>
         </div>
       </div>
 
       {erro
-        ? <div className='ind-msg' style={{ color: T.red }}>Erro ao carregar: {erro}</div>
+        ? <div style={{ padding: 12 }}><ErroCaixa msg={erro} onTentar={recarregar} /></div>
         : !calc
-            ? <div className='ind-msg'>Carregando indicadores…</div>
+            ? <div style={{ padding: 12 }}><Esqueleto tipo='cartoes' linhas={1} /><Esqueleto linhas={8} /></div>
             : <>
               <div className='ind-kpis'>
                 <div className='ind-k' style={{ '--c': T.navy } as any}><span className='ic'>{IC.km}</span><div><div className='t'>Extensão percorrida</div><div className='v'>{fmt(calc.km, 0)} <small style={{ fontSize: 13 }}>km</small></div><div className='s'>rede varrida pelas equipes</div></div></div>
@@ -425,7 +426,7 @@ export const Indicadores = (props: AllWidgetProps<any>) => {
 
                 <div className='ind-card'>
                   <div className='ind-h'>Lista de vazamentos <small>{fmt(vzVis.length)}</small></div>
-                  {ruaSel && <div className='ind-foco' style={{ margin: '0 0 6px' }}><span>📍 <b>{ruaSel.nome}</b></span><button type='button' onClick={() => { setRua(null); setFoco(null) }}>✕ Todas</button></div>}
+                  {ruaSel && <div className='ind-foco' style={{ margin: '0 0 6px' }}><span><Icone n='pino' s={13} /> <b>{ruaSel.nome}</b></span><button type='button' onClick={() => { setRua(null); setFoco(null) }}><Icone n='fechar' s={11} /> Todas</button></div>}
                   <input className='ind-busca' placeholder='Pesquisar EF.VAZ, rua, OS…' value={buscaVz} onChange={e => setBuscaVz(e.target.value)} />
                   <div className='ind-scroll'>
                     {vzVis.slice(0, 300).map(v => (
@@ -479,7 +480,7 @@ export const Indicadores = (props: AllWidgetProps<any>) => {
 
                 <div className='ind-card ind-mapa'>
                   <div className='ind-h'>Mapa · PC 392 DV Extremo Norte II <small>segue os filtros</small></div>
-                  {foco !== null && <div className='ind-foco'><span>📍 EF.VAZ.{foco}</span><button type='button' onClick={() => setFoco(null)}>✕ Fechar</button></div>}
+                  {foco !== null && <div className='ind-foco'><span><Icone n='pino' s={13} /> EF.VAZ.{foco}</span><button type='button' onClick={() => setFoco(null)}><Icone n='fechar' s={11} /> Fechar</button></div>}
                   <div className='ind-mapa-c'>
                     <MapaPC392 webmap={webmap} temOS ocWhere={ocWhere} extWhere={extWhere} destaque={destaque} focoId={foco}
                       tipos={(base?.tipos || []).map(t => t.nome)}

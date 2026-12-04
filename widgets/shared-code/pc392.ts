@@ -183,16 +183,38 @@ export function baixarCSV (nome: string, linhas: Array<Array<string | number>>) 
 }
 
 /** Abre uma janela só com o HTML do painel e chama a impressão (o usuário escolhe "Salvar como PDF"). */
-export function imprimirPainel (titulo: string, css: string, html: string, rodape: string) {
+const escHtml = (t: string) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as any)[c])
+/** Abre a impressão (Salvar como PDF) com cara de relatório: capa com os números principais, cabeçalho em todas
+ *  as páginas e numeração "página X de Y". As explicações recolhidas (<details>) saem abertas. */
+export function imprimirPainel (titulo: string, css: string, html: string, rodape: string, capa?: { subtitulo?: string, numeros?: Array<[string, string]> }) {
   const w = window.open('', '_blank')
   if (!w) { alert('O navegador bloqueou a janela de impressão. Permita pop-ups para este site.'); return }
-  w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${titulo}</title>
+  const quando = new Date().toLocaleString('pt-BR')
+  const nums = (capa?.numeros || []).map(([k, v]) => `<div class="imp-n"><b>${escHtml(v)}</b><span>${escHtml(k)}</span></div>`).join('')
+  const htmlCapa = capa
+    ? `<section class="imp-capa"><div class="imp-marca"><div class="lg">DL</div><div><div class="nm">GEO D.LEAK</div><div class="ct">Effico Saneamento</div></div></div>
+<h1>${escHtml(titulo)}</h1><p class="sub">${escHtml(capa.subtitulo || 'PC 392 · DV Extremo Norte II · Sabesp')}</p>
+${nums ? `<div class="imp-nums">${nums}</div>` : ''}
+<div class="imp-meta"><div><span>Gerado em</span>${escHtml(quando)}</div><div><span>Filtro</span>${escHtml(rodape.replace(/^.*filtro aplicado: /, '') || 'nenhum')}</div></div></section>`
+    : ''
+  w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${escHtml(titulo)}</title>
 <style>${css}
-@page{size:A4 landscape;margin:10mm} body{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@page{size:A4 landscape;margin:14mm 10mm 12mm;@top-left{content:"${titulo.replace(/"/g, '')}";font:9px ${FONTE.replace(/"/g, "'")};color:#5f6b76}@top-right{content:"GEO D.LEAK · Effico Saneamento";font:9px ${FONTE.replace(/"/g, "'")};color:#5f6b76}@bottom-right{content:"Página " counter(page) " de " counter(pages);font:9px ${FONTE.replace(/"/g, "'")};color:#5f6b76}@bottom-left{content:"Gerado em ${quando}";font:9px ${FONTE.replace(/"/g, "'")};color:#5f6b76}}
+@page:first{@top-left{content:none}@top-right{content:none}}
+body{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .no-print{display:none!important} .gpc{height:auto!important;overflow:visible!important}
+details>summary{display:none} details{display:block}
 .imp-cab{font-family:${FONTE};padding:8px 10px 0;color:${T.navy}} .imp-cab h1{font-size:18px;margin:0} .imp-cab p{font-size:11px;color:${T.muted};margin:2px 0 6px}
-</style></head><body><div class="imp-cab"><h1>${titulo}</h1><p>${rodape}</p></div>${html}</body></html>`)
+.imp-capa{font-family:${FONTE};height:178mm;display:flex;flex-direction:column;justify-content:center;padding:0 18mm;page-break-after:always;break-after:page;background:linear-gradient(135deg,#f3f7fa 0%,#fff 60%);border-left:10px solid ${T.navy}}
+.imp-marca{display:flex;align-items:center;gap:12px;margin-bottom:28px}.imp-marca .lg{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#1d4ed8,#0ea5e9);color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center}
+.imp-marca .nm{font-weight:800;font-size:16px;color:${T.navy};letter-spacing:.04em}.imp-marca .ct{font-size:11px;color:${T.muted}}
+.imp-capa h1{font-size:32px;margin:0;color:${T.navy}}.imp-capa .sub{font-size:14px;color:${T.muted};margin:6px 0 26px}
+.imp-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:26px}
+.imp-n{background:#fff;border:1px solid ${T.border};border-top:4px solid ${T.accent};border-radius:10px;padding:12px 14px}.imp-n b{display:block;font-size:24px;color:${T.text}}.imp-n span{font-size:11px;color:${T.muted};text-transform:uppercase;letter-spacing:.05em}
+.imp-meta{display:flex;gap:28px;font-size:12px;color:${T.text}}.imp-meta span{display:block;font-size:10px;color:${T.muted};text-transform:uppercase;letter-spacing:.05em}
+</style></head><body>${htmlCapa}${capa ? '' : `<div class="imp-cab"><h1>${escHtml(titulo)}</h1><p>${escHtml(rodape)}</p></div>`}${html}</body></html>`)
   w.document.close()
+  try { w.document.querySelectorAll('details').forEach((d: any) => { d.open = true }) } catch (e) { /* ok */ }
   w.focus()
   setTimeout(() => { w.print() }, 400)
 }

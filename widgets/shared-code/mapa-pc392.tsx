@@ -3,6 +3,7 @@ import { loadArcGISJSAPIModules } from 'jimu-arcgis'
 import { T, S, FONTE } from './pc392'
 import { BotaoTrazerCamadas, ehCamadaReferencia } from './configurar'
 import { DiagnosticoMapa } from './diagnostico-mapa'
+import { Icone } from './ui-pc392'
 
 // Mapa padrão dos widgets do PC 392 (Gerencial, Fluxo de OS): o mesmo mapa do app, com
 //  - vazamentos coloridos pela situação OU pelo tipo (Rede/Ramal/Registro… = campo Local_vaz);
@@ -226,7 +227,7 @@ export function MapaPC392 ({ webmap, temOS, ocWhere = '1=1', extWhere = '1=1', d
             <button type='button' className={modo === 'tipo' ? 'on' : ''} onClick={() => setModo('tipo')}>Tipo</button>
           </div>}
           <label><input type='checkbox' checked={calor} onChange={e => setCalor(e.target.checked)} />Mapa de calor</label>
-          <button type='button' className='mpc-aj' onClick={() => setAjustar(true)}>⚙ Ajustar camadas</button>
+          <button type='button' className='mpc-aj' onClick={() => setAjustar(true)}><Icone n='camadas' s={13} /> Ajustar camadas</button>
           {st.current.ext && <label><input type='checkbox' checked={extensao} onChange={e => setExtensao(e.target.checked)} />Extensão percorrida</label>}
         </div>
       )}

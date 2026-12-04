@@ -1,6 +1,7 @@
 import { React, type AllWidgetProps, DataSourceComponent, type DataSource } from 'jimu-core'
 import { T, FONTE, rest, atualizarCamada, dataBR, vazio } from 'widgets/shared-code/pc392'
 import { BotaoCriarCampos } from 'widgets/shared-code/configurar'
+import { Icone } from 'widgets/shared-code/ui-pc392'
 
 // Botão "Devolver para nova OS" (página Validar) + "Abrir no mapa" (Google Maps, útil no celular). useDataSources: [0] OCORRÊNCIAS (camada), [1..] data views usadas nas listas.
 // Grava status_os = 'devolvida' + motivo_devolucao no vazamento selecionado; ele sai de Validar e volta para
@@ -114,8 +115,8 @@ const Widget = (props: AllWidgetProps<any>) => {
                 : 'Selecione um vazamento na lista ou no mapa para devolvê-lo para nova OS.'}
             </div>
             {jaDevolvido && <span className='dvo-tag' style={{ color: T.red, background: '#fef2f2' }}>Já devolvido</span>}
-            {reg && !abrindo && <button type='button' className='dvo-btn dvo-mapa' onClick={abrirMapa} title='Abre a localização no Google Maps (rota até o local)'>📍 Abrir no mapa</button>}
-            {!abrindo && <button type='button' className='dvo-btn dvo-dev' disabled={!reg || jaDevolvido || salvando} onClick={() => { setAbrindo(true); setMsg(null) }}>↩ Devolver para nova OS</button>}
+            {reg && !abrindo && <button type='button' className='dvo-btn dvo-mapa' onClick={abrirMapa} title='Abre a localização no Google Maps (rota até o local)'><Icone n='pino' s={14} /> Abrir no mapa</button>}
+            {!abrindo && <button type='button' className='dvo-btn dvo-dev' disabled={!reg || jaDevolvido || salvando} onClick={() => { setAbrindo(true); setMsg(null) }}><Icone n='voltar' s={14} /> Devolver para nova OS</button>}
           </div>
           {abrindo && reg && (
             <>

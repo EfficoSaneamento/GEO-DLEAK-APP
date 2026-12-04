@@ -2,6 +2,7 @@ import { React, type AllWidgetProps, DataSourceComponent, type DataSource } from
 import { T, S, FONTE, fmt, rest, buscar, atualizarCamada, dataBR, vazio, nomeDe, type Fonte } from 'widgets/shared-code/pc392'
 import { MapaPC392 } from 'widgets/shared-code/mapa-pc392'
 import { BotaoCriarCampos, acharProgramacao } from 'widgets/shared-code/configurar'
+import { Icone, Esqueleto, Vazio, ErroCaixa, EstiloUI } from 'widgets/shared-code/ui-pc392'
 
 // Fluxo de OS (junta "Abrir OS" e "Validar"): Sem OS → Com OS (em validação) ← Reabertura → Confirmados.
 //  • Sem OS / Reabertura: registrar o nº e a data da OS (status_os = aberta) → vai para "Em validação".
@@ -341,7 +342,7 @@ const Widget = (props: AllWidgetProps<any>) => {
           return (
             <div className='fos-box' style={{ borderColor: '#d9ccfb', background: '#faf8ff' }}>
               <div className='t' style={{ color: '#5b21b6' }}>{ativa ? 'Revisita programada' : 'Programar revisita'}</div>
-              {ativa && <div style={{ fontSize: 12.5 }}>📅 <b>{dataBR(rv.data)}</b> · {rv.equipe}{rv.turno ? ` · ${rv.turno}` : ''}. Para mudar, altere abaixo e clique em Reprogramar.</div>}
+              {ativa && <div style={{ fontSize: 12.5 }}><Icone n='calendario' s={13} /> <b>{dataBR(rv.data)}</b> · {rv.equipe}{rv.turno ? ` · ${rv.turno}` : ''}. Para mudar, altere abaixo e clique em Reprogramar.</div>}
               {!progUrl && <div style={{ fontSize: 12, color: T.muted }}>A camada PROGRAMAÇÃO ainda não foi encontrada. Crie-a na página <b>Programação</b> para poder programar revisitas.</div>}
               <div className='fos-par'>
                 <label className='fos-campo'>Data<input type='date' value={form.pData} onChange={e => setForm({ ...form, pData: e.target.value })} /></label>
@@ -350,7 +351,7 @@ const Widget = (props: AllWidgetProps<any>) => {
               <label className='fos-campo'>Equipe (líder técnico)<input list='fos-equipes' value={form.pEquipe} onChange={e => setForm({ ...form, pEquipe: e.target.value })} placeholder='escolha ou digite' /></label>
               <datalist id='fos-equipes'>{equipes.map(e => <option key={e} value={e} />)}</datalist>
               <label className='fos-campo'>Orientação para a equipe (opcional)<textarea value={form.pObs} onChange={e => setForm({ ...form, pObs: e.target.value })} placeholder='Ex.: confirmar ponto com geofone, procurar o morador…' /></label>
-              <button type='button' className='fos-btn' style={{ background: '#6d28d9', borderColor: '#6d28d9' }} disabled={salvando || !progUrl} onClick={programarRevisita}>{salvando ? 'Salvando…' : ativa ? 'Reprogramar revisita' : '📅 Programar revisita'}</button>
+              <button type='button' className='fos-btn' style={{ background: '#6d28d9', borderColor: '#6d28d9' }} disabled={salvando || !progUrl} onClick={programarRevisita}>{salvando ? 'Salvando…' : ativa ? 'Reprogramar revisita' : <><Icone n='calendario' s={14} /> Programar revisita</>}</button>
               {ativa && <button type='button' className='fos-btn perigo' disabled={salvando} onClick={cancelarRevisita}>Cancelar revisita</button>}
             </div>
           )
@@ -373,7 +374,7 @@ const Widget = (props: AllWidgetProps<any>) => {
             </div>
             <label className='fos-campo'>Observação<textarea value={form.obs} onChange={e => setForm({ ...form, obs: e.target.value })} /></label>
             <button type='button' className='fos-btn' disabled={salvando} onClick={validar}>{salvando ? 'Salvando…' : 'Salvar validação'}</button>
-            <button type='button' className='fos-btn perigo' disabled={salvando || !temOS} onClick={() => setForm({ ...form, devolvendo: true })}>↩ Devolver para nova OS</button>
+            <button type='button' className='fos-btn perigo' disabled={salvando || !temOS} onClick={() => setForm({ ...form, devolvendo: true })}><Icone n='voltar' s={14} /> Devolver para nova OS</button>
           </div>
         )}
         {sel.etapa === 'validacao' && form.devolvendo && (
@@ -387,16 +388,16 @@ const Widget = (props: AllWidgetProps<any>) => {
           </div>
         )}
         {sel.etapa === 'confirmados' && sel.confSim && !sel.reparado && (
-          <button type='button' className='fos-btn sec' disabled={salvando} onClick={marcarReparado}>✓ Marcar como reparado</button>
+          <button type='button' className='fos-btn sec' disabled={salvando} onClick={marcarReparado}><Icone n='check' s={14} /> Marcar como reparado</button>
         )}
-        <button type='button' className='fos-btn sec' onClick={abrirGoogle}>📍 Abrir no Google Maps</button>
+        <button type='button' className='fos-btn sec' onClick={abrirGoogle}><Icone n='pino' s={14} /> Abrir no Google Maps</button>
       </>
     )
   }
 
   return (
     <div className='jimu-widget fos'>
-      <style>{CSS}</style>
+      <style>{CSS}</style><EstiloUI />
       <DataSourceComponent useDataSource={uds[0]} widgetId={props.id}
         onDataSourceCreated={(ds: any) => { dsRef.current = ds; recarregar(); acharProgramacao(String(ds.url || '')).then(u => { if (u) { setProgUrl(u); carregarRevisitas(u) } }).catch(() => {}) }} onQueryRequired={() => recarregar()} onDataSourceInfoChange={() => recarregar()}
         onCreateDataSourceFailed={() => setErro('Não foi possível abrir a camada OCORRÊNCIAS.')} />
@@ -421,18 +422,18 @@ const Widget = (props: AllWidgetProps<any>) => {
       </div>
 
       {erro
-        ? <div className='fos-vazio' style={{ color: T.red }}>Erro ao carregar: {erro}</div>
+        ? <div style={{ padding: 12 }}><ErroCaixa msg={erro} onTentar={recarregar} /></div>
         : (
           <div className='fos-corpo'>
             <div className='fos-card fos-lista'>
               <div className='fos-h'><b style={{ color: etapaSel?.cor }}>{etapaSel?.n}. {etapaSel?.nome}</b><small>{fmt(lista.length)} de {fmt(daEtapa.length)}</small></div>
               <input className='fos-busca' placeholder='Buscar EF.VAZ, rua, OS, planta…' value={busca} onChange={e => setBusca(e.target.value)} />
               <div className='fos-itens'>
-                {!fonte && <div className='fos-vazio'>Carregando…</div>}
-                {fonte && !lista.length && <div className='fos-vazio'>{daEtapa.length ? 'Nada encontrado.' : 'Nenhum vazamento nesta etapa no filtro atual. ✓'}</div>}
+                {!fonte && <Esqueleto linhas={6} />}
+                {fonte && !lista.length && (daEtapa.length ? <Vazio titulo='Nada encontrado' texto='Nenhum vazamento corresponde à busca.' acao='Limpar busca' onAcao={() => setBusca('')} /> : <Vazio icone='ok' titulo='Nenhum vazamento nesta etapa' texto='No filtro atual, não há nada pendente aqui.' />)}
                 {lista.slice(0, 400).map(v => (
                   <button type='button' key={v.id} className={`fos-it ${selId === v.id ? 'sel' : ''}`} style={{ '--c': ETAPAS.find(e => e.k === v.etapa).cor } as any} onClick={() => escolher(v)}>
-                    <div className='l1'><span style={{ fontSize: 13, fontWeight: 700, color: T.text }}>EF.VAZ.{v.id}{v.etapa === 'reabertura' && revisitas.get(v.id) && revisitas.get(v.id).status !== 'cancelada' && <span className='fos-prog'>📅 {dataBR(revisitas.get(v.id).data).slice(0, 5)}</span>}</span><span>{dataBR(v.data)}</span></div>
+                    <div className='l1'><span style={{ fontSize: 13, fontWeight: 700, color: T.text }}>EF.VAZ.{v.id}{v.etapa === 'reabertura' && revisitas.get(v.id) && revisitas.get(v.id).status !== 'cancelada' && <span className='fos-prog'><Icone n='calendario' s={11} /> {dataBR(revisitas.get(v.id).data).slice(0, 5)}</span>}</span><span>{dataBR(v.data)}</span></div>
                     <div className='l2'>{v.end}{v.num ? `, ${v.num}` : ''}</div>
                     <div className='l3'>{[v.tipo !== 'Não informado' ? v.tipo : '', v.planta ? `planta ${v.planta}` : '', v.os ? `OS ${v.os}` : '', v.etapa === 'reabertura' && v.motivo ? `motivo: ${v.motivo}` : '', v.etapa === 'confirmados' ? (v.confSim ? (v.reparado ? 'confirmado · reparado' : 'confirmado') : 'não confirmado') : ''].filter(Boolean).join(' · ')}</div>
                   </button>

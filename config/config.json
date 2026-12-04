@@ -5,7 +5,8 @@
       "mode": "FIT_WINDOW",
       "type": "NORMAL",
       "layout": {
-        "LARGE": "layout_0"
+        "LARGE": "layout_0",
+        "SMALL": "layout_88"
       },
       "isDefault": true,
       "isVisible": true,
@@ -51,7 +52,8 @@
       "mode": "FIT_WINDOW",
       "type": "NORMAL",
       "layout": {
-        "LARGE": "layout_55"
+        "LARGE": "layout_55",
+        "SMALL": "layout_90"
       },
       "isDefault": false,
       "isVisible": true,
@@ -74,7 +76,8 @@
       "mode": "FIT_WINDOW",
       "type": "NORMAL",
       "layout": {
-        "LARGE": "layout_62"
+        "LARGE": "layout_62",
+        "SMALL": "layout_89"
       },
       "isDefault": false,
       "isVisible": true,
@@ -121,7 +124,8 @@
       "mode": "FIT_WINDOW",
       "type": "NORMAL",
       "layout": {
-        "LARGE": "layout_70"
+        "LARGE": "layout_70",
+        "SMALL": "layout_91"
       },
       "isDefault": false,
       "isVisible": true,
@@ -168,7 +172,8 @@
       "mode": "FIT_WINDOW",
       "type": "NORMAL",
       "layout": {
-        "LARGE": "layout_76"
+        "LARGE": "layout_76",
+        "SMALL": "layout_92"
       },
       "isDefault": false,
       "isVisible": true,
@@ -287,121 +292,6 @@
     "layout_0": {
       "type": "FIXED",
       "content": {
-        "0": {
-          "type": "WIDGET",
-          "widgetId": "widget_78",
-          "bbox": {
-            "left": "0.40%",
-            "top": "0.80%",
-            "width": "19.28%",
-            "height": "13.20%",
-            "right": "80.32%",
-            "bottom": "86.00%"
-          },
-          "setting": {
-            "autoProps": {
-              "left": false,
-              "right": true,
-              "top": true,
-              "bottom": false
-            },
-            "lockParent": false,
-            "hCenter": false,
-            "vCenter": false
-          }
-        },
-        "1": {
-          "type": "WIDGET",
-          "widgetId": "widget_3",
-          "bbox": {
-            "left": "20.38%",
-            "top": "0.80%",
-            "width": "19.28%",
-            "height": "13.20%",
-            "right": "60.34%",
-            "bottom": "86.00%"
-          },
-          "setting": {
-            "autoProps": {
-              "left": false,
-              "right": true,
-              "top": true,
-              "bottom": false
-            },
-            "lockParent": false,
-            "hCenter": false,
-            "vCenter": false
-          }
-        },
-        "2": {
-          "type": "WIDGET",
-          "widgetId": "widget_33",
-          "bbox": {
-            "left": "40.36%",
-            "top": "0.80%",
-            "width": "19.28%",
-            "height": "13.20%",
-            "right": "40.36%",
-            "bottom": "86.00%"
-          },
-          "setting": {
-            "autoProps": {
-              "left": false,
-              "right": true,
-              "top": true,
-              "bottom": false
-            },
-            "lockParent": false,
-            "hCenter": false,
-            "vCenter": false
-          }
-        },
-        "3": {
-          "type": "WIDGET",
-          "widgetId": "widget_4",
-          "bbox": {
-            "left": "60.34%",
-            "top": "0.80%",
-            "width": "19.28%",
-            "height": "13.20%",
-            "right": "20.38%",
-            "bottom": "86.00%"
-          },
-          "setting": {
-            "autoProps": {
-              "left": false,
-              "right": true,
-              "top": true,
-              "bottom": false
-            },
-            "lockParent": false,
-            "hCenter": false,
-            "vCenter": false
-          }
-        },
-        "4": {
-          "type": "WIDGET",
-          "widgetId": "widget_113",
-          "bbox": {
-            "left": "80.32%",
-            "top": "0.80%",
-            "width": "19.28%",
-            "height": "13.20%",
-            "right": "0.40%",
-            "bottom": "86.00%"
-          },
-          "setting": {
-            "autoProps": {
-              "left": false,
-              "right": true,
-              "top": true,
-              "bottom": false
-            },
-            "lockParent": false,
-            "hCenter": false,
-            "vCenter": false
-          }
-        },
         "6": {
           "type": "WIDGET",
           "widgetId": "widget_1",
@@ -447,14 +337,33 @@
             "hCenter": false,
             "vCenter": false
           }
+        },
+        "8": {
+          "type": "WIDGET",
+          "widgetId": "widget_117",
+          "bbox": {
+            "left": "0.40%",
+            "top": "0.80%",
+            "width": "99.20%",
+            "height": "13.20%",
+            "right": "0.40%",
+            "bottom": "86.00%"
+          },
+          "setting": {
+            "autoProps": {
+              "left": false,
+              "right": true,
+              "top": true,
+              "bottom": false
+            },
+            "lockParent": false,
+            "hCenter": false,
+            "vCenter": false
+          }
         }
       },
       "order": [
-        "0",
-        "1",
-        "2",
-        "3",
-        "4",
+        "8",
         "6",
         "7"
       ]
@@ -2179,6 +2088,250 @@
       "order": [
         "0"
       ]
+    },
+    "layout_88": {
+      "type": "FIXED",
+      "content": {
+        "0": {
+          "type": "WIDGET",
+          "widgetId": "widget_117",
+          "bbox": {
+            "left": "1%",
+            "top": "0.5%",
+            "width": "98%",
+            "height": "33%",
+            "right": "1%",
+            "bottom": "66.5%"
+          },
+          "setting": {
+            "autoProps": {
+              "left": false,
+              "right": true,
+              "top": true,
+              "bottom": false
+            },
+            "lockParent": false,
+            "hCenter": false,
+            "vCenter": false
+          }
+        },
+        "1": {
+          "type": "WIDGET",
+          "widgetId": "widget_111",
+          "bbox": {
+            "left": "1%",
+            "top": "34.5%",
+            "width": "98%",
+            "height": "29%",
+            "right": "1%",
+            "bottom": "36.5%"
+          },
+          "setting": {
+            "autoProps": {
+              "left": false,
+              "right": true,
+              "top": true,
+              "bottom": false
+            },
+            "lockParent": false,
+            "hCenter": false,
+            "vCenter": false
+          }
+        },
+        "2": {
+          "type": "WIDGET",
+          "widgetId": "widget_1",
+          "bbox": {
+            "left": "1%",
+            "top": "64.5%",
+            "width": "98%",
+            "height": "35%",
+            "right": "1%",
+            "bottom": "0.5%"
+          },
+          "setting": {
+            "autoProps": {
+              "left": false,
+              "right": true,
+              "top": true,
+              "bottom": false
+            },
+            "lockParent": false,
+            "hCenter": false,
+            "vCenter": false
+          }
+        }
+      },
+      "order": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "layout_89": {
+      "type": "FIXED",
+      "content": {
+        "0": {
+          "type": "WIDGET",
+          "widgetId": "widget_50",
+          "bbox": {
+            "left": "1%",
+            "top": "0.5%",
+            "width": "98%",
+            "height": "44%",
+            "right": "1%",
+            "bottom": "55.5%"
+          },
+          "setting": {
+            "autoProps": {
+              "left": false,
+              "right": true,
+              "top": false,
+              "bottom": true
+            },
+            "vCenter": false,
+            "hCenter": false
+          }
+        },
+        "1": {
+          "type": "WIDGET",
+          "widgetId": "widget_47",
+          "bbox": {
+            "left": "1%",
+            "top": "45.5%",
+            "width": "98%",
+            "height": "27%",
+            "right": "1%",
+            "bottom": "27.5%"
+          },
+          "setting": {
+            "autoProps": {
+              "left": false,
+              "right": true,
+              "top": false,
+              "bottom": true
+            },
+            "vCenter": false,
+            "hCenter": false
+          }
+        },
+        "2": {
+          "type": "WIDGET",
+          "widgetId": "widget_70",
+          "bbox": {
+            "left": "1%",
+            "top": "73.5%",
+            "width": "98%",
+            "height": "26%",
+            "right": "1%",
+            "bottom": "0.5%"
+          },
+          "setting": {
+            "autoProps": {
+              "left": false,
+              "right": true,
+              "top": false,
+              "bottom": true
+            },
+            "vCenter": false,
+            "hCenter": false
+          }
+        }
+      },
+      "order": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "layout_90": {
+      "type": "FIXED",
+      "content": {
+        "0": {
+          "type": "WIDGET",
+          "widgetId": "widget_105",
+          "bbox": {
+            "left": "0%",
+            "top": "0%",
+            "width": "100%",
+            "height": "100%",
+            "right": "0%",
+            "bottom": "0%"
+          },
+          "setting": {
+            "autoProps": {
+              "right": false,
+              "left": true,
+              "top": false,
+              "bottom": true
+            }
+          }
+        }
+      },
+      "order": [
+        "0"
+      ]
+    },
+    "layout_91": {
+      "type": "FIXED",
+      "content": {
+        "0": {
+          "type": "WIDGET",
+          "widgetId": "widget_102",
+          "bbox": {
+            "left": "0.0%",
+            "right": "0.0%",
+            "top": "0.0%",
+            "bottom": "0.0%",
+            "width": "100.0%",
+            "height": "100.0%"
+          },
+          "setting": {
+            "autoProps": {
+              "left": true,
+              "right": false,
+              "top": true,
+              "bottom": false
+            },
+            "vCenter": false,
+            "hCenter": false
+          }
+        }
+      },
+      "order": [
+        "0"
+      ]
+    },
+    "layout_92": {
+      "type": "FIXED",
+      "content": {
+        "0": {
+          "type": "WIDGET",
+          "widgetId": "widget_104",
+          "bbox": {
+            "left": "0%",
+            "top": "0%",
+            "width": "100%",
+            "height": "100%",
+            "right": "0%",
+            "bottom": "0%"
+          },
+          "setting": {
+            "autoProps": {
+              "left": false,
+              "right": true,
+              "top": true,
+              "bottom": false
+            },
+            "lockParent": false,
+            "hCenter": false,
+            "vCenter": false
+          }
+        }
+      },
+      "order": [
+        "0"
+      ]
     }
   },
   "exbVersion": "1.21.0",
@@ -2327,140 +2480,6 @@
           "color": "rgba(16, 24, 40, 0.10)"
         }
       }
-    },
-    "widget_3": {
-      "uri": "widgets/common/text/",
-      "version": "1.21.0",
-      "label": "Extensão percorrida (km)",
-      "config": {
-        "text": "<p><span style=\"font-family: &quot;Segoe UI&quot;, Roboto, Arial, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #1f3b4d;\">● EXTENSÃO PERCORRIDA</span></p><p><span style=\"font-family: &quot;Segoe UI&quot;, Roboto, Arial, sans-serif; font-size: 28px; font-weight: 700; color: #1f2933;\"><exp data-uniqueid=\"3959acc9_be40_10f8_4a52_f88dec415ec9\" data-dsid=\"dataSource_2-19905731c2e-layer-12-19905731fba-layer-14\" data-expression=\"%7B%22name%22%3A%22COUNT(%7Bobjectid%7D)%22%2C%22parts%22%3A%5B%7B%22type%22%3A%22FUNCTION%22%2C%22exp%22%3A%22SUM%22%7D%2C%7B%22type%22%3A%22OPERATOR%22%2C%22exp%22%3A%22(%22%7D%2C%7B%22type%22%3A%22FIELD%22%2C%22exp%22%3A%22%7B%F0%9F%93%8FKm%3A%7D%22%2C%22dataSourceId%22%3A%22dataSource_2-19905731c2e-layer-12-19905731fba-layer-14%22%2C%22jimuFieldName%22%3A%22km_percorrido%22%7D%2C%7B%22type%22%3A%22OPERATOR%22%2C%22exp%22%3A%22)%22%7D%5D%7D\">﻿<span contenteditable=\"false\">﻿﻿COUNT({objectid})﻿﻿</span>﻿</exp></span><span style=\"font-family: &quot;Segoe UI&quot;, Roboto, Arial, sans-serif; font-size: 14px; color: #5f6b76;\"> km</span></p>",
-        "placeholder": "<p style=\"text-align: center;\"><span style=\"font-family: &quot;Times New Roman&quot;;\">Clique duas vezes para editar o texto</span></p>",
-        "style": {
-          "wrap": true,
-          "verticalAlign": "center"
-        }
-      },
-      "id": "widget_3",
-      "style": {
-        "background": {
-          "color": "#ffffff",
-          "fillType": "fill"
-        },
-        "border": {
-          "type": "solid",
-          "color": "#dde3e8",
-          "width": "1px"
-        },
-        "borderRadius": {
-          "unit": "px",
-          "number": [
-            8,
-            8,
-            8,
-            8
-          ]
-        },
-        "boxShadow": {
-          "offsetX": "0px",
-          "offsetY": "1px",
-          "blur": "3px",
-          "spread": "0px",
-          "color": "rgba(16, 24, 40, 0.10)"
-        },
-        "textColor": "#1f2933",
-        "borderLeft": {
-          "type": "solid",
-          "color": "#1f3b4d",
-          "width": "4px"
-        },
-        "padding": {
-          "unit": "px",
-          "number": [
-            10,
-            14,
-            8,
-            14
-          ]
-        }
-      },
-      "useDataSourcesEnabled": true,
-      "useDataSources": [
-        {
-          "dataSourceId": "dataSource_2-19905731c2e-layer-12-19905731fba-layer-14",
-          "mainDataSourceId": "dataSource_2-19905731c2e-layer-12-19905731fba-layer-14",
-          "rootDataSourceId": "dataSource_2",
-          "fields": [
-            "km_percorrido"
-          ]
-        }
-      ]
-    },
-    "widget_4": {
-      "uri": "widgets/common/text/",
-      "version": "1.21.0",
-      "label": "Total de ocorrências apontadas",
-      "config": {
-        "text": "<p><span style=\"font-family: &quot;Segoe UI&quot;, Roboto, Arial, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #334e68;\">● VAZAMENTOS APONTADOS</span></p><p><span style=\"font-family: &quot;Segoe UI&quot;, Roboto, Arial, sans-serif; font-size: 28px; font-weight: 700; color: #1f2933;\"><exp data-uniqueid=\"a365510c_5d93_9db9_1321_95b041ffc47a\" data-dsid=\"dataSource_2-19905731c2e-layer-12-19905731fb9-layer-13\" data-expression=\"%7B%22name%22%3A%22COUNT(%7Bobjectid%7D)%22%2C%22parts%22%3A%5B%7B%22type%22%3A%22FUNCTION%22%2C%22exp%22%3A%22COUNT%22%7D%2C%7B%22type%22%3A%22OPERATOR%22%2C%22exp%22%3A%22(%22%7D%2C%7B%22type%22%3A%22FIELD%22%2C%22exp%22%3A%22%7BObjectID%7D%22%2C%22dataSourceId%22%3A%22dataSource_2-19905731c2e-layer-12-19905731fb9-layer-13%22%2C%22jimuFieldName%22%3A%22objectid%22%7D%2C%7B%22type%22%3A%22OPERATOR%22%2C%22exp%22%3A%22)%22%7D%5D%7D\">﻿<span contenteditable=\"false\">﻿﻿COUNT({objectid})﻿﻿</span>﻿</exp></span></p>",
-        "placeholder": "<p style=\"text-align: center;\"><span style=\"font-family: &quot;Times New Roman&quot;;\">Clique duas vezes para editar o texto</span></p>",
-        "style": {
-          "wrap": true,
-          "verticalAlign": "center"
-        }
-      },
-      "id": "widget_4",
-      "style": {
-        "background": {
-          "color": "#ffffff",
-          "fillType": "fill"
-        },
-        "border": {
-          "type": "solid",
-          "color": "#dde3e8",
-          "width": "1px"
-        },
-        "borderRadius": {
-          "unit": "px",
-          "number": [
-            8,
-            8,
-            8,
-            8
-          ]
-        },
-        "boxShadow": {
-          "offsetX": "0px",
-          "offsetY": "1px",
-          "blur": "3px",
-          "spread": "0px",
-          "color": "rgba(16, 24, 40, 0.10)"
-        },
-        "textColor": "#1f2933",
-        "borderLeft": {
-          "type": "solid",
-          "color": "#334e68",
-          "width": "4px"
-        },
-        "padding": {
-          "unit": "px",
-          "number": [
-            10,
-            14,
-            8,
-            14
-          ]
-        }
-      },
-      "useDataSourcesEnabled": true,
-      "useDataSources": [
-        {
-          "dataSourceId": "dataSource_2-19905731c2e-layer-12-19905731fb9-layer-13",
-          "mainDataSourceId": "dataSource_2-19905731c2e-layer-12-19905731fb9-layer-13",
-          "rootDataSourceId": "dataSource_2",
-          "fields": [
-            "objectid"
-          ]
-        }
-      ]
     },
     "widget_5": {
       "uri": "widgets/common/menu/",
@@ -2695,73 +2714,6 @@
         }
       },
       "id": "widget_13"
-    },
-    "widget_33": {
-      "uri": "widgets/common/text/",
-      "version": "1.21.0",
-      "label": "Total de ligações verificadas",
-      "config": {
-        "text": "<p><span style=\"font-family: &quot;Segoe UI&quot;, Roboto, Arial, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #1f3b4d;\">● LIGAÇÕES VERIFICADAS</span></p><p><span style=\"font-family: &quot;Segoe UI&quot;, Roboto, Arial, sans-serif; font-size: 28px; font-weight: 700; color: #1f2933;\"><exp data-uniqueid=\"01fcd83d_e562_7a87_66b5_c8bd03529be4\" data-dsid=\"dataSource_2-19905731c2e-layer-12-19905731fba-layer-15\" data-expression=\"%7B%22name%22%3A%22COUNT(%7Bobjectid%7D)%22%2C%22parts%22%3A%5B%7B%22type%22%3A%22FUNCTION%22%2C%22exp%22%3A%22SUM%22%7D%2C%7B%22type%22%3A%22OPERATOR%22%2C%22exp%22%3A%22(%22%7D%2C%7B%22type%22%3A%22FIELD%22%2C%22exp%22%3A%22%7B%F0%9F%8F%A0Total%20de%20liga%C3%A7%C3%B5es%20verificadas%7D%22%2C%22dataSourceId%22%3A%22dataSource_2-19905731c2e-layer-12-19905731fba-layer-15%22%2C%22jimuFieldName%22%3A%22ligacao_total%22%7D%2C%7B%22type%22%3A%22OPERATOR%22%2C%22exp%22%3A%22)%22%7D%5D%7D\">﻿<span contenteditable=\"false\">﻿COUNT({objectid})﻿</span>﻿</exp></span></p>",
-        "placeholder": "<p style=\"text-align: center;\"><span style=\"font-family: &quot;Times New Roman&quot;;\">Clique duas vezes para editar o texto</span></p>",
-        "style": {
-          "wrap": true,
-          "verticalAlign": "center"
-        }
-      },
-      "id": "widget_33",
-      "style": {
-        "background": {
-          "color": "#ffffff",
-          "fillType": "fill"
-        },
-        "border": {
-          "type": "solid",
-          "color": "#dde3e8",
-          "width": "1px"
-        },
-        "borderRadius": {
-          "unit": "px",
-          "number": [
-            8,
-            8,
-            8,
-            8
-          ]
-        },
-        "boxShadow": {
-          "offsetX": "0px",
-          "offsetY": "1px",
-          "blur": "3px",
-          "spread": "0px",
-          "color": "rgba(16, 24, 40, 0.10)"
-        },
-        "textColor": "#1f2933",
-        "borderLeft": {
-          "type": "solid",
-          "color": "#1f3b4d",
-          "width": "4px"
-        },
-        "padding": {
-          "unit": "px",
-          "number": [
-            10,
-            14,
-            8,
-            14
-          ]
-        }
-      },
-      "useDataSourcesEnabled": true,
-      "useDataSources": [
-        {
-          "dataSourceId": "dataSource_2-19905731c2e-layer-12-19905731fba-layer-15",
-          "mainDataSourceId": "dataSource_2-19905731c2e-layer-12-19905731fba-layer-15",
-          "rootDataSourceId": "dataSource_2",
-          "fields": [
-            "ligacao_total"
-          ]
-        }
-      ]
     },
     "widget_35": {
       "uri": "widgets/arcgis/arcgis-map/",
@@ -6831,73 +6783,6 @@
         }
       ]
     },
-    "widget_78": {
-      "uri": "widgets/common/text/",
-      "version": "1.21.0",
-      "label": "Indicadores de produção - Total de relatórios",
-      "id": "widget_78",
-      "config": {
-        "text": "<p><span style=\"font-family: &quot;Segoe UI&quot;, Roboto, Arial, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #1f3b4d;\">● PRODUÇÃO · RELATÓRIOS</span></p><p><span style=\"font-family: &quot;Segoe UI&quot;, Roboto, Arial, sans-serif; font-size: 28px; font-weight: 700; color: #1f2933;\"><exp data-uniqueid=\"015014c2_88d5_4c36_cf42_b958de275a49\" data-dsid=\"dataSource_2-19905731c2e-layer-12-19905731fba-layer-15\" data-expression=\"%7B%22name%22%3A%22COUNT(%7BObjectID%7D)%22%2C%22parts%22%3A%5B%7B%22type%22%3A%22FUNCTION%22%2C%22exp%22%3A%22COUNT%22%7D%2C%7B%22type%22%3A%22OPERATOR%22%2C%22exp%22%3A%22(%22%7D%2C%7B%22type%22%3A%22FIELD%22%2C%22exp%22%3A%22%7BObjectID%7D%22%2C%22dataSourceId%22%3A%22dataSource_2-19905731c2e-layer-12-19905731fba-layer-15%22%2C%22jimuFieldName%22%3A%22objectid%22%7D%2C%7B%22type%22%3A%22OPERATOR%22%2C%22exp%22%3A%22)%22%7D%5D%7D\">﻿<span contenteditable=\"false\">﻿COUNT({ObjectID})﻿</span>﻿</exp></span></p>",
-        "placeholder": "<p style=\"text-align: center;\">Clique duas vezes para editar o texto</p>",
-        "style": {
-          "wrap": true,
-          "verticalAlign": "center"
-        }
-      },
-      "style": {
-        "background": {
-          "color": "#ffffff",
-          "fillType": "fill"
-        },
-        "border": {
-          "type": "solid",
-          "color": "#dde3e8",
-          "width": "1px"
-        },
-        "borderRadius": {
-          "unit": "px",
-          "number": [
-            8,
-            8,
-            8,
-            8
-          ]
-        },
-        "boxShadow": {
-          "offsetX": "0px",
-          "offsetY": "1px",
-          "blur": "3px",
-          "spread": "0px",
-          "color": "rgba(16, 24, 40, 0.10)"
-        },
-        "textColor": "#1f2933",
-        "borderLeft": {
-          "type": "solid",
-          "color": "#1f3b4d",
-          "width": "4px"
-        },
-        "padding": {
-          "unit": "px",
-          "number": [
-            10,
-            14,
-            8,
-            14
-          ]
-        }
-      },
-      "useDataSourcesEnabled": true,
-      "useDataSources": [
-        {
-          "dataSourceId": "dataSource_2-19905731c2e-layer-12-19905731fba-layer-15",
-          "mainDataSourceId": "dataSource_2-19905731c2e-layer-12-19905731fba-layer-15",
-          "rootDataSourceId": "dataSource_2",
-          "fields": [
-            "objectid"
-          ]
-        }
-      ]
-    },
     "widget_79": {
       "uri": "widgets/common/text/",
       "version": "1.21.0",
@@ -8467,24 +8352,6 @@
         }
       ]
     },
-    "widget_113": {
-      "uri": "widgets/assertividade-pc392/",
-      "version": "1.0.0",
-      "label": "Confirmados e assertividade",
-      "id": "widget_113",
-      "config": {},
-      "useDataSourcesEnabled": true,
-      "useDataSources": [
-        {
-          "dataSourceId": "dataSource_2-19905731c2e-layer-12-19905731fb9-layer-13",
-          "mainDataSourceId": "dataSource_2-19905731c2e-layer-12-19905731fb9-layer-13",
-          "rootDataSourceId": "dataSource_2",
-          "fields": [
-            "vaz_confirmado"
-          ]
-        }
-      ]
-    },
     "widget_114": {
       "uri": "widgets/monitoramento-pc392/",
       "version": "1.0.0",
@@ -8573,6 +8440,46 @@
             "planta_v",
             "subsetor_abastecimento_v",
             "tipo_vaz"
+          ]
+        }
+      ]
+    },
+    "widget_117": {
+      "uri": "widgets/cartoes-inicio-pc392/",
+      "version": "1.0.0",
+      "label": "Cartões do Início",
+      "id": "widget_117",
+      "config": {},
+      "useDataSourcesEnabled": true,
+      "useDataSources": [
+        {
+          "dataSourceId": "dataSource_2-19905731c2e-layer-12-19905731fb9-layer-13",
+          "mainDataSourceId": "dataSource_2-19905731c2e-layer-12-19905731fb9-layer-13",
+          "rootDataSourceId": "dataSource_2",
+          "fields": [
+            "objectid",
+            "data_rel_v",
+            "vaz_confirmado"
+          ]
+        },
+        {
+          "dataSourceId": "dataSource_2-19905731c2e-layer-12-19905731fba-layer-15",
+          "mainDataSourceId": "dataSource_2-19905731c2e-layer-12-19905731fba-layer-15",
+          "rootDataSourceId": "dataSource_2",
+          "fields": [
+            "objectid",
+            "data_relatorio",
+            "ligacao_total"
+          ]
+        },
+        {
+          "dataSourceId": "dataSource_2-19905731c2e-layer-12-19905731fba-layer-14",
+          "mainDataSourceId": "dataSource_2-19905731c2e-layer-12-19905731fba-layer-14",
+          "rootDataSourceId": "dataSource_2",
+          "fields": [
+            "objectid",
+            "data_rel_r",
+            "km_percorrido"
           ]
         }
       ]

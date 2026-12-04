@@ -2,6 +2,7 @@ import { React, type AllWidgetProps, DataSourceComponent } from 'jimu-core'
 import { T, FONTE, fmt, rest, baixarCSV, MESES } from 'widgets/shared-code/pc392'
 import { acharProgramacao, BotaoCriarProgramacao, adicionarCampos } from 'widgets/shared-code/configurar'
 import { MapaArea } from './mapa-area'
+import { Icone, Esqueleto, ErroCaixa, EstiloUI } from 'widgets/shared-code/ui-pc392'
 
 // Programação das inspeções (substitui o ArcGIS Workforce).
 // - Programado: tabela PROGRAMAÇÃO (config.tabelaUrl, ou encontrada pela tag pc392-programacao), lida e gravada por REST.
@@ -201,7 +202,7 @@ function Integrantes ({ valor, opcoes, disabled, onChange }: { valor: string[], 
 function Setup ({ faltando, erro, webmap, onCriada, camadaRef }: { faltando?: string[], erro?: string, webmap: string, onCriada: (u: string) => void, camadaRef: string }) {
   return (
     <div className='ppc-card ppc-setup' style={{ marginBottom: 12, maxWidth: 'none', padding: '14px 18px' }}>
-      <h2 style={{ fontSize: 15 }}>⚙ Falta ativar a programação</h2>
+      <h2 style={{ fontSize: 15 }}><Icone n='ajustes' s={16} /> Falta ativar a programação</h2>
       {faltando?.length
         ? <p style={{ color: T.amber }}>A camada PROGRAMAÇÃO foi encontrada, mas faltam os campos: <b>{faltando.join(', ')}</b>.</p>
         : erro
@@ -433,8 +434,8 @@ const Widget = (props: AllWidgetProps<any>) => {
       <button type='button' className={`ppc-it ${s === 'cancelada' ? 'canc' : ''}`} style={{ '--c': cor } as any} onClick={() => { setErroForm(''); setForm({ ...p }) }} title='Abrir para editar'>
         <div className='s'>{p.subsetor || '—'}</div>
         <div className='m'>{[p.turno, p.tipo, p.meta ? `meta ${fmt(p.meta, 1)} km` : ''].filter(Boolean).join(' · ')}</div>
-        {!!p.integrantes?.length && <div className='m' title={p.integrantes.join(', ')}>👥 +{p.integrantes.length} {p.integrantes.length === 1 ? 'integrante' : 'integrantes'}</div>}
-        {r && r.relatorios > 0 && <div className='r'>✓ {fmt(r.km, 1)} km · {r.relatorios} relat.</div>}
+        {!!p.integrantes?.length && <div className='m' title={p.integrantes.join(', ')}><Icone n='equipe' s={12} /> +{p.integrantes.length} {p.integrantes.length === 1 ? 'integrante' : 'integrantes'}</div>}
+        {r && r.relatorios > 0 && <div className='r'><Icone n='check' s={12} /> {fmt(r.km, 1)} km · {r.relatorios} relat.</div>}
         <span className='ppc-tag' style={{ color: cor, background: fundo }}>{rot}</span>
       </button>
     )
@@ -458,7 +459,7 @@ const Widget = (props: AllWidgetProps<any>) => {
   const semCamada = !progUrl || erroCfg || faltando.length > 0
   return (
     <div className='jimu-widget ppc' ref={raiz}>
-      <style>{CSS}</style>
+      <style>{CSS}</style><EstiloUI />
       {fontes}
       {semCamada && defs && procurou && <Setup faltando={faltando} erro={erroCfg} webmap={webmap} camadaRef={urls.rel} onCriada={u => { setErroCfg(''); setFaltando([]); setProgUrl(url0(u)); setAviso('Camada PROGRAMAÇÃO criada, compartilhada e colocada no mapa PC 392 (Field Maps). Já pode programar desenhando as áreas.') }} />}
       {(
@@ -474,8 +475,8 @@ const Widget = (props: AllWidgetProps<any>) => {
               <button type='button' className='ppc-btn ico' onClick={() => setIni(soma(ini, 7))} title='Próxima semana'>›</button>
               <button type='button' className='ppc-btn' onClick={() => { setIni(segunda(hj)); setDiaSel(hj) }}>Hoje</button>
               {editavel && <button type='button' className='ppc-btn' onClick={copiarAnterior} title='Repete as programações da semana anterior nesta semana'>⧉ Copiar semana anterior</button>}
-              {temArea && <button type='button' className='ppc-btn' onClick={() => setMapaSemana(true)} title='Todas as áreas programadas nesta semana, coloridas pela situação'>🗺 Mapa da semana</button>}
-              <button type='button' className='ppc-btn' onClick={exportar}>⬇ Excel</button>
+              {temArea && <button type='button' className='ppc-btn' onClick={() => setMapaSemana(true)} title='Todas as áreas programadas nesta semana, coloridas pela situação'><Icone n='mapa' s={14} /> Mapa da semana</button>}
+              <button type='button' className='ppc-btn' onClick={exportar}><Icone n='baixar' s={14} /> Excel</button>
               {editavel && <button type='button' className='ppc-btn pri' onClick={() => novo(dias.includes(hj) ? hj : ini)}>+ Nova programação</button>}
             </div>
           </div>
@@ -488,7 +489,7 @@ const Widget = (props: AllWidgetProps<any>) => {
           </div>
 
           {aviso && <div style={{ marginTop: 10, fontSize: 12, color: T.green }} onClick={() => setAviso('')}>{aviso}</div>}
-          {erro && <div className='ppc-erro'>Erro ao carregar: {erro}</div>}
+          {erro && <ErroCaixa msg={erro} onTentar={carregar} />}
 
           {compacto
             ? (
@@ -518,7 +519,7 @@ const Widget = (props: AllWidgetProps<any>) => {
             : (
               <div className='ppc-card ppc-grade'>
                 {carregando && !progs.length && !reais.size
-                  ? <div className='ppc-vazio'>Carregando a semana…</div>
+                  ? <div style={{ padding: 12 }}><Esqueleto tipo='cartoes' linhas={3} /></div>
                   : (
                     <div className='ppc-g' style={{ gridTemplateColumns: `170px repeat(7, minmax(118px, 1fr))` }}>
                       <div className='ppc-hd'>Equipe</div>

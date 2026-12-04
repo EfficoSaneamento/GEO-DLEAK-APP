@@ -23,7 +23,7 @@ Get-ChildItem $wOrig -Directory -Filter '*-pc392' | ForEach-Object {
 Write-Host 'Código compartilhado…'
 $sc = Join-Path $destino 'widgets\shared-code'
 New-Item -ItemType Directory -Force $sc | Out-Null
-foreach ($f in 'pc392.ts', 'mapa-pc392.tsx', 'configurar.tsx', 'diagnostico-mapa.tsx', 'indicadores.tsx', 'frota-pc392.ts', 'volume-pc392.ts') {
+foreach ($f in 'pc392.ts', 'mapa-pc392.tsx', 'configurar.tsx', 'diagnostico-mapa.tsx', 'indicadores.tsx', 'frota-pc392.ts', 'volume-pc392.ts', 'ui-pc392.tsx') {
   Copy-Item (Join-Path $wOrig "shared-code\$f") $sc -Force
 }
 Write-Host 'Configuração do app (id 2)…'

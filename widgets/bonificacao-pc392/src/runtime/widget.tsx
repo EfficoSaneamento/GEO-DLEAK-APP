@@ -2,6 +2,7 @@ import { React, type AllWidgetProps } from 'jimu-core'
 import type { IMConfig } from '../config'
 import { carregarDados, carregarConteudo, temSessao, entrar, URL_PADRAO, ErroSessao, type Conteudo } from './dados'
 import { sincronizarAoAbrir, salvarChave, type EstadoTabela } from './tabela'
+import { Esqueleto, UI_CSS } from 'widgets/shared-code/ui-pc392'
 
 // A página original usa a paleta oliva do GitHub Pages; aqui ela recebe a paleta do app (azul-marinho/cinza).
 // O dourado fica: é a cor da bonificação.
@@ -184,8 +185,8 @@ const Widget = (props: AllWidgetProps<IMConfig>) => {
       <button type='button' onClick={() => { setErroConteudo(''); setLogado(false); setTimeout(() => setLogado(temSessao(url)), 0) }} style={{ background: '#1f3b4d', color: '#fff', border: 0, borderRadius: 6, padding: '8px 18px', fontSize: 14, cursor: 'pointer' }}>Tentar de novo</button>
     </>)
   }
-  if (!conteudo) return caixa(<div style={{ fontSize: 13, color: '#5f6b76' }}>Carregando a Bonificação do ArcGIS…</div>)
-  if (sinc === 'abrindo') return caixa(<div style={{ fontSize: 13, color: '#5f6b76' }}>Carregando os dados salvos no ArcGIS…</div>)
+  if (!conteudo) return caixa(<><style>{UI_CSS}</style><div style={{ fontSize: 13, color: '#5f6b76', marginBottom: 8 }}>Carregando a Bonificação do ArcGIS…</div><Esqueleto linhas={5} /></>)
+  if (sinc === 'abrindo') return caixa(<><style>{UI_CSS}</style><div style={{ fontSize: 13, color: '#5f6b76', marginBottom: 8 }}>Carregando os dados salvos no ArcGIS…</div><Esqueleto linhas={5} /></>)
   if (sinc === 'erro' && !est.current) {
     return caixa(<>
       <div style={{ fontSize: 13, color: '#dc2626', marginBottom: 8 }}>Não foi possível abrir a tabela de dados da bonificação.</div>

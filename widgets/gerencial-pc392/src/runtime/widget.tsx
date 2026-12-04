@@ -2,6 +2,7 @@ import { React, type AllWidgetProps, DataSourceComponent, type DataSource, type 
 import { buscar, fmt, pct, T, S, FONTE, baixarCSV, imprimirPainel, filtroAtual, dia, dataBR } from 'widgets/shared-code/pc392'
 import { calcular, kpisDoMes, ORDEM_SIT, type Resumo, type Mes, type Rua, type Setor } from './calc'
 import { MapaPC392, COR_SIT, ROT_SIT, corTipo, whereValores } from 'widgets/shared-code/mapa-pc392'
+import { Icone, Esqueleto, ErroCaixa, EstiloUI, Tendencia, SeloMeta, corMeta, UI_CSS } from 'widgets/shared-code/ui-pc392'
 
 // Visão gerencial PC 392, organizada em 3 faixas:
 //  1. Funil (apontados → com OS → confirmados → reparados) + km e vazamentos por km
@@ -40,7 +41,7 @@ const CSS = `
 .gpc-btn svg{width:14px;height:14px}
 
 /* funil */
-.gpc-funil{grid-column:span 12;display:flex;align-items:stretch;gap:0;overflow-x:auto}
+.gpc-funil{grid-column:span 12;display:flex;align-items:stretch;gap:0;overflow-x:auto;width:100%}
 .gpc-k{flex:1;min-width:150px;background:#fff;border:1px solid ${T.border};border-radius:12px;padding:12px 14px;position:relative;overflow:hidden}
 .gpc-k:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
 .gpc-k .t{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:${T.muted}}
@@ -116,7 +117,7 @@ const CSS = `
 /* destaques e rankings */
 .gpc-ins{display:flex;flex-direction:column;gap:10px}
 .gpc-in{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45}
-.gpc-in .ic{flex:none;width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#f1f4f7;color:${T.navy}}
+.gpc-in .ic{flex:none;width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#eef3f7;color:${T.navy}}
 .gpc-rk{display:flex;flex-direction:column;gap:9px}
 .gpc-ri{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:12px}
 .gpc-ri .o{width:20px;height:20px;border-radius:6px;background:#f1f4f7;color:${T.muted};font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
@@ -127,7 +128,16 @@ const CSS = `
 .gpc-ri .b{grid-column:2 / 4;height:6px;border-radius:3px;background:#eef2f5;overflow:hidden}
 .gpc-ri .b div{height:100%;border-radius:3px}
 .gpc-ri .sub{grid-column:2 / 4;font-size:11px;color:${T.muted};margin-top:-2px}
-.gpc-exp{font-size:12px;line-height:1.5;color:${T.text};background:#f7f9fb;border:1px solid #edf1f4;border-radius:8px;padding:8px 10px;margin:0 0 10px}
+.gpc-exp{font-size:12px;line-height:1.5;color:${T.text};background:#f7f9fb;border:1px solid #edf1f4;border-radius:8px;padding:6px 10px;margin:0 0 10px}
+.gpc-exp summary{cursor:pointer;font-weight:600;color:${T.navy};font-size:11.5px;list-style:none;display:flex;align-items:center;gap:6px}
+.gpc-exp summary::-webkit-details-marker{display:none}
+.gpc-exp summary:before{content:'';width:0;height:0;border-left:5px solid ${T.navy};border-top:4px solid transparent;border-bottom:4px solid transparent;transition:transform .15s}
+.gpc-exp[open] summary:before{transform:rotate(90deg)}
+.gpc-exp[open] summary{margin-bottom:6px}
+.gpc-tl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gpc-idx{grid-column:span 12;display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:-12px;z-index:3;background:${T.bg};padding:6px 0}
+.gpc-idx button{border:1px solid ${T.border};background:#fff;border-radius:999px;padding:4px 12px;font:inherit;font-size:12px;color:${T.navy};cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.gpc-idx button:hover{border-color:${T.navy};background:#f3f6f9}
 .gpc-exp b{color:${T.navy}}
 .gpc-tab{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
 .gpc-tab th{font-size:10.5px;font-weight:700;color:${T.muted};text-transform:uppercase;letter-spacing:.03em;text-align:right;padding:6px 8px;border-bottom:1px solid ${T.border};white-space:nowrap;position:sticky;top:0;background:#fff}
@@ -153,7 +163,8 @@ const CSS = `
 .gpc-se .rod{font-size:11.5px;color:${T.muted};margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 12px}
 .gpc-rod{grid-column:span 12;font-size:11px;color:${T.muted};text-align:right}
 @media (max-width:1100px){.gpc-main{grid-template-columns:1fr;height:auto}.gpc-mapa{height:460px}.gpc-ruas{height:460px}.gpc-w8,.gpc-w4{grid-column:span 12!important}}
-@media print{.gpc{overflow:visible;height:auto}.gpc-acoes,.gpc-mapa,.gpc-busca{display:none}.gpc-main{grid-template-columns:1fr;height:auto}.gpc-lista{overflow:visible}}
+@media (max-width:640px){.gpc{padding:8px}.gpc-funil{flex-direction:column;overflow:visible}.gpc-seta{width:auto;flex-direction:row;gap:8px;padding:2px 0}.gpc-seta svg{transform:rotate(90deg);width:18px}.gpc-sep{height:8px}.gpc-k{min-width:0}.gpc-idx{flex-wrap:nowrap;overflow-x:auto}.gpc-idx button{flex:none}.gpc-se .num{grid-template-columns:repeat(2,minmax(0,1fr))}.gpc-top h2{font-size:17px}.gpc-acoes{width:100%}.gpc-acoes .gpc-btn{flex:1;justify-content:center}}
+@media print{.gpc{overflow:visible;height:auto}.gpc-acoes,.gpc-mapa,.gpc-busca,.gpc-idx{display:none}.gpc-main{grid-template-columns:1fr;height:auto}.gpc-lista{overflow:visible}}
 `
 
 const mesAtual = () => (dia(Date.now()) || '').slice(0, 7)
@@ -183,7 +194,7 @@ function Mensal ({ mensal, meta }: { mensal: Mes[], meta: number }) {
   const caixa = React.useRef<HTMLDivElement>(null)
   const W = useLargura(caixa)
   const [hov, setHov] = React.useState<number | null>(null)
-  const H = 230; const m = { l: 40, r: 10, t: 18, b: 28 }
+  const H = 236; const m = { l: 40, r: 10, t: 18, b: 32 }
   const iw = W - m.l - m.r; const ih = H - m.t - m.b
   const maxV = Math.max(1, meta || 0, ...mensal.map(x => Math.max(x.apontados, x.confirmados)))
   const st = passo(maxV); const topo = Math.ceil(maxV / st) * st
@@ -197,16 +208,24 @@ function Mensal ({ mensal, meta }: { mensal: Mes[], meta: number }) {
     <div className='gpc-ch' ref={caixa} onMouseLeave={() => setHov(null)}>
       <svg width='100%' height={H} viewBox={`0 0 ${W} ${H}`} role='img' aria-label='Apontados e confirmados por mês'>
         <defs>{[['gpc-h-tot', S.total], ['gpc-h-conf', S.confirmado]].map(([id, c]) => <pattern key={id} id={id} width='6' height='6' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'><rect width='6' height='6' fill={c} /><line x1='0' y1='0' x2='0' y2='6' stroke='#fff' strokeWidth='2.2' /></pattern>)}</defs>
-        {ticks.map(v => <g key={v}><line x1={m.l} x2={W - m.r} y1={y(v)} y2={y(v)} stroke={v === 0 ? '#c9d2da' : '#edf1f4'} /><text x={m.l - 8} y={y(v) + 3.5} textAnchor='end' fontSize='10' fill={T.muted}>{fmt(v)}</text></g>)}
+        {ticks.map(v => <g key={v}><line x1={m.l} x2={W - m.r} y1={y(v)} y2={y(v)} stroke={v === 0 ? '#c9d2da' : '#f3f5f7'} /><text x={m.l - 8} y={y(v) + 3.5} textAnchor='end' fontSize='10' fill='#9aa5b1'>{fmt(v)}</text></g>)}
         {mensal.map((x, i) => {
           const cx = m.l + gw * i + gw / 2; const parcial = x.mes === atual; const sel = hov === i
+          const ultimo = i === mensal.length - 1; const realce = ultimo || sel
+          const op = sel || ultimo ? 1 : hov !== null ? 0.45 : 0.72
+          // ponto de meta: verde ≥ meta, âmbar ≥ 80%, vermelho abaixo (mês em andamento usa a projeção)
+          const hojeD = Number((dia(Date.now()) || '01').slice(8, 10)); const diasM = new Date(Number(x.mes.slice(0, 4)), Number(x.mes.slice(5, 7)), 0).getDate()
+          const cm = meta > 0 ? corMeta(parcial ? x.apontados / Math.max(1, hojeD) * diasM : x.apontados, meta) : null
           return (
             <g key={x.mes} onMouseEnter={() => setHov(i)}>
               <rect x={m.l + gw * i} y={m.t} width={gw} height={ih} fill={sel ? '#f3f6f9' : 'transparent'} />
-              <path d={barra(cx - bw - 1, y(x.apontados), bw, y(0) - y(x.apontados))} fill={parcial ? 'url(#gpc-h-tot)' : S.total} />
-              <path d={barra(cx + 1, y(x.confirmados), bw, y(0) - y(x.confirmados))} fill={parcial ? 'url(#gpc-h-conf)' : S.confirmado} />
-              <text x={cx} y={H - 10} textAnchor='middle' fontSize='10.5' fill={sel ? T.text : T.muted} fontWeight={sel ? 700 : 400}>{x.rotulo}{parcial ? '*' : ''}</text>
-              {(i === mensal.length - 1 || sel) && <text x={cx - bw / 2 - 1} y={y(x.apontados) - 5} textAnchor='middle' fontSize='10' fontWeight='600' fill={T.text}>{fmt(x.apontados)}</text>}
+              <g opacity={op}>
+                <path d={barra(cx - bw - 1, y(x.apontados), bw, y(0) - y(x.apontados))} fill={parcial ? 'url(#gpc-h-tot)' : S.total} />
+                <path d={barra(cx + 1, y(x.confirmados), bw, y(0) - y(x.confirmados))} fill={parcial ? 'url(#gpc-h-conf)' : S.confirmado} />
+              </g>
+              <text x={cx} y={H - 10} textAnchor='middle' fontSize='10.5' fill={sel || realce ? T.text : T.muted} fontWeight={sel || ultimo ? 700 : 400}>{x.rotulo}{parcial ? '*' : ''}</text>
+              {cm && <circle cx={cx} cy={H - 3} r={2.6} fill={cm}><title>{parcial ? 'Projeção do mês vs meta' : 'Resultado do mês vs meta'}</title></circle>}
+              {(gw >= 40 || ultimo || sel) && <text x={cx - bw / 2 - 1} y={y(x.apontados) - 5} textAnchor='middle' fontSize={ultimo || sel ? 10.5 : 9.5} fontWeight={ultimo || sel ? 700 : 500} fill={ultimo || sel ? T.text : T.muted}>{fmt(x.apontados)}</text>}
             </g>
           )
         })}
@@ -227,6 +246,8 @@ function Mensal ({ mensal, meta }: { mensal: Mes[], meta: number }) {
 }
 
 // ---------- destaques ----------
+const IC_DEST: { [k: string]: [string, string?] } = { '◷': ['relogio'], '▲': ['grafico', '#15803d'], '▼': ['grafico', '#dc2626'], '⌖': ['pino'], '!': ['alerta', '#d97706'], '◆': ['losango'], '▦': ['setor'] }
+const LEG_DEST: { [k: string]: string } = { '◷': 'mês atual', '▲': 'subiu', '▼': 'caiu', '⌖': 'rua', '!': 'atenção', '◆': 'tipo', '▦': 'setor' }
 function destaques (r: Resumo, meta: number): Array<[string, any]> {
   const out: Array<[string, any]> = []
   const ult = r.mensal[r.mensal.length - 1]; const pen = r.mensal[r.mensal.length - 2]
@@ -441,9 +462,15 @@ function Setores ({ r }: { r: Resumo }) {
 }
 
 // ---------- funil ----------
-function Funil ({ r }: { r: Resumo }) {
+function Funil ({ r, meta = 0, metaKm = 0, metaAssert = 0 }: { r: Resumo, meta?: number, metaKm?: number, metaAssert?: number }) {
   const ult = r.mensal[r.mensal.length - 1]; const pen = r.mensal[r.mensal.length - 2]
-  const varAp = ult && pen ? variacao(ult.apontados, pen.apontados) : null
+  // comparação entre meses FECHADOS (o mês em andamento é parcial e distorceria a tendência)
+  const fech = ult && ult.mes === mesAtual() ? r.mensal.slice(-3, -1) : r.mensal.slice(-2)
+  const [mA, mB] = fech.length === 2 ? [fech[1], fech[0]] : [null, null]
+  const vs = mA ? `${mA.rotulo} vs ${mB.rotulo}` : ''
+  const taxa = (x: Mes | null) => x && x.confirmados + x.naoConfirmados ? x.confirmados / (x.confirmados + x.naoConfirmados) * 100 : null
+  const hojeD = Number((dia(Date.now()) || '01').slice(8, 10))
+  const proj = ult && ult.mes === mesAtual() ? ult.apontados / Math.max(1, hojeD) * new Date(Number(ult.mes.slice(0, 4)), Number(ult.mes.slice(5, 7)), 0).getDate() : (ult?.apontados ?? null)
   const Seta = ({ v, txt }: { v: string, txt: string }) => (
     <div className='gpc-seta'><b>{v}</b><svg viewBox='0 0 40 10' fill='none' stroke='#b8c3cc' strokeWidth='1.5' strokeLinecap='round'><path d='M2 5h34M31 1.5l5 3.5-5 3.5' /></svg><small>{txt}</small></div>
   )
@@ -453,7 +480,7 @@ function Funil ({ r }: { r: Resumo }) {
       <div className='gpc-k' style={{ '--c': S.total } as any}>
         <div className='t'>Apontados<Info t='Vazamentos apontados pelas equipes no período do filtro.' /></div>
         <div className='v'>{fmt(r.apontados)}</div>
-        <div className='s'>{varAp && ult ? <><b style={{ color: varAp.cor }}>{varAp.txt}</b> em {ult.rotulo}{ult.mes === mesAtual() ? ' (parcial)' : ''} vs {pen.rotulo}</> : 'no período'}</div>
+        <div className='s gpc-tl'>{mA ? <><Tendencia atual={mA.apontados} anterior={mB.apontados} /> <span>{vs}</span></> : 'no período'}{meta > 0 && ult && <SeloMeta valor={proj} meta={meta} rotulo={`${ult.rotulo}: ${pct(proj || 0, meta)} da meta${ult.mes === mesAtual() ? ' (proj.)' : ''}`} />}</div>
         {r.porTipo.length > 0 && <div className='gpc-tps' title='Por tipo (onde o indício foi apontado)'>{r.porTipo.slice(0, 4).map(t => <span key={t.nome}><i style={{ background: corTipo(t.nome) }} />{t.nome} <b>{fmt(t.valor)}</b></span>)}</div>}
       </div>
       <Seta v={r.comOS === null ? '—' : pct(r.comOS, r.apontados)} txt='viraram OS' />
@@ -467,6 +494,7 @@ function Funil ({ r }: { r: Resumo }) {
         <div className='t'>Confirmados<Info t='Vazamentos confirmados pelo cliente (vaz_confirmado = Sim). Taxa de assertividade = confirmados ÷ validados pelo cliente (sim + não). Os que aguardam validação não entram.' /></div>
         <div className='v'>{fmt(r.confirmados)}</div>
         <div className='s'><b style={{ color: '#15803d' }}>{pct(r.confirmados, r.validados)}</b> de assertividade{r.validados ? <> · {fmt(r.validados)} validados de {fmt(r.apontados)} apontados</> : null}</div>
+        {(mA || metaAssert > 0) && <div className='s gpc-tl'>{mA && <><Tendencia atual={taxa(mA)} anterior={taxa(mB)} modo='pp' /> <span>assertividade {vs}</span></>}{metaAssert > 0 && r.validados > 0 && <SeloMeta valor={r.confirmados / r.validados * 100} meta={metaAssert} rotulo={`meta ${fmt(metaAssert, 0)}%`} />}</div>}
       </div>
       <Seta v={pct(r.reparados, r.confirmados)} txt='reparados' />
       <div className='gpc-k' style={{ '--c': S.reparado } as any}>
@@ -479,6 +507,7 @@ function Funil ({ r }: { r: Resumo }) {
         <div className='t'>Km percorridos<Info t='Soma da extensão de rede percorrida (camada EXTENSÃO PERCORRIDA) no período.' /></div>
         <div className='v'>{fmt(r.km, 0)}</div>
         <div className='s'>{fmt(r.relatorios)} relatórios em {fmt(r.diasTrabalhados)} dias</div>
+        {(mA || metaKm > 0) && <div className='s gpc-tl'>{mA && <><Tendencia atual={mA.km} anterior={mB.km} /> <span>{vs}</span></>}{metaKm > 0 && ult && <SeloMeta valor={ult.mes === mesAtual() ? ult.km / Math.max(1, hojeD) * new Date(Number(ult.mes.slice(0, 4)), Number(ult.mes.slice(5, 7)), 0).getDate() : ult.km} meta={metaKm} rotulo={`${ult.rotulo}: ${pct(ult.km, metaKm)} da meta de km`} />}</div>}
       </div>
       <div className='gpc-sep' />
       <div className='gpc-k' style={{ '--c': T.navy } as any}>
@@ -573,16 +602,16 @@ const Widget = (props: AllWidgetProps<any>) => {
 
   return (
     <div className='jimu-widget gpc'>
-      <style>{CSS}</style>
+      <style>{CSS}</style><EstiloUI />
       {[0, 1, 2].map(i => (
         <DataSourceComponent key={i} useDataSource={(props.useDataSources as any)[i]} widgetId={props.id}
           onDataSourceCreated={(ds) => { dss.current[i] = ds; recarregar() }} onQueryRequired={() => recarregar()}
           onCreateDataSourceFailed={() => setErro('Não foi possível abrir as camadas do mapa.')} />
       ))}
       {erro
-        ? <div className='gpc-msg' style={{ color: T.red }}>Erro ao carregar: {erro}</div>
+        ? <div style={{ padding: 12 }}><ErroCaixa msg={erro} onTentar={recarregar} /></div>
         : !resumo
-            ? <div className='gpc-msg'>Carregando visão gerencial…</div>
+            ? <div style={{ padding: 12 }}><Esqueleto tipo='cartoes' linhas={1} /><Esqueleto linhas={8} /></div>
             : (
               <div className='gpc-grid' ref={painel}>
                 <div className='gpc-top'>
@@ -591,22 +620,27 @@ const Widget = (props: AllWidgetProps<any>) => {
                     <p>{periodo ? <>Dados de <b>{periodo}</b></> : null}{filtro !== 'nenhum' ? <> · filtro: <b>{filtro}</b></> : <> · sem filtro (use o filtro do cabeçalho)</>}</p>
                   </div>
                   <div className='gpc-acoes'>
-                    <button type='button' className='gpc-btn' title='Abre a impressão: escolha "Salvar como PDF"' onClick={() => painel.current && imprimirPainel('Visão gerencial PC 392 - DV Extremo Norte II', CSS, `<div class="gpc"><div class="gpc-grid">${painel.current.innerHTML}</div></div>`, rodape)}>{IcPdf}PDF</button>
+                    <button type='button' className='gpc-btn' title='Abre a impressão: escolha "Salvar como PDF"' onClick={() => painel.current && imprimirPainel('Visão gerencial PC 392 - DV Extremo Norte II', CSS + UI_CSS, `<div class="gpc"><div class="gpc-grid">${painel.current.innerHTML}</div></div>`, rodape, { subtitulo: `PC 392 · DV Extremo Norte II · Sabesp${periodo ? ` · ${periodo}` : ''}`, numeros: [['Apontados', fmt(resumo.apontados)], ['Confirmados', fmt(resumo.confirmados)], ['Assertividade', pct(resumo.confirmados, resumo.validados)], ['Reparados', fmt(resumo.reparados)], ['Km percorridos', fmt(resumo.km, 0)]] })}>{IcPdf}Relatório PDF</button>
                     <button type='button' className='gpc-btn' title='Planilha com todos os números, inclusive as ruas' onClick={() => exportarExcel(resumo, filtro, quando)}>{IcXls}Excel</button>
                   </div>
                 </div>
 
-                <Funil r={resumo} />
+                <nav className='gpc-idx' aria-label='Seções'>
+                  {([['gpc-s-funil', 'Funil', 'lista'], ['gpc-s-mapa', 'Mapa e ruas', 'mapa'], ['gpc-s-mensal', 'Evolução mensal', 'grafico'], ['gpc-s-dest', 'Destaques', 'info'], ['gpc-s-tipo', 'Por tipo', 'losango'], ['gpc-s-setor', 'Por setor', 'setor'], ['gpc-s-planta', 'Tipo por planta', 'camadas']] as const).map(([id, t, ic]) => (
+                    <button key={id} type='button' onClick={() => painel.current?.querySelector(`#${id}`)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })}><Icone n={ic} s={13} />{t}</button>
+                  ))}
+                </nav>
+                <div id='gpc-s-funil' style={{ gridColumn: 'span 12', scrollMarginTop: 48 }}><Funil r={resumo} meta={meta} metaKm={Number(props.config?.metas?.kmMes) || 0} metaAssert={Number(props.config?.metas?.assertividade) || 0} /></div>
                 <div className='gpc-legb' style={{ gridColumn: 'span 12', margin: '-4px 0 0' }}>
                   <b>Como ler:</b>
                   <span>cada cartão é uma etapa do vazamento (apontado → com OS → confirmado → reparado)</span>
                   <span>· <b style={{ color: T.text }}>→ %</b> = quanto passou da etapa anterior para a seguinte</span>
                   <span>· a cor da borda do cartão é a mesma do mapa</span>
-                  <span>· <b style={{ color: '#15803d' }}>▲</b>/<b style={{ color: T.red }}>▼</b> = variação do último mês vs o anterior</span>
+                  <span>· selo verde/vermelho = variação entre os dois últimos meses fechados</span>{meta > 0 && <span>· selo com alvo = resultado do mês vs meta (verde ≥ 100%, âmbar ≥ 80%, vermelho abaixo)</span>}
                   <span>· <i className='gpc-i' style={{ fontStyle: 'normal' }}>i</i> = passe o mouse para a explicação</span>
                 </div>
 
-                <div className='gpc-main'>
+                <div className='gpc-main' id='gpc-s-mapa' style={{ scrollMarginTop: 48 }}>
                   <div className='gpc-card gpc-mapa'>
                     <div className='gpc-h'>
                       <b>Mapa dos vazamentos</b>
@@ -618,8 +652,8 @@ const Widget = (props: AllWidgetProps<any>) => {
                     </div>
                     {rua && (
                       <div className='gpc-foco'>
-                        <span>📍 {dim === 'plantas' ? 'Planta ' : ''}<b>{rua.nome}</b> · {fmt(rua.total)} vazamentos{foco !== null ? ` · EF.VAZ.${foco}` : ''}</span>
-                        <button type='button' onClick={() => { setRua(null); setFoco(null) }}>✕ Ver todos</button>
+                        <span><Icone n='pino' s={13} /> {dim === 'plantas' ? 'Planta ' : ''}<b>{rua.nome}</b> · {fmt(rua.total)} vazamentos{foco !== null ? ` · EF.VAZ.${foco}` : ''}</span>
+                        <button type='button' onClick={() => { setRua(null); setFoco(null) }}><Icone n='fechar' s={11} /> Ver todos</button>
                       </div>
                     )}
                     <div className='gpc-mapa-c'>
@@ -630,7 +664,7 @@ const Widget = (props: AllWidgetProps<any>) => {
                   <ListaRuas r={resumo} dim={dim} onDim={trocarDim} sel={rua} onSel={setRua} foco={foco} onFoco={setFoco} />
                 </div>
 
-                <div className='gpc-card gpc-w8' style={{ gridColumn: 'span 8' }}>
+                <div className='gpc-card gpc-w8' id='gpc-s-mensal' style={{ gridColumn: 'span 8', scrollMarginTop: 48 }}>
                   <div className='gpc-h'><b>Evolução mensal</b>
                     <span className='gpc-legm'>
                       <span><i style={{ background: S.total }} />Apontados</span><span><i style={{ background: S.confirmado }} />Confirmados</span>
@@ -638,34 +672,34 @@ const Widget = (props: AllWidgetProps<any>) => {
                       <span><i style={{ background: `repeating-linear-gradient(45deg, ${S.total} 0 3px, #fff 3px 5px)` }} />Mês em andamento (parcial)</span>
                     </span>
                   </div>
-                  <div className='gpc-exp'>
+                  <details className='gpc-exp'><summary>Como ler este quadro</summary>
                     Mostra, <b>mês a mês</b> (últimos 12 meses com dados), quantos vazamentos as equipes de varredura <b>apontaram</b> (barra escura) e quantos o <b>cliente confirmou</b> (barra verde). O mês é o da <b>data do apontamento</b>: um vazamento apontado em outubro e confirmado em novembro conta em outubro.
                     A <b>assertividade</b> do mês é confirmados ÷ validados pelo cliente (sim + não). Os vazamentos ainda em validação não entram na conta; por isso meses recentes, com poucas OS respondidas, podem oscilar mais.
                     Os km e os relatórios vêm das camadas EXTENSÃO PERCORRIDA e RELATÓRIOS{meta > 0 ? <>; a linha tracejada é a meta mensal de <b>{fmt(meta)}</b> apontados</> : null}.
-                  </div>
+                  </details>
                   {resumo.mensal.length ? <Mensal mensal={resumo.mensal} meta={meta} /> : <div className='gpc-nota'>Sem dados no filtro atual.</div>}
                   <div className='gpc-nota'>Passe o mouse sobre um mês para ver os detalhes.{resumo.mensal.some(m => m.mes === mesAtual()) ? ' * mês em andamento (hachurado no gráfico, em itálico na tabela).' : ''}</div>
                   {resumo.mensal.length > 0 && <TabelaMensal mensal={resumo.mensal} meta={meta} apontados={resumo.apontados} />}
                 </div>
-                <div className='gpc-card gpc-w4' style={{ gridColumn: 'span 4' }}>
+                <div className='gpc-card gpc-w4' id='gpc-s-dest' style={{ gridColumn: 'span 4', scrollMarginTop: 48 }}>
                   <div className='gpc-h'><b>Destaques</b><small>gerados a partir dos dados</small></div>
-                  <div className='gpc-ins'>{destaques(resumo, meta).map(([ic, txt], i) => <div className='gpc-in' key={i}><span className='ic'>{ic}</span><span>{txt}</span></div>)}</div>
-                  <div className='gpc-legb'><b>Ícones:</b><span>◷ mês atual</span><span>▲▼ variação</span><span>⌖ rua</span><span>! atenção</span><span>◆ tipo</span><span>▦ setor</span></div>
+                  <div className='gpc-ins'>{destaques(resumo, meta).map(([ic, txt], i) => <div className='gpc-in' key={i}><span className='ic' style={IC_DEST[ic]?.[1] ? { color: IC_DEST[ic][1], background: `${IC_DEST[ic][1]}1a` } : undefined}>{IC_DEST[ic] ? <Icone n={IC_DEST[ic][0]} s={14} /> : ic}</span><span>{txt}</span></div>)}</div>
+                  <div className='gpc-legb'><b>Ícones:</b>{Object.entries(LEG_DEST).map(([k, t]) => <span key={k} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Icone n={IC_DEST[k][0]} s={12} cor={IC_DEST[k][1] || T.navy} />{t}</span>)}</div>
                 </div>
 
-                <div className='gpc-card gpc-w4' style={{ gridColumn: 'span 4' }}>
+                <div className='gpc-card gpc-w4' id='gpc-s-tipo' style={{ gridColumn: 'span 4', scrollMarginTop: 48 }}>
                   <div className='gpc-h'><b>Por tipo de vazamento<Info t='Onde o indício foi apontado (campo "Indício apontado em": Rede, Ramal, Registro…). UVV/VV é outra classificação e não entra aqui (vai no Excel).' /></b><small>qtd · %</small></div>
                   <Ranking itens={resumo.porTipo} total={resumo.apontados} cor={corTipo} />
                   <div className='gpc-legb'><b>Legenda:</b><span>número = vazamentos do tipo</span><span>· % = parte do total apontado</span><span>· barra = comparada ao tipo com mais vazamentos</span><span>· a cor de cada tipo é a mesma no mapa e nas tabelas</span></div>
                 </div>
-                <div className='gpc-card gpc-w8' style={{ gridColumn: 'span 8' }}>
+                <div className='gpc-card gpc-w8' id='gpc-s-setor' style={{ gridColumn: 'span 8', scrollMarginTop: 48 }}>
                   <div className='gpc-h'><b>Por setor<Info t='Subsetor de abastecimento informado no apontamento (Santana, Freguesia do Ó, Pirituba…).' /></b><small>{fmt(resumo.setores.length)} setores no filtro</small></div>
-                  <div className='gpc-exp'>
+                  <details className='gpc-exp'><summary>Como ler este quadro</summary>
                     Cada <b>setor</b> é um <b>subsetor de abastecimento</b> da Sabesp (Santana, Freguesia do Ó, Pirituba…), informado pela equipe no apontamento. Para cada um aparecem quantos vazamentos foram apontados, a <b>situação</b> (barra colorida, com as mesmas cores do mapa), quantos o cliente confirmou, a <b>assertividade</b>, os reparos, os <b>confirmados ainda sem reparo</b>, quantas ruas e plantas foram atingidas e os tipos mais comuns. Para ver um setor no mapa, use o filtro <b>Setor</b> do cabeçalho.
-                  </div>
+                  </details>
                   <Setores r={resumo} />
                 </div>
-                <div className='gpc-card' style={{ gridColumn: 'span 12' }}>
+                <div className='gpc-card' id='gpc-s-planta' style={{ gridColumn: 'span 12', scrollMarginTop: 48 }}>
                   <div className='gpc-h'><b>Tipo de vazamento por planta<Info t='As 12 plantas com mais vazamentos e quantos são de cada tipo. Quanto mais forte a cor, mais vazamentos. Clique no nome da planta para vê-la no mapa.' /></b><small>plantas com mais vazamentos</small></div>
                   <TipoPorPlanta r={resumo} onPlanta={nome => { const p = resumo.plantas.find(x => x.nome === nome); if (p) { setDim('plantas'); setFoco(null); setRua(p); painel.current?.querySelector('.gpc-main')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }) } }} />
                 </div>

@@ -1,5 +1,6 @@
 import { React, ReactDOM, type AllWidgetProps, DataSourceComponent, type DataSource } from 'jimu-core'
 import { T, FONTE, fmt, rest, MESES } from 'widgets/shared-code/pc392'
+import { Icone } from 'widgets/shared-code/ui-pc392'
 
 // Filtro geral do cabeçalho (substitui o widget Filtro nativo): Período, Tipo de vazamento e Regional.
 // Aplica um WHERE em cada data source de useDataSources (camadas e data views) via updateQueryParams.
@@ -289,7 +290,7 @@ const Widget = (props: AllWidgetProps<any>) => {
       <span className='fpc-sep' />
       </>}
       <span className='fpc-n'>{total === null ? 'contando…' : <><b>{fmt(total)}</b> vazamentos{ativo && !compacto ? ' no filtro' : ''}</>}</span>
-      {ativo && <button type='button' className='fpc-limpar' onClick={() => mudar(VAZIO)}>{compacto ? '✕ Limpar' : '✕ Limpar filtros'}</button>}
+      {ativo && <button type='button' className='fpc-limpar' onClick={() => mudar(VAZIO)}><Icone n='fechar' s={12} /> {compacto ? 'Limpar' : 'Limpar filtros'}</button>}
 
       {aberto === 'f' && ancora && (
         <Pop ancora={ancora} fechar={fechar} compacto>
