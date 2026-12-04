@@ -242,7 +242,7 @@ def executar():
             dados = wm.get_data()
             dados.setdefault("operationalLayers", []).append({
                 "id": "contele_veiculos_pc392", "title": "Veículos das equipes (Contele)", "url": f"{item.url}/0", "itemId": item.id,
-                "layerType": "ArcGISFeatureLayer", "visibility": True, "opacity": 1,
+                "layerType": "ArcGISFeatureLayer", "visibility": False, "opacity": 1,  # desligada: a Visão Executiva e a página Veículos desenham os carrinhos
                 "popupInfo": {"title": "{placa} · {veiculo}", "fieldInfos": [
                     {"fieldName": "motorista", "label": "Motorista", "visible": True},
                     {"fieldName": "situacao", "label": "Situação", "visible": True},
