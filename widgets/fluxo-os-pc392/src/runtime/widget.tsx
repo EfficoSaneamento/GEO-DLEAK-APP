@@ -414,7 +414,7 @@ const Widget = (props: AllWidgetProps<any>) => {
             <button type='button' className={`fos-et ${etapa === e.k ? 'sel' : ''}`} style={{ '--c': e.cor } as any} onClick={() => { setEtapa(e.k); escolher(null); setBusca('') }}>
               <div className='n'>{e.n}. {e.nome}</div>
               <div className='v'>{fonte ? fmt(cont(e.k)) : '…'}</div>
-              <div className='s'>{e.k === 'confirmados' && fonte ? `${fmt(vaz.filter(v => v.confSim).length)} confirmados · ${fmt(vaz.filter(v => v.naoConf).length)} não · ${vaz.length ? fmt(vaz.filter(v => v.confSim).length / vaz.length * 100, 1) : '—'}% de assertividade` : e.sub}</div>
+              <div className='s'>{e.k === 'confirmados' && fonte ? `${fmt(vaz.filter(v => v.confSim).length)} confirmados · ${fmt(vaz.filter(v => v.naoConf).length)} não · ${(() => { const s = vaz.filter(v => v.confSim).length, n = vaz.filter(v => v.naoConf).length; return s + n ? fmt(s / (s + n) * 100, 1) + '%' : '—' })()} de assertividade` : e.sub}</div>
             </button>
           </React.Fragment>
         ))}

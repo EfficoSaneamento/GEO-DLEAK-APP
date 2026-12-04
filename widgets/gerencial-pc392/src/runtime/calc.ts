@@ -13,7 +13,7 @@ export interface Setor { nome: string, apontados: number, confirmados: number, n
 /** Indicadores de um mês (mesmas fórmulas dos cards do topo) */
 export function kpisDoMes (m: Mes) {
   return {
-    taxaConf: m.apontados ? m.confirmados / m.apontados : null,
+    taxaConf: (m.confirmados + m.naoConfirmados) ? m.confirmados / (m.confirmados + m.naoConfirmados) : null,
     vazKm: m.km ? m.apontados / m.km : null,
     relDia: m.dias ? m.relatorios / m.dias : null,
     taxaRep: m.confirmados ? m.reparados / m.confirmados : null

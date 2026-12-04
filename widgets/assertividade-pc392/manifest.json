@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "exbVersion": "1.21.0",
   "author": "Effico Saneamento",
-  "description": "Cartão com os vazamentos confirmados pelo cliente e a taxa de assertividade (confirmados ÷ apontados).",
+  "description": "Cartão com os vazamentos confirmados pelo cliente e a taxa de assertividade (confirmados ÷ validados pelo cliente).",
   "copyright": "",
   "license": "http://www.apache.org/licenses/LICENSE-2.0",
   "dependency": ["jimu-arcgis"],

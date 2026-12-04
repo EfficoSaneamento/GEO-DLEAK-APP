@@ -246,7 +246,7 @@ function destaques (r: Resumo, meta: number): Array<[string, any]> {
   const t = r.porTipo.find(x => x.nome !== 'Outros' && x.nome !== 'Não informado')
   if (t && r.apontados) out.push(['◆', <>O tipo <b>{t.nome}</b> concentra <b>{pct(t.valor, r.apontados)}</b> dos vazamentos.</>])
   const st = r.setores[0]
-  if (st && r.setores.length > 1 && st.nome !== 'Não informado') out.push(['▦', <>O setor <b>{st.nome}</b> concentra <b>{pct(st.apontados, r.apontados)}</b> dos apontamentos ({fmt(st.apontados)}), com <b>{pct(st.confirmados, st.apontados)}</b> de assertividade.</>])
+  if (st && r.setores.length > 1 && st.nome !== 'Não informado') out.push(['▦', <>O setor <b>{st.nome}</b> concentra <b>{pct(st.apontados, r.apontados)}</b> dos apontamentos ({fmt(st.apontados)}), com <b>{pct(st.confirmados, st.confirmados + st.naoConfirmados)}</b> de assertividade.</>])
   return out.slice(0, 5)
 }
 
@@ -358,7 +358,7 @@ function TabelaMensal ({ mensal, meta, apontados }: { mensal: Mes[], meta: numbe
         <thead><tr>
           <th>Mês</th><th title='Vazamentos apontados pelas equipes no mês (data do apontamento)'>Apontados</th><th title='Variação dos apontados em relação ao mês anterior'>vs mês ant.</th>
           {meta > 0 && <th>% meta</th>}
-          <th title='Confirmados pelo cliente'>Confirm.</th><th title='Validados e NÃO confirmados pelo cliente'>Não conf.</th><th title='Confirmados ÷ apontados do mês'>Assertiv.</th>
+          <th title='Confirmados pelo cliente'>Confirm.</th><th title='Validados e NÃO confirmados pelo cliente'>Não conf.</th><th title='Confirmados ÷ validados (sim + não) do mês'>Assertiv.</th>
           <th>Reparados</th><th>Km</th><th title='Apontados ÷ km percorridos'>Vaz/km</th><th>Relatórios</th><th>Dias</th><th style={{ textAlign: 'left' }}>Tipos apontados</th>
         </tr></thead>
         <tbody>
@@ -371,7 +371,7 @@ function TabelaMensal ({ mensal, meta, apontados }: { mensal: Mes[], meta: numbe
                 <td><b>{fmt(m.apontados)}</b></td>
                 <td>{v ? <span className={v.v >= 0 ? 'up' : 'dn'}>{v.txt}</span> : '—'}</td>
                 {meta > 0 && <td>{pct(m.apontados, meta)}</td>}
-                <td>{fmt(m.confirmados)}</td><td>{fmt(m.naoConfirmados)}</td><td>{pct(m.confirmados, m.apontados)}</td>
+                <td>{fmt(m.confirmados)}</td><td>{fmt(m.naoConfirmados)}</td><td>{pct(m.confirmados, m.confirmados + m.naoConfirmados)}</td>
                 <td>{fmt(m.reparados)}</td><td>{fmt(m.km, 1)}</td><td>{m.km > 0 ? fmt(m.apontados / m.km, 2) : '—'}</td>
                 <td>{fmt(m.relatorios)}</td><td>{fmt(m.dias)}</td>
                 <td className='l'><span className='gpc-tps2'>{tps.map(([t, q]) => <span key={t}><i style={{ background: corTipo(t) }} />{t} {fmt(q)}</span>)}</span></td>
@@ -380,7 +380,7 @@ function TabelaMensal ({ mensal, meta, apontados }: { mensal: Mes[], meta: numbe
           })}
           <tr className='tot'>
             <td title={tot.ap !== apontados ? `O filtro tem ${fmt(apontados)} apontados; a tabela mostra só os últimos 12 meses com dados` : ''}>Total{tot.ap !== apontados ? ` (${mensal.length} meses)` : ''}</td><td>{fmt(tot.ap)}</td><td />{meta > 0 && <td />}
-            <td>{fmt(tot.cf)}</td><td>{fmt(tot.nc)}</td><td>{pct(tot.cf, tot.ap)}</td><td>{fmt(tot.rp)}</td><td>{fmt(tot.km, 1)}</td>
+            <td>{fmt(tot.cf)}</td><td>{fmt(tot.nc)}</td><td>{pct(tot.cf, tot.cf + tot.nc)}</td><td>{fmt(tot.rp)}</td><td>{fmt(tot.km, 1)}</td>
             <td>{tot.km > 0 ? fmt(tot.ap / tot.km, 2) : '—'}</td><td>{fmt(tot.rel)}</td><td>{fmt(tot.d)}</td><td />
           </tr>
         </tbody>
@@ -391,7 +391,7 @@ function TabelaMensal ({ mensal, meta, apontados }: { mensal: Mes[], meta: numbe
         {meta > 0 && <span><b>% meta</b>: apontados ÷ meta mensal ({fmt(meta)})</span>}
         <span><b>Confirm.</b>: confirmados pelo cliente (Sabesp)</span>
         <span><b>Não conf.</b>: validados e não confirmados</span>
-        <span><b>Assertiv.</b>: confirmados ÷ apontados</span>
+        <span><b>Assertiv.</b>: confirmados ÷ validados (sim + não)</span>
         <span><b>Reparados</b>: com reparo registrado</span>
         <span><b>Km</b>: extensão de rede percorrida</span>
         <span><b>Vaz/km</b>: apontados ÷ km (densidade)</span>
@@ -423,7 +423,7 @@ function Setores ({ r }: { r: Resumo }) {
             </div>
             <div className='num'>
               <div>Confirmados<b>{fmt(s.confirmados)}</b></div>
-              <div>Assertividade<b style={{ color: '#15803d' }}>{pct(s.confirmados, s.apontados)}</b></div>
+              <div>Assertividade<b style={{ color: '#15803d' }}>{pct(s.confirmados, s.confirmados + s.naoConfirmados)}</b></div>
               <div>Não confirmados<b>{fmt(s.naoConfirmados)}</b></div>
               <div>Reparados<b>{fmt(s.reparados)}</b></div>
               <div>Confirm. sem reparo<b style={{ color: pend > 0 ? S.devolvido : T.text }}>{fmt(pend)}</b></div>
@@ -464,9 +464,9 @@ function Funil ({ r }: { r: Resumo }) {
       </div>
       <Seta v={pct(r.confirmados, base)} txt='confirmados' />
       <div className='gpc-k' style={{ '--c': S.confirmado } as any}>
-        <div className='t'>Confirmados<Info t='Vazamentos confirmados pelo cliente (vaz_confirmado = Sim). Taxa de assertividade = confirmados ÷ apontados.' /></div>
+        <div className='t'>Confirmados<Info t='Vazamentos confirmados pelo cliente (vaz_confirmado = Sim). Taxa de assertividade = confirmados ÷ validados pelo cliente (sim + não). Os que aguardam validação não entram.' /></div>
         <div className='v'>{fmt(r.confirmados)}</div>
-        <div className='s'><b style={{ color: '#15803d' }}>{pct(r.confirmados, r.apontados)}</b> de assertividade{r.validados ? <> · {pct(r.confirmados, r.validados)} dos validados</> : null}</div>
+        <div className='s'><b style={{ color: '#15803d' }}>{pct(r.confirmados, r.validados)}</b> de assertividade{r.validados ? <> · {fmt(r.validados)} validados de {fmt(r.apontados)} apontados</> : null}</div>
       </div>
       <Seta v={pct(r.reparados, r.confirmados)} txt='reparados' />
       <div className='gpc-k' style={{ '--c': S.reparado } as any}>
@@ -501,17 +501,18 @@ function exportarExcel (r: Resumo, filtro: string, quando: Date) {
     ['FUNIL', 'Quantidade', '% dos apontados'],
     ['Apontados', r.apontados, 1], ['Com OS', r.comOS ?? 'campo não criado', r.comOS === null ? '' : k(r.comOS, r.apontados)],
     ['Confirmados pelo cliente', r.confirmados, k(r.confirmados, r.apontados)], ['Reparados', r.reparados, k(r.reparados, r.apontados)],
-    ['Devolvidos para nova OS', r.devolvidos ?? 'campo não criado', ''], [],
+    ['Devolvidos para nova OS', r.devolvidos ?? 'campo não criado', ''],
+    ['Validados pelo cliente (sim + não)', r.validados, k(r.validados, r.apontados)], ['Assertividade (confirmados ÷ validados)', k(r.confirmados, r.validados), ''], [],
     ['PRODUÇÃO', 'Valor'], ['Km percorridos', r.km], ['Vazamentos por km', k(r.apontados, r.km)], ['Relatórios', r.relatorios], ['Dias trabalhados', r.diasTrabalhados], [],
     ['RUAS COM MAIS VAZAMENTOS', 'Total', ...ORDEM_SIT.map(s => rot[s])], ...r.ruas.map(x => [x.nome, x.total, ...ORDEM_SIT.map(s => x.porSit[s] || 0)]), [],
     ['EVOLUÇÃO MENSAL', 'Apontados', 'Com OS', 'Confirmados', 'Não confirmados', 'Assertividade', 'Reparados', 'Km', 'Vazamentos/km', 'Relatórios', 'Dias trabalhados', ...r.tipos],
-    ...r.mensal.map(m => [m.rotulo, m.apontados, m.comOS, m.confirmados, m.naoConfirmados, k(m.confirmados, m.apontados), m.reparados, m.km, k(m.apontados, m.km), m.relatorios, m.dias, ...r.tipos.map(t => m.porTipo[t] || 0)]), [],
+    ...r.mensal.map(m => [m.rotulo, m.apontados, m.comOS, m.confirmados, m.naoConfirmados, k(m.confirmados, m.confirmados + m.naoConfirmados), m.reparados, m.km, k(m.apontados, m.km), m.relatorios, m.dias, ...r.tipos.map(t => m.porTipo[t] || 0)]), [],
     ['PLANTAS COM MAIS VAZAMENTOS', 'Total', ...ORDEM_SIT.map(s => rot[s])], ...r.plantas.map(x => [x.nome, x.total, ...ORDEM_SIT.map(s => x.porSit[s] || 0)]), [],
     ['POR TIPO DE VAZAMENTO (Rede, Ramal, Registro…)', 'Quantidade'], ...r.porTipo.map(x => [x.nome, x.valor]), [],
     ['TIPO POR PLANTA', ...r.tipos, 'Total'], ...r.tipoPorPlanta.map(p => [p.planta, ...r.tipos.map(t => p.porTipo[t] || 0), p.total]), [],
     ['UVV / VV (outra classificação)', 'Quantidade'], ...r.porUvv.map(x => [x.nome, x.valor]), [],
     ['POR SETOR (subsetor de abastecimento)', 'Apontados', '% do total', 'Confirmados', 'Assertividade', 'Não confirmados', 'Aguardando validação', 'Reparados', 'Confirmados sem reparo', 'Ruas', 'Plantas', ...r.tipos],
-    ...r.setores.map(s => [s.nome, s.apontados, k(s.apontados, r.apontados), s.confirmados, k(s.confirmados, s.apontados), s.naoConfirmados, s.aguardando, s.reparados, s.confirmados - s.reparados, s.ruas, s.plantas, ...r.tipos.map(t => s.porTipo.find(x => x.nome === t)?.valor || 0)])
+    ...r.setores.map(s => [s.nome, s.apontados, k(s.apontados, r.apontados), s.confirmados, k(s.confirmados, s.confirmados + s.naoConfirmados), s.naoConfirmados, s.aguardando, s.reparados, s.confirmados - s.reparados, s.ruas, s.plantas, ...r.tipos.map(t => s.porTipo.find(x => x.nome === t)?.valor || 0)])
   ]
   baixarCSV(`gerencial_pc392_${quando.toISOString().slice(0, 10)}.csv`, L)
 }
@@ -639,7 +640,7 @@ const Widget = (props: AllWidgetProps<any>) => {
                   </div>
                   <div className='gpc-exp'>
                     Mostra, <b>mês a mês</b> (últimos 12 meses com dados), quantos vazamentos as equipes de varredura <b>apontaram</b> (barra escura) e quantos o <b>cliente confirmou</b> (barra verde). O mês é o da <b>data do apontamento</b>: um vazamento apontado em outubro e confirmado em novembro conta em outubro.
-                    A <b>assertividade</b> do mês é confirmados ÷ apontados. Os vazamentos ainda em validação também entram nesse total, então os meses recentes tendem a subir à medida que as OS são respondidas.
+                    A <b>assertividade</b> do mês é confirmados ÷ validados pelo cliente (sim + não). Os vazamentos ainda em validação não entram na conta; por isso meses recentes, com poucas OS respondidas, podem oscilar mais.
                     Os km e os relatórios vêm das camadas EXTENSÃO PERCORRIDA e RELATÓRIOS{meta > 0 ? <>; a linha tracejada é a meta mensal de <b>{fmt(meta)}</b> apontados</> : null}.
                   </div>
                   {resumo.mensal.length ? <Mensal mensal={resumo.mensal} meta={meta} /> : <div className='gpc-nota'>Sem dados no filtro atual.</div>}

@@ -9,6 +9,7 @@ CONTRATO = "392"
 PLACAS = []               
 GRUPO_VEICULOS = ""        
 MCP_URL = "https://cgv-prd-mcp-api.contele.io/mcp"
+CAMADA_ID = "9bcb433e59eb4e43a56cfe25df90f304"   # item VEÍCULOS DAS EQUIPES – CONTELE FLEET (PC 392); vazio = procura pela tag
 
 
 import json
@@ -186,6 +187,12 @@ def executar():
     if "COLE_AQUI" in CONTELE_KEY or not CONTELE_KEY.strip():
         raise RuntimeError("Falta a chave do Contele: cole em CONTELE_KEY e SALVE o Notebook (a tarefa agendada roda a versão salva).")
     gis = GIS("home")
+    eu = getattr(gis.users, "me", None)
+    if not eu:
+        # Acontece quando a aba do Notebook ficou aberta muito tempo e o login venceu (a tarefa agendada não tem esse problema).
+        raise RuntimeError("O Notebook está sem login no ArcGIS (sessão vencida). Feche esta aba, abra o Notebook de novo "
+                           "(ou menu Kernel > Restart) e rode outra vez. Nada foi gravado.")
+    print(f"Login ArcGIS: {eu.username}")
     agora = dt.datetime.now(dt.timezone.utc)
 
     # 1) Contele Fleet
@@ -195,7 +202,11 @@ def executar():
     print(f"Contele Fleet: {len(pos)} veículos com posição ({sum(p['situacao'] == 'ligado' for p in pos)} ligados).")
 
     # 2) camadas (cria na primeira vez)
-    itens = gis.content.search(f'tags:"{TAG}" AND type:"Feature Service"', max_items=5)
+    item = gis.content.get(CAMADA_ID) if CAMADA_ID else None
+    if CAMADA_ID and not item:
+        # Nunca cria camada nova se a conhecida sumiu ou não está visível: evita duplicar a camada do app.
+        raise RuntimeError(f"Não encontrei a camada dos veículos (item {CAMADA_ID}) com o login {eu.username}. Nada foi gravado.")
+    itens = [item] if item else gis.content.search(f'tags:"{TAG}" AND type:"Feature Service"', max_items=5)
     if itens:
         item = itens[0]
     else:

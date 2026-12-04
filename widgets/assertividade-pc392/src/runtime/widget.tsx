@@ -1,7 +1,7 @@
 import { React, type AllWidgetProps, DataSourceComponent, type DataSource } from 'jimu-core'
 import { T, S, FONTE, fmt } from 'widgets/shared-code/pc392'
 
-// Cartão do Início: "Confirmados pelo cliente" + taxa de assertividade (confirmados ÷ apontados), no mesmo visual
+// Cartão do Início: "Confirmados pelo cliente" + taxa de assertividade (confirmados ÷ validados pelo cliente), no mesmo visual
 // dos outros cartões. Respeita o filtro do cabeçalho. useDataSources: [0] OCORRÊNCIAS (camada).
 
 const CSS = `
@@ -39,15 +39,15 @@ const Widget = (props: AllWidgetProps<any>) => {
   const taxa = n.conf !== null && n.total ? (n.conf / n.total) * 100 : null
   const taxaVal = n.conf !== null && n.validados ? (n.conf / n.validados) * 100 : null
   return (
-    <div className='jimu-widget apc' title='Taxa de assertividade = vazamentos confirmados pelo cliente ÷ vazamentos apontados (no filtro atual).'>
+    <div className='jimu-widget apc' title='Taxa de assertividade = confirmados ÷ validados pelo cliente (sim + não), no filtro atual. Os que ainda aguardam validação não entram na conta.'>
       <style>{CSS}</style>
       {uds[0] && <DataSourceComponent useDataSource={uds[0]} widgetId={props.id} onDataSourceCreated={(d) => { ds.current = d; contar() }} onQueryRequired={contar} onDataSourceInfoChange={contar} />}
       <div className='t'>● Confirmados pelo cliente</div>
       <div className='l'>
         <span className='v'>{n.conf === null ? '…' : fmt(n.conf)}</span>
-        <span className='a'><b>{taxa === null ? '—' : `${fmt(taxa, 1)}%`}</b> de assertividade</span>
+        <span className='a'><b>{taxaVal === null ? '—' : `${fmt(taxaVal, 1)}%`}</b> de assertividade</span>
       </div>
-      <div className='s'>{n.total === null ? '' : `de ${fmt(n.total)} apontados${taxaVal !== null ? ` · ${fmt(taxaVal, 1)}% entre os já validados` : ''}`}</div>
+      <div className='s'>{n.total === null ? '' : `de ${fmt(n.validados ?? 0)} validados (${fmt(n.conf ?? 0)} sim · ${fmt(Math.max(0, (n.validados ?? 0) - (n.conf ?? 0)))} não) · ${fmt(n.total)} apontados${taxa !== null ? ` · ${fmt(taxa, 1)}% do total` : ''}`}</div>
     </div>
   )
 }
