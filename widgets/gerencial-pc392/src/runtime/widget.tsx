@@ -348,9 +348,8 @@ function RelatoriosTabela ({ r, sel, onSel }: { r: Resumo, sel: RelatorioLinha |
         <table className='gpc-rl'>
           <thead><tr>
             <th className='e'>Nº relatório</th><th className='e'>Data</th><th className='e'>Planta</th><th className='e'>Técnico</th><th className='e'>Setor</th>
-            <th>Km</th><th>Ligações</th>
+            <th>Km</th><th>Ligações</th><th>Vazamentos</th><th>Confirm.</th>
             {tipos.map(t => <th key={t}><i style={{ background: corTipo(t) }} />{t}</th>)}{outros && <th>Outros</th>}
-            <th>Vazamentos</th><th>Confirm.</th>
           </tr></thead>
           <tbody>
             {vis.map(x => (
@@ -361,9 +360,8 @@ function RelatoriosTabela ({ r, sel, onSel }: { r: Resumo, sel: RelatorioLinha |
                 <td className='e'>{x.planta || <span className='z'>–</span>}</td>
                 <td className='e' title={x.tecnico}>{x.tecnico || <span className='z'>–</span>}</td>
                 <td className='e'>{x.setor || <span className='z'>–</span>}</td>
-                <td>{n(x.km, 2)}</td><td>{n(x.ligacoes)}</td>
+                <td>{n(x.km, 2)}</td><td>{n(x.ligacoes)}</td><td className='v'>{n(x.vazamentos)}</td><td>{n(x.confirmados)}</td>
                 {tipos.map(t => <td key={t}>{n(x.porTipo[t] || 0)}</td>)}{outros && <td>{n(nOut(x))}</td>}
-                <td className='v'>{n(x.vazamentos)}</td><td>{n(x.confirmados)}</td>
               </tr>
             ))}
             {!vis.length && <tr><td colSpan={9 + tipos.length + (outros ? 1 : 0)} className='e' style={{ textAlign: 'center', color: T.muted, padding: 16 }}>Nenhum relatório encontrado.</td></tr>}
@@ -371,9 +369,8 @@ function RelatoriosTabela ({ r, sel, onSel }: { r: Resumo, sel: RelatorioLinha |
           {lista.length > 0 && (
             <tfoot><tr>
               <td className='e' colSpan={5}>Total ({fmt(lista.length)} relatórios)</td>
-              <td>{fmt(totKm, 2)}</td><td>{fmt(soma(x => x.ligacoes))}</td>
+              <td>{fmt(totKm, 2)}</td><td>{fmt(soma(x => x.ligacoes))}</td><td>{fmt(totVaz)}</td><td>{fmt(soma(x => x.confirmados))}</td>
               {tipos.map(t => <td key={t}>{fmt(soma(x => x.porTipo[t] || 0))}</td>)}{outros && <td>{fmt(soma(nOut))}</td>}
-              <td>{fmt(totVaz)}</td><td>{fmt(soma(x => x.confirmados))}</td>
             </tr></tfoot>
           )}
         </table>
@@ -660,7 +657,7 @@ function exportarExcel (r: Resumo, filtro: string, quando: Date) {
     ['PLANTAS COM MAIS VAZAMENTOS', 'Total', ...ORDEM_SIT.map(s => rot[s])], ...r.plantas.map(x => [x.nome, x.total, ...ORDEM_SIT.map(s => x.porSit[s] || 0)]), [],
     ['POR TIPO DE VAZAMENTO (Rede, Ramal, Registro…)', 'Quantidade'], ...r.porTipo.map(x => [x.nome, x.valor]), [],
     ['TIPO POR PLANTA', ...r.tipos, 'Total'], ...r.tipoPorPlanta.map(p => [p.planta, ...r.tipos.map(t => p.porTipo[t] || 0), p.total]), [],
-    ...(r.temVinculo ? [['VAZAMENTOS POR RELATÓRIO', 'Data', 'Planta', 'Técnico', 'Setor', 'Turno', 'Km', 'Ligações', ...r.tipos, 'Vazamentos', 'Confirmados', 'Reparados'], ...r.porRelatorio.map(x => [`Nº ${x.id}`, dataBR(x.data), x.planta, x.tecnico, x.setor, x.turno, x.km, x.ligacoes, ...r.tipos.map(t => x.porTipo[t] || 0), x.vazamentos, x.confirmados, x.reparados]), []] : []),
+    ...(r.temVinculo ? [['VAZAMENTOS POR RELATÓRIO', 'Data', 'Planta', 'Técnico', 'Setor', 'Turno', 'Km', 'Ligações', 'Vazamentos', 'Confirmados', 'Reparados', ...r.tipos], ...r.porRelatorio.map(x => [`Nº ${x.id}`, dataBR(x.data), x.planta, x.tecnico, x.setor, x.turno, x.km, x.ligacoes, x.vazamentos, x.confirmados, x.reparados, ...r.tipos.map(t => x.porTipo[t] || 0)]), []] : []),
     ['UVV / VV (outra classificação)', 'Quantidade'], ...r.porUvv.map(x => [x.nome, x.valor]), [],
     ['POR SETOR (subsetor de abastecimento)', 'Apontados', '% do total', 'Confirmados', 'Assertividade', 'Não confirmados', 'Aguardando validação', 'Reparados', 'Confirmados sem reparo', 'Ruas', 'Plantas', ...r.tipos],
     ...r.setores.map(s => [s.nome, s.apontados, k(s.apontados, r.apontados), s.confirmados, k(s.confirmados, s.confirmados + s.naoConfirmados), s.naoConfirmados, s.aguardando, s.reparados, s.confirmados - s.reparados, s.ruas, s.plantas, ...r.tipos.map(t => s.porTipo.find(x => x.nome === t)?.valor || 0)])

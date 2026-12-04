@@ -3216,7 +3216,7 @@
         "initialMapDataSourceID": "dataSource_2",
         "initialMapState": null,
         "scaleRange": null,
-        "showPopupUponSelection": true,
+        "showPopupUponSelection": false,
         "popupDockPosition": "top-left"
       },
       "id": "widget_47",
@@ -3349,14 +3349,6 @@
             "updateAttributes": true,
             "updateGeometries": true,
             "showFields": [
-              {
-                "jimuName": "globalid",
-                "name": "globalid",
-                "type": "STRING",
-                "esriType": "esriFieldTypeGlobalID",
-                "alias": "GlobalID",
-                "format": null
-              },
               {
                 "jimuName": "data_relatorio",
                 "name": "data_relatorio",
@@ -3496,17 +3488,6 @@
               }
             ],
             "groupedFields": [
-              {
-                "jimuName": "globalid",
-                "name": "globalid",
-                "type": "STRING",
-                "esriType": "esriFieldTypeGlobalID",
-                "alias": "GlobalID",
-                "format": null,
-                "editAuthority": false,
-                "subDescription": "",
-                "editable": false
-              },
               {
                 "jimuName": "data_relatorio",
                 "name": "data_relatorio",
@@ -3709,14 +3690,6 @@
             "updateAttributes": true,
             "updateGeometries": true,
             "showFields": [
-              {
-                "jimuName": "globalid",
-                "name": "globalid",
-                "type": "STRING",
-                "esriType": "esriFieldTypeGlobalID",
-                "alias": "GlobalID",
-                "format": null
-              },
               {
                 "jimuName": "data_rel_v",
                 "name": "data_rel_v",
@@ -3925,17 +3898,6 @@
               }
             ],
             "groupedFields": [
-              {
-                "jimuName": "globalid",
-                "name": "globalid",
-                "type": "STRING",
-                "esriType": "esriFieldTypeGlobalID",
-                "alias": "GlobalID",
-                "format": null,
-                "editAuthority": false,
-                "subDescription": "",
-                "editable": false
-              },
               {
                 "jimuName": "data_rel_v",
                 "name": "data_rel_v",
@@ -4235,14 +4197,6 @@
             "updateGeometries": true,
             "showFields": [
               {
-                "jimuName": "globalid",
-                "name": "globalid",
-                "type": "STRING",
-                "esriType": "esriFieldTypeGlobalID",
-                "alias": "GlobalID",
-                "format": null
-              },
-              {
                 "jimuName": "data_rel_r",
                 "name": "data_rel_r",
                 "type": "DATE",
@@ -4395,17 +4349,6 @@
               }
             ],
             "groupedFields": [
-              {
-                "jimuName": "globalid",
-                "name": "globalid",
-                "type": "STRING",
-                "esriType": "esriFieldTypeGlobalID",
-                "alias": "GlobalID",
-                "format": null,
-                "editAuthority": false,
-                "subDescription": "",
-                "editable": false
-              },
               {
                 "jimuName": "data_rel_r",
                 "name": "data_rel_r",
@@ -5050,7 +4993,8 @@
                 "extensao_total",
                 "vaz_total",
                 "ligacao_total",
-                "equipe_2"
+                "equipe_2",
+                "objectid"
               ]
             },
             "allFields": [
@@ -5245,88 +5189,25 @@
             ],
             "tableFields": [
               {
+                "jimuName": "objectid",
+                "name": "objectid",
+                "type": "NUMBER",
+                "esriType": "esriFieldTypeOID",
+                "alias": "Nº relatório",
+                "format": {
+                  "digitSeparator": false,
+                  "places": 0
+                },
+                "visible": true,
+                "editAuthority": false,
+                "editable": false
+              },
+              {
                 "jimuName": "data_relatorio",
                 "name": "data_relatorio",
                 "type": "DATE",
                 "esriType": "esriFieldTypeDate",
-                "alias": "📅 Data do relatório",
-                "format": null,
-                "editAuthority": true,
-                "editable": true,
-                "visible": true
-              },
-              {
-                "jimuName": "contrato",
-                "name": "contrato",
-                "type": "STRING",
-                "esriType": "esriFieldTypeString",
-                "alias": "📜 Contrato",
-                "format": null,
-                "editAuthority": true,
-                "editable": true,
-                "visible": true
-              },
-              {
-                "jimuName": "turno_executado",
-                "name": "turno_executado",
-                "type": "STRING",
-                "esriType": "esriFieldTypeString",
-                "alias": "🕔 Turno executado",
-                "format": null,
-                "editAuthority": true,
-                "editable": true,
-                "visible": true
-              },
-              {
-                "jimuName": "pesquisa_emergencial",
-                "name": "pesquisa_emergencial",
-                "type": "STRING",
-                "esriType": "esriFieldTypeString",
-                "alias": "❗ Pesquisa Emergencial ❗",
-                "format": null,
-                "editAuthority": true,
-                "editable": true,
-                "visible": true
-              },
-              {
-                "jimuName": "varredura",
-                "name": "varredura",
-                "type": "STRING",
-                "esriType": "esriFieldTypeString",
-                "alias": "🔍Tipo de varredura",
-                "format": null,
-                "editAuthority": true,
-                "editable": true,
-                "visible": true
-              },
-              {
-                "jimuName": "lider_tecnico",
-                "name": "lider_tecnico",
-                "type": "STRING",
-                "esriType": "esriFieldTypeString",
-                "alias": "👨‍🔧Técnico",
-                "format": null,
-                "editAuthority": true,
-                "editable": true,
-                "visible": true
-              },
-              {
-                "jimuName": "equipe_1",
-                "name": "equipe_1",
-                "type": "STRING",
-                "esriType": "esriFieldTypeString",
-                "alias": "👷‍Equipe",
-                "format": null,
-                "editAuthority": true,
-                "editable": true,
-                "visible": true
-              },
-              {
-                "jimuName": "zona_pressao",
-                "name": "zona_pressao",
-                "type": "STRING",
-                "esriType": "esriFieldTypeString",
-                "alias": "🌊 Zona de Pressão",
+                "alias": "Data",
                 "format": null,
                 "editAuthority": true,
                 "editable": true,
@@ -5337,18 +5218,18 @@
                 "name": "planta",
                 "type": "STRING",
                 "esriType": "esriFieldTypeString",
-                "alias": "🗺️ Planta",
+                "alias": "Planta",
                 "format": null,
                 "editAuthority": true,
                 "editable": true,
                 "visible": true
               },
               {
-                "jimuName": "cidade",
-                "name": "cidade",
+                "jimuName": "lider_tecnico",
+                "name": "lider_tecnico",
                 "type": "STRING",
                 "esriType": "esriFieldTypeString",
-                "alias": "🏙️ Cidade",
+                "alias": "Técnico",
                 "format": null,
                 "editAuthority": true,
                 "editable": true,
@@ -5359,18 +5240,7 @@
                 "name": "subsetor_abastecimento",
                 "type": "STRING",
                 "esriType": "esriFieldTypeString",
-                "alias": "🏘️ Subsetor de abastecimento",
-                "format": null,
-                "editAuthority": true,
-                "editable": true,
-                "visible": true
-              },
-              {
-                "jimuName": "ocorrencias_encontradas",
-                "name": "ocorrencias_encontradas",
-                "type": "STRING",
-                "esriType": "esriFieldTypeString",
-                "alias": "💧Ocorrências Encontradas?",
+                "alias": "Setor",
                 "format": null,
                 "editAuthority": true,
                 "editable": true,
@@ -5381,24 +5251,10 @@
                 "name": "extensao_total",
                 "type": "NUMBER",
                 "esriType": "esriFieldTypeDouble",
-                "alias": "📏Extensão Total Percorrida",
+                "alias": "Km percorridos",
                 "format": {
                   "digitSeparator": true,
                   "places": 2
-                },
-                "editAuthority": true,
-                "editable": true,
-                "visible": true
-              },
-              {
-                "jimuName": "vaz_total",
-                "name": "vaz_total",
-                "type": "NUMBER",
-                "esriType": "esriFieldTypeInteger",
-                "alias": "💧Qtde. Total de Vazamentos Confirmados",
-                "format": {
-                  "digitSeparator": true,
-                  "places": 0
                 },
                 "editAuthority": true,
                 "editable": true,
@@ -5409,7 +5265,7 @@
                 "name": "ligacao_total",
                 "type": "NUMBER",
                 "esriType": "esriFieldTypeInteger",
-                "alias": "🏠Total de ligações verificadas",
+                "alias": "Ligações verificadas",
                 "format": {
                   "digitSeparator": true,
                   "places": 0
@@ -5419,22 +5275,128 @@
                 "visible": true
               },
               {
-                "jimuName": "equipe_2",
-                "name": "equipe_2",
+                "jimuName": "vaz_total",
+                "name": "vaz_total",
+                "type": "NUMBER",
+                "esriType": "esriFieldTypeInteger",
+                "alias": "Vazamentos confirmados",
+                "format": {
+                  "digitSeparator": true,
+                  "places": 0
+                },
+                "editAuthority": true,
+                "editable": true,
+                "visible": true
+              },
+              {
+                "jimuName": "turno_executado",
+                "name": "turno_executado",
                 "type": "STRING",
                 "esriType": "esriFieldTypeString",
-                "alias": "👷‍Equipe",
+                "alias": "Turno",
                 "format": null,
                 "editAuthority": true,
                 "editable": true,
                 "visible": true
+              },
+              {
+                "jimuName": "varredura",
+                "name": "varredura",
+                "type": "STRING",
+                "esriType": "esriFieldTypeString",
+                "alias": "Varredura",
+                "format": null,
+                "editAuthority": true,
+                "editable": true,
+                "visible": true
+              },
+              {
+                "jimuName": "equipe_1",
+                "name": "equipe_1",
+                "type": "STRING",
+                "esriType": "esriFieldTypeString",
+                "alias": "Equipe",
+                "format": null,
+                "editAuthority": true,
+                "editable": true,
+                "visible": true
+              },
+              {
+                "jimuName": "equipe_2",
+                "name": "equipe_2",
+                "type": "STRING",
+                "esriType": "esriFieldTypeString",
+                "alias": "Equipe 2",
+                "format": null,
+                "editAuthority": true,
+                "editable": true,
+                "visible": true
+              },
+              {
+                "jimuName": "ocorrencias_encontradas",
+                "name": "ocorrencias_encontradas",
+                "type": "STRING",
+                "esriType": "esriFieldTypeString",
+                "alias": "Teve ocorrência?",
+                "format": null,
+                "editAuthority": true,
+                "editable": true,
+                "visible": true
+              },
+              {
+                "jimuName": "zona_pressao",
+                "name": "zona_pressao",
+                "type": "STRING",
+                "esriType": "esriFieldTypeString",
+                "alias": "Zona de pressão",
+                "format": null,
+                "editAuthority": true,
+                "editable": true,
+                "visible": true
+              },
+              {
+                "jimuName": "cidade",
+                "name": "cidade",
+                "type": "STRING",
+                "esriType": "esriFieldTypeString",
+                "alias": "Cidade",
+                "format": null,
+                "editAuthority": true,
+                "editable": true,
+                "visible": true
+              },
+              {
+                "jimuName": "pesquisa_emergencial",
+                "name": "pesquisa_emergencial",
+                "type": "STRING",
+                "esriType": "esriFieldTypeString",
+                "alias": "Pesquisa emergencial",
+                "format": null,
+                "editAuthority": true,
+                "editable": true,
+                "visible": true
+              },
+              {
+                "jimuName": "contrato",
+                "name": "contrato",
+                "type": "STRING",
+                "esriType": "esriFieldTypeString",
+                "alias": "Contrato",
+                "format": null,
+                "editAuthority": true,
+                "editable": true,
+                "visible": false
               }
             ],
             "enableAttachments": true,
             "enableEdit": true,
             "allowCsv": false,
-            "enableSearch": false,
-            "searchFields": [],
+            "enableSearch": true,
+            "searchFields": [
+              "planta",
+              "lider_tecnico",
+              "subsetor_abastecimento"
+            ],
             "enableRefresh": true,
             "enableShowHideColumn": true,
             "enableSelect": true,
@@ -5442,14 +5404,14 @@
             "selectMode": "MULTIPLE",
             "showCount": true,
             "headerFontSetting": {
-              "backgroundColor": "",
-              "fontSize": 14,
-              "bold": false,
-              "color": ""
+              "backgroundColor": "#eef3f7",
+              "fontSize": 13,
+              "bold": true,
+              "color": "#1f3b4d"
             },
             "columnSetting": {
               "responsiveType": "FIXED",
-              "columnWidth": 200,
+              "columnWidth": 170,
               "wrapText": false,
               "textAlign": "start"
             },
@@ -5754,77 +5716,25 @@
             ],
             "tableFields": [
               {
+                "jimuName": "objectid",
+                "name": "objectid",
+                "type": "NUMBER",
+                "esriType": "esriFieldTypeOID",
+                "alias": "EF.VAZ",
+                "format": {
+                  "digitSeparator": false,
+                  "places": 0
+                },
+                "editAuthority": false,
+                "editable": false,
+                "visible": true
+              },
+              {
                 "jimuName": "data_rel_v",
                 "name": "data_rel_v",
                 "type": "DATE",
                 "esriType": "esriFieldTypeDate",
-                "alias": "📅Data do relatório",
-                "format": null,
-                "editAuthority": true,
-                "editable": true,
-                "visible": true
-              },
-              {
-                "jimuName": "lider_tecnico_v",
-                "name": "lider_tecnico_v",
-                "type": "STRING",
-                "esriType": "esriFieldTypeString",
-                "alias": "👨‍🔧Técnico",
-                "format": null,
-                "editAuthority": true,
-                "editable": true,
-                "visible": true
-              },
-              {
-                "jimuName": "equipe_1_v",
-                "name": "equipe_1_v",
-                "type": "STRING",
-                "esriType": "esriFieldTypeString",
-                "alias": "👷‍♀️Equipe",
-                "format": null,
-                "editAuthority": true,
-                "editable": true,
-                "visible": true
-              },
-              {
-                "jimuName": "zona_pressao_v",
-                "name": "zona_pressao_v",
-                "type": "STRING",
-                "esriType": "esriFieldTypeString",
-                "alias": "🌊 Zona de Pressão",
-                "format": null,
-                "editAuthority": true,
-                "editable": true,
-                "visible": true
-              },
-              {
-                "jimuName": "planta_v",
-                "name": "planta_v",
-                "type": "STRING",
-                "esriType": "esriFieldTypeString",
-                "alias": "🗺️Planta",
-                "format": null,
-                "editAuthority": true,
-                "editable": true,
-                "visible": true
-              },
-              {
-                "jimuName": "cidade_v",
-                "name": "cidade_v",
-                "type": "STRING",
-                "esriType": "esriFieldTypeString",
-                "alias": "🏙️ Cidade",
-                "format": null,
-                "editAuthority": true,
-                "editable": true,
-                "visible": true
-              },
-              {
-                "jimuName": "subsetor_abastecimento_v",
-                "name": "subsetor_abastecimento_v",
-                "type": "STRING",
-                "esriType": "esriFieldTypeString",
-                "alias": "🏘️Subsetor de abastecimento",
+                "alias": "Data",
                 "format": null,
                 "editAuthority": true,
                 "editable": true,
@@ -5835,7 +5745,7 @@
                 "name": "endereco_vaz",
                 "type": "STRING",
                 "esriType": "esriFieldTypeString",
-                "alias": "🏠Endereço",
+                "alias": "Endereço",
                 "format": null,
                 "editAuthority": true,
                 "editable": true,
@@ -5846,7 +5756,131 @@
                 "name": "Num_imovel_vaz",
                 "type": "STRING",
                 "esriType": "esriFieldTypeString",
-                "alias": "🏠Número do Imóvel",
+                "alias": "Nº imóvel",
+                "format": null,
+                "editAuthority": true,
+                "editable": true,
+                "visible": true
+              },
+              {
+                "jimuName": "planta_v",
+                "name": "planta_v",
+                "type": "STRING",
+                "esriType": "esriFieldTypeString",
+                "alias": "Planta",
+                "format": null,
+                "editAuthority": true,
+                "editable": true,
+                "visible": true
+              },
+              {
+                "jimuName": "Local_vaz",
+                "name": "Local_vaz",
+                "type": "STRING",
+                "esriType": "esriFieldTypeString",
+                "alias": "Tipo (apontado em)",
+                "format": null,
+                "editAuthority": true,
+                "editable": true,
+                "visible": true
+              },
+              {
+                "jimuName": "tipo_vaz",
+                "name": "tipo_vaz",
+                "type": "STRING",
+                "esriType": "esriFieldTypeString",
+                "alias": "UVV/VV",
+                "format": null,
+                "editAuthority": true,
+                "editable": true,
+                "visible": true
+              },
+              {
+                "jimuName": "vaz_confirmado",
+                "name": "vaz_confirmado",
+                "type": "STRING",
+                "esriType": "esriFieldTypeString",
+                "alias": "Confirmado",
+                "format": null,
+                "editAuthority": true,
+                "editable": true,
+                "visible": true
+              },
+              {
+                "jimuName": "vaz_repaarado",
+                "name": "vaz_repaarado",
+                "type": "STRING",
+                "esriType": "esriFieldTypeString",
+                "alias": "Reparado",
+                "format": null,
+                "editAuthority": true,
+                "editable": true,
+                "visible": true
+              },
+              {
+                "jimuName": "lider_tecnico_v",
+                "name": "lider_tecnico_v",
+                "type": "STRING",
+                "esriType": "esriFieldTypeString",
+                "alias": "Técnico",
+                "format": null,
+                "editAuthority": true,
+                "editable": true,
+                "visible": true
+              },
+              {
+                "jimuName": "subsetor_abastecimento_v",
+                "name": "subsetor_abastecimento_v",
+                "type": "STRING",
+                "esriType": "esriFieldTypeString",
+                "alias": "Setor",
+                "format": null,
+                "editAuthority": true,
+                "editable": true,
+                "visible": true
+              },
+              {
+                "jimuName": "medicao_vaz",
+                "name": "medicao_vaz",
+                "type": "NUMBER",
+                "esriType": "esriFieldTypeInteger",
+                "alias": "Medição",
+                "format": {
+                  "digitSeparator": true,
+                  "places": 0
+                },
+                "editAuthority": true,
+                "editable": true,
+                "visible": true
+              },
+              {
+                "jimuName": "equipe_1_v",
+                "name": "equipe_1_v",
+                "type": "STRING",
+                "esriType": "esriFieldTypeString",
+                "alias": "Equipe",
+                "format": null,
+                "editAuthority": true,
+                "editable": true,
+                "visible": true
+              },
+              {
+                "jimuName": "zona_pressao_v",
+                "name": "zona_pressao_v",
+                "type": "STRING",
+                "esriType": "esriFieldTypeString",
+                "alias": "Zona de Pressão",
+                "format": null,
+                "editAuthority": true,
+                "editable": true,
+                "visible": true
+              },
+              {
+                "jimuName": "cidade_v",
+                "name": "cidade_v",
+                "type": "STRING",
+                "esriType": "esriFieldTypeString",
+                "alias": "Cidade",
                 "format": null,
                 "editAuthority": true,
                 "editable": true,
@@ -5930,44 +5964,11 @@
                 "visible": true
               },
               {
-                "jimuName": "Local_vaz",
-                "name": "Local_vaz",
-                "type": "STRING",
-                "esriType": "esriFieldTypeString",
-                "alias": "Indício apontado em:",
-                "format": null,
-                "editAuthority": true,
-                "editable": true,
-                "visible": true
-              },
-              {
                 "jimuName": "obs_vaz_correta",
                 "name": "obs_vaz_correta",
                 "type": "STRING",
                 "esriType": "esriFieldTypeString",
-                "alias": "📝Observações",
-                "format": null,
-                "editAuthority": true,
-                "editable": true,
-                "visible": true
-              },
-              {
-                "jimuName": "tipo_vaz",
-                "name": "tipo_vaz",
-                "type": "STRING",
-                "esriType": "esriFieldTypeString",
-                "alias": "💦Tipo do Vazamento",
-                "format": null,
-                "editAuthority": true,
-                "editable": true,
-                "visible": true
-              },
-              {
-                "jimuName": "vaz_confirmado",
-                "name": "vaz_confirmado",
-                "type": "STRING",
-                "esriType": "esriFieldTypeString",
-                "alias": "Indício confirmado pelo cliente?",
+                "alias": "Observações",
                 "format": null,
                 "editAuthority": true,
                 "editable": true,
@@ -5985,20 +5986,6 @@
                 "visible": true
               },
               {
-                "jimuName": "medicao_vaz",
-                "name": "medicao_vaz",
-                "type": "NUMBER",
-                "esriType": "esriFieldTypeInteger",
-                "alias": "Medição do Vaz.",
-                "format": {
-                  "digitSeparator": true,
-                  "places": 0
-                },
-                "editAuthority": true,
-                "editable": true,
-                "visible": true
-              },
-              {
                 "jimuName": "obs_conf",
                 "name": "obs_conf",
                 "type": "NUMBER",
@@ -6011,38 +5998,17 @@
                 "editAuthority": true,
                 "editable": true,
                 "visible": true
-              },
-              {
-                "jimuName": "vaz_repaarado",
-                "name": "vaz_repaarado",
-                "type": "STRING",
-                "esriType": "esriFieldTypeString",
-                "alias": "O vazamento foi reparado?",
-                "format": null,
-                "editAuthority": true,
-                "editable": true,
-                "visible": true
-              },
-              {
-                "jimuName": "objectid",
-                "name": "objectid",
-                "type": "NUMBER",
-                "esriType": "esriFieldTypeOID",
-                "alias": "ObjectID",
-                "format": {
-                  "digitSeparator": false,
-                  "places": 0
-                },
-                "editAuthority": false,
-                "editable": false,
-                "visible": true
               }
             ],
             "enableAttachments": true,
             "enableEdit": true,
             "allowCsv": false,
-            "enableSearch": false,
-            "searchFields": [],
+            "enableSearch": true,
+            "searchFields": [
+              "endereco_vaz",
+              "planta_v",
+              "lider_tecnico_v"
+            ],
             "enableRefresh": true,
             "enableShowHideColumn": true,
             "enableSelect": true,
@@ -6050,14 +6016,14 @@
             "selectMode": "MULTIPLE",
             "showCount": true,
             "headerFontSetting": {
-              "backgroundColor": "",
-              "fontSize": 14,
-              "bold": false,
-              "color": ""
+              "backgroundColor": "#eef3f7",
+              "fontSize": 13,
+              "bold": true,
+              "color": "#1f3b4d"
             },
             "columnSetting": {
               "responsiveType": "FIXED",
-              "columnWidth": 200,
+              "columnWidth": 170,
               "wrapText": false,
               "textAlign": "start"
             },
@@ -6090,7 +6056,8 @@
                 "hora_pressao",
                 "qtde_ligacoes_verificadas",
                 "qtde_vaz_rua",
-                "Shape__Length"
+                "Shape__Length",
+                "objectid"
               ]
             },
             "allFields": [
@@ -6310,77 +6277,25 @@
             ],
             "tableFields": [
               {
+                "jimuName": "objectid",
+                "name": "objectid",
+                "type": "NUMBER",
+                "esriType": "esriFieldTypeOID",
+                "alias": "Nº",
+                "format": {
+                  "digitSeparator": false,
+                  "places": 0
+                },
+                "visible": true,
+                "editAuthority": false,
+                "editable": false
+              },
+              {
                 "jimuName": "data_rel_r",
                 "name": "data_rel_r",
                 "type": "DATE",
                 "esriType": "esriFieldTypeDate",
-                "alias": "📅 Data do relatório",
-                "format": null,
-                "editAuthority": true,
-                "editable": true,
-                "visible": true
-              },
-              {
-                "jimuName": "lider_tecnico_r",
-                "name": "lider_tecnico_r",
-                "type": "STRING",
-                "esriType": "esriFieldTypeString",
-                "alias": "👨‍🔧Técnico",
-                "format": null,
-                "editAuthority": true,
-                "editable": true,
-                "visible": true
-              },
-              {
-                "jimuName": "equipe_1_r",
-                "name": "equipe_1_r",
-                "type": "STRING",
-                "esriType": "esriFieldTypeString",
-                "alias": "👷‍♂️Equipe",
-                "format": null,
-                "editAuthority": true,
-                "editable": true,
-                "visible": true
-              },
-              {
-                "jimuName": "zona_pressao_r",
-                "name": "zona_pressao_r",
-                "type": "STRING",
-                "esriType": "esriFieldTypeString",
-                "alias": "🌊 Zona de Pressão",
-                "format": null,
-                "editAuthority": true,
-                "editable": true,
-                "visible": true
-              },
-              {
-                "jimuName": "planta_r",
-                "name": "planta_r",
-                "type": "STRING",
-                "esriType": "esriFieldTypeString",
-                "alias": "🗺️Planta",
-                "format": null,
-                "editAuthority": true,
-                "editable": true,
-                "visible": true
-              },
-              {
-                "jimuName": "cidade_r",
-                "name": "cidade_r",
-                "type": "STRING",
-                "esriType": "esriFieldTypeString",
-                "alias": "🏙️Cidade",
-                "format": null,
-                "editAuthority": true,
-                "editable": true,
-                "visible": true
-              },
-              {
-                "jimuName": "subsetor_abastecimento_r",
-                "name": "subsetor_abastecimento_r",
-                "type": "STRING",
-                "esriType": "esriFieldTypeString",
-                "alias": "🏘️ Subsetor de abastecimento",
+                "alias": "Data",
                 "format": null,
                 "editAuthority": true,
                 "editable": true,
@@ -6391,7 +6306,7 @@
                 "name": "endereco",
                 "type": "STRING",
                 "esriType": "esriFieldTypeString",
-                "alias": "📍 Rua pesquisada",
+                "alias": "Rua",
                 "format": null,
                 "editAuthority": true,
                 "editable": true,
@@ -6402,11 +6317,119 @@
                 "name": "km_percorrido",
                 "type": "NUMBER",
                 "esriType": "esriFieldTypeDouble",
-                "alias": "📏Km:",
+                "alias": "Km",
                 "format": {
                   "digitSeparator": true,
                   "places": 2
                 },
+                "editAuthority": true,
+                "editable": true,
+                "visible": true
+              },
+              {
+                "jimuName": "planta_r",
+                "name": "planta_r",
+                "type": "STRING",
+                "esriType": "esriFieldTypeString",
+                "alias": "Planta",
+                "format": null,
+                "editAuthority": true,
+                "editable": true,
+                "visible": true
+              },
+              {
+                "jimuName": "lider_tecnico_r",
+                "name": "lider_tecnico_r",
+                "type": "STRING",
+                "esriType": "esriFieldTypeString",
+                "alias": "Técnico",
+                "format": null,
+                "editAuthority": true,
+                "editable": true,
+                "visible": true
+              },
+              {
+                "jimuName": "subsetor_abastecimento_r",
+                "name": "subsetor_abastecimento_r",
+                "type": "STRING",
+                "esriType": "esriFieldTypeString",
+                "alias": "Setor",
+                "format": null,
+                "editAuthority": true,
+                "editable": true,
+                "visible": true
+              },
+              {
+                "jimuName": "qtde_ligacoes_verificadas",
+                "name": "qtde_ligacoes_verificadas",
+                "type": "NUMBER",
+                "esriType": "esriFieldTypeInteger",
+                "alias": "Ligações",
+                "format": {
+                  "digitSeparator": true,
+                  "places": 0
+                },
+                "editAuthority": true,
+                "editable": true,
+                "visible": true
+              },
+              {
+                "jimuName": "qtde_vaz_rua",
+                "name": "qtde_vaz_rua",
+                "type": "NUMBER",
+                "esriType": "esriFieldTypeInteger",
+                "alias": "Vazamentos na rua",
+                "format": {
+                  "digitSeparator": true,
+                  "places": 0
+                },
+                "editAuthority": true,
+                "editable": true,
+                "visible": true
+              },
+              {
+                "jimuName": "Shape__Length",
+                "name": "Shape__Length",
+                "type": "NUMBER",
+                "esriType": "esriFieldTypeDouble",
+                "alias": "Shape__Length",
+                "format": {
+                  "digitSeparator": true,
+                  "places": 2
+                },
+                "editAuthority": false,
+                "editable": false,
+                "visible": false
+              },
+              {
+                "jimuName": "equipe_1_r",
+                "name": "equipe_1_r",
+                "type": "STRING",
+                "esriType": "esriFieldTypeString",
+                "alias": "Equipe",
+                "format": null,
+                "editAuthority": true,
+                "editable": true,
+                "visible": true
+              },
+              {
+                "jimuName": "zona_pressao_r",
+                "name": "zona_pressao_r",
+                "type": "STRING",
+                "esriType": "esriFieldTypeString",
+                "alias": "Zona de Pressão",
+                "format": null,
+                "editAuthority": true,
+                "editable": true,
+                "visible": true
+              },
+              {
+                "jimuName": "cidade_r",
+                "name": "cidade_r",
+                "type": "STRING",
+                "esriType": "esriFieldTypeString",
+                "alias": "Cidade",
+                "format": null,
                 "editAuthority": true,
                 "editable": true,
                 "visible": true
@@ -6441,7 +6464,7 @@
                 "name": "imovel_pressao",
                 "type": "STRING",
                 "esriType": "esriFieldTypeString",
-                "alias": "🏠Imóvel da Pressão Aferida",
+                "alias": "Imóvel da Pressão Aferida",
                 "format": null,
                 "editAuthority": true,
                 "editable": true,
@@ -6452,7 +6475,7 @@
                 "name": "pressao_localizada",
                 "type": "NUMBER",
                 "esriType": "esriFieldTypeInteger",
-                "alias": "📊Pressão aferida",
+                "alias": "Pressão aferida",
                 "format": {
                   "digitSeparator": true,
                   "places": 0
@@ -6466,60 +6489,22 @@
                 "name": "hora_pressao",
                 "type": "STRING",
                 "esriType": "esriFieldTypeString",
-                "alias": "⏱️ Horário da pressão aferida",
+                "alias": "Horário da pressão aferida",
                 "format": null,
                 "editAuthority": true,
                 "editable": true,
-                "visible": true
-              },
-              {
-                "jimuName": "qtde_ligacoes_verificadas",
-                "name": "qtde_ligacoes_verificadas",
-                "type": "NUMBER",
-                "esriType": "esriFieldTypeInteger",
-                "alias": "🏠Qtde. de Ligações Verificadas",
-                "format": {
-                  "digitSeparator": true,
-                  "places": 0
-                },
-                "editAuthority": true,
-                "editable": true,
-                "visible": true
-              },
-              {
-                "jimuName": "qtde_vaz_rua",
-                "name": "qtde_vaz_rua",
-                "type": "NUMBER",
-                "esriType": "esriFieldTypeInteger",
-                "alias": "💦 Qtde. Vaz. Por Rua",
-                "format": {
-                  "digitSeparator": true,
-                  "places": 0
-                },
-                "editAuthority": true,
-                "editable": true,
-                "visible": true
-              },
-              {
-                "jimuName": "Shape__Length",
-                "name": "Shape__Length",
-                "type": "NUMBER",
-                "esriType": "esriFieldTypeDouble",
-                "alias": "Shape__Length",
-                "format": {
-                  "digitSeparator": true,
-                  "places": 2
-                },
-                "editAuthority": false,
-                "editable": false,
                 "visible": true
               }
             ],
             "enableAttachments": true,
             "enableEdit": true,
             "allowCsv": false,
-            "enableSearch": false,
-            "searchFields": [],
+            "enableSearch": true,
+            "searchFields": [
+              "endereco",
+              "planta_r",
+              "lider_tecnico_r"
+            ],
             "enableRefresh": true,
             "enableShowHideColumn": true,
             "enableSelect": true,
@@ -6527,14 +6512,14 @@
             "selectMode": "MULTIPLE",
             "showCount": true,
             "headerFontSetting": {
-              "backgroundColor": "",
-              "fontSize": 14,
-              "bold": false,
-              "color": ""
+              "backgroundColor": "#eef3f7",
+              "fontSize": 13,
+              "bold": true,
+              "color": "#1f3b4d"
             },
             "columnSetting": {
               "responsiveType": "FIXED",
-              "columnWidth": 200,
+              "columnWidth": 170,
               "wrapText": false,
               "textAlign": "start"
             },
