@@ -57,7 +57,7 @@ function expressaoSit (temOS: boolean) {
 var rep = $feature.vaz_repaarado; var conf = $feature.vaz_confirmado;
 function sim(v) { return !IsEmpty(v) && Lower(Trim(Text(v))) == 'sim' }
 ${temOS ? "if (Lower(Trim(Text(DefaultValue($feature.status_os, '')))) == 'devolvida') return 'devolvido';" : ''}
-if (sim(rep)) return 'reparado';
+if (sim(rep)) return 'confirmado'; // reparado também conta como confirmado
 if (sim(conf)) return 'confirmado';
 if (!IsEmpty(conf) && Trim(Text(conf)) != '') return 'naoConfirmado';
 ${temOS ? "if (!IsEmpty($feature.num_os) && Trim(Text($feature.num_os)) != '') return 'osAberta';" : ''}
@@ -180,7 +180,7 @@ export function MapaPC392 ({ webmap, temOS, ocWhere = '1=1', extWhere = '1=1', d
         ], defaultSymbol: marcador('#94a3b8'),
         visualVariables: [{ type: 'size', valueExpression: expressaoTamanho(), valueExpressionTitle: 'Tamanho', stops: [{ value: 1, size: 1 }, { value: 200, size: 200 }] }] }
       : modo === 'sit'
-      ? { type: 'unique-value', valueExpression: expressaoSit(temOS), valueExpressionTitle: 'Situação', uniqueValueInfos: (Object.keys(COR_SIT) as Sit[]).map(k => ({ value: k, label: rot[k], symbol: png(ICONE_SIT[k], 15) })), defaultSymbol: png(iconeGota('#94A3B8'), 13), defaultLabel: 'Outros' }
+      ? { type: 'unique-value', valueExpression: expressaoSit(temOS), valueExpressionTitle: 'Situação', uniqueValueInfos: (Object.keys(COR_SIT) as Sit[]).filter(k => k !== 'reparado').map(k => ({ value: k, label: rot[k], symbol: png(ICONE_SIT[k], 15) })), defaultSymbol: png(iconeGota('#94A3B8'), 13), defaultLabel: 'Outros' }
       : { type: 'unique-value', valueExpression: "var n = DomainName($feature, 'Local_vaz'); return IIf(IsEmpty(n), DefaultValue($feature.Local_vaz, 'Não informado'), n)", valueExpressionTitle: 'Tipo de vazamento', uniqueValueInfos: tipos.map(t => ({ value: t, label: t, symbol: png(iconeGota(corTipo(t)), 15) })), defaultSymbol: png(iconeGota('#94A3B8'), 13), defaultLabel: 'Outros / não informado' }
     ;(st.current.ocs || [st.current.oc]).forEach((l: any) => {
       try { l.outFields = ['*'] } catch (e) { /* ok */ } // garante os campos usados nas cores

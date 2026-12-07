@@ -22,7 +22,7 @@ export function kpisDoMes (m: Mes) {
 
 /** Situação de cada vazamento (mesma regra do mapa e das etiquetas). Sem os campos de OS, "Sem OS" vira "Em análise". */
 export type Sit = 'devolvido' | 'reparado' | 'confirmado' | 'naoConfirmado' | 'osAberta' | 'semOS'
-export const ORDEM_SIT: Sit[] = ['semOS', 'osAberta', 'confirmado', 'reparado', 'naoConfirmado', 'devolvido']
+export const ORDEM_SIT: Sit[] = ['semOS', 'osAberta', 'confirmado', 'naoConfirmado', 'devolvido']
 export interface VazRua { id: number, data: any, numero: string, tipo: string, sit: Sit, os: string }
 export interface Rua { nome: string, brutos: string[], total: number, porSit: { [k in Sit]?: number }, vazamentos: VazRua[] }
 
@@ -109,7 +109,7 @@ export const tipoDe = (oc: Fonte, l: Linha) => nomeDe(oc, 'Local_vaz', l.Local_v
 
 export function situacaoDe (oc: Fonte, l: Linha): Sit {
   if (String(l.status_os || '').toLowerCase() === 'devolvida') return 'devolvido'
-  if (ehSim(oc, 'vaz_repaarado', l.vaz_repaarado)) return 'reparado'
+  if (ehSim(oc, 'vaz_repaarado', l.vaz_repaarado)) return 'confirmado' // reparado também conta como confirmado
   if (ehSim(oc, 'vaz_confirmado', l.vaz_confirmado)) return 'confirmado'
   if (!vazio(l.vaz_confirmado)) return 'naoConfirmado'
   if (!vazio(l.num_os)) return 'osAberta'

@@ -22,7 +22,7 @@ const CAMPOS_EXT = ['objectid', 'data_rel_r', 'km_percorrido', 'diametro_rede']
 
 type Conf = 'sim' | 'nao' | 'aguardando'
 type Aba = 'tipos' | 'diaria' | 'vazkm' | 'diametro'
-const ORDEM_SIT: Sit[] = ['semOS', 'osAberta', 'confirmado', 'reparado', 'naoConfirmado', 'devolvido']
+const ORDEM_SIT: Sit[] = ['semOS', 'osAberta', 'confirmado', 'naoConfirmado', 'devolvido']
 const COR_CONF: { [k in Conf]: string } = { sim: S.confirmado, nao: S.naoConfirmado, aguardando: '#A9D3EE' } // mesmas cores do mapa do Início (aguardando = azul de "em validação", claro)
 const ROT_CONF: { [k in Conf]: string } = { sim: 'Confirmado (Sim)', nao: 'Não confirmado (Não)', aguardando: 'Aguardando validação' }
 
@@ -134,7 +134,7 @@ const passo = (max: number) => { const bruto = max / 4; const p = Math.pow(10, M
 
 function situacao (oc: Fonte, l: any): Sit {
   if (String(l.status_os || '').toLowerCase() === 'devolvida') return 'devolvido'
-  if (ehSim(oc, 'vaz_repaarado', l.vaz_repaarado)) return 'reparado'
+  if (ehSim(oc, 'vaz_repaarado', l.vaz_repaarado)) return 'confirmado' // reparado também conta como confirmado
   if (ehSim(oc, 'vaz_confirmado', l.vaz_confirmado)) return 'confirmado'
   if (!vazio(l.vaz_confirmado)) return 'naoConfirmado'
   if (!vazio(l.num_os)) return 'osAberta'
