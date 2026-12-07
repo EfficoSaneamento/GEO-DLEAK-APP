@@ -14,7 +14,8 @@
   var BASE = (function () { try { return new URL('.', document.currentScript.src).href; } catch (e) { return '../../ajustes/'; } })();
   var estilo = document.createElement('style');
   estilo.textContent =
-    'html.fx-trava body > :not(#fx-login){visibility:hidden !important}html.fx-trava .esri-identity-modal{display:none !important}' +
+    'html.fx-trava body > :not(#fx-login){visibility:hidden !important}html.fx-trava:not(.fx-entrando) .esri-identity-modal{display:none !important}' +
+    'html.fx-entrando .esri-identity-modal,html.fx-entrando .esri-identity-modal *{visibility:visible !important}html.fx-entrando #fx-login{z-index:0}' +
     '#fx-login{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:stretch;' +
     'background:#efefed;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:#1f2933}' +
     '#fx-login,#fx-login *{box-sizing:border-box}' +
@@ -42,7 +43,7 @@
     '@media (prefers-reduced-motion:reduce){#fx-login .fx-giro{animation-duration:3s}#fx-login button{transition:none}}';
   (document.head || raiz).appendChild(estilo);
 
-  var caixa, msg, botao, giro;
+  var caixa, msg, botao, giro, acompanhando = 0;
   function montar() {
     if (document.getElementById('fx-login')) return;
     var g = document.createElement('div');
@@ -65,10 +66,23 @@
       '<small>' + IC.cadeado + '<span>Acesso restrito a usuários da organização Effico no ArcGIS Online. Os dados só aparecem depois do login.</span></small></div></div>';
     document.body.appendChild(g);
     caixa = g; msg = g.querySelector('.fx-msg'); botao = g.querySelector('button'); giro = g.querySelector('.fx-giro');
-    botao.addEventListener('click', entrar);
+    // O diálogo de login da API do ArcGIS (calcite-dialog, escondido pelo CSS acima) mantém uma trava de foco
+    // ativa que cancela, na captura do document, qualquer clique fora dele. A captura da window roda antes,
+    // então o botão é tratado aqui (clique e teclado).
+    window.addEventListener('click', function (e) {
+      if (!botao || botao.hidden || botao.disabled || !botao.contains(e.target)) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      entrar();
+    }, true);
+    window.addEventListener('keydown', function (e) {
+      if (!botao || botao.hidden || botao.disabled || !caixa || !caixa.parentNode) return;
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopImmediatePropagation(); entrar(); }
+    }, true);
   }
   function pedirLogin(texto, erro) {
     montar();
+    acompanhando++;
+    raiz.classList.remove('fx-entrando');
     msg.textContent = texto;
     msg.classList.toggle('fx-erro', !!erro);
     giro.hidden = true;
@@ -77,7 +91,8 @@
     try { if (document.activeElement && document.activeElement !== document.body) botao.focus(); } catch (e) {}
   }
   function liberar() {
-    raiz.classList.remove('fx-trava');
+    raiz.classList.remove('fx-trava', 'fx-entrando');
+    acompanhando++;
     if (caixa && caixa.parentNode) caixa.parentNode.removeChild(caixa);
     // mapas e gráficos recalculam o tamanho ao aparecer
     try { window.dispatchEvent(new Event('resize')); } catch (e) {}
@@ -112,11 +127,39 @@
     });
   }
 
-  // 3) botão: abre a janela de login do ArcGIS (o mesmo fluxo do app); libera ao voltar
+  // 3) botão: abre a janela de login do ArcGIS (o mesmo fluxo do app); libera ao voltar.
+  // Quando o app já pediu login, a API do ArcGIS fica esperando o "Ok" do diálogo dela ("Entre no ArcGIS Online"),
+  // que fica escondido atrás desta tela. Então o botão aperta esse Ok no mesmo clique (o navegador só deixa abrir
+  // a janela de login durante o clique do usuário) e acompanha a sessão até ela aparecer.
+  function okDoDialogo() {
+    var d = document.querySelector('.esri-identity-modal');
+    if (!d) return false;
+    var bs = d.querySelectorAll('calcite-button,button');
+    for (var i = 0; i < bs.length; i++) {
+      if (/^\s*ok\s*$/i.test(bs[i].textContent || '')) { bs[i].click(); return true; }
+    }
+    return false;
+  }
+  function acompanharSessao(desde) {
+    var meu = ++acompanhando;
+    (function passo() {
+      if (meu !== acompanhando) return;
+      gerente().then(function (sm) {
+        if (sessaoAtual(sm)) return liberar();
+        if (Date.now() - desde < 5 * 60000) return setTimeout(passo, 500);
+        raiz.classList.remove('fx-entrando');
+        pedirLogin('O login não foi concluído. Tente de novo.', true);
+      }).catch(function () { setTimeout(passo, 500); });
+    })();
+  }
   function entrar() {
     botao.disabled = true;
     msg.classList.remove('fx-erro');
     msg.textContent = 'Conclua o login na janela do ArcGIS…';
+    // mostra o diálogo da API por cima (caso a janela seja bloqueada, o usuário ainda vê o aviso dela)
+    raiz.classList.add('fx-entrando');
+    if (okDoDialogo()) { acompanharSessao(Date.now()); return; }
+    acompanharSessao(Date.now());
     gerente().then(function (sm) {
       return sm.signIn({ popup: true, desUrl: portal(sm) }).then(function () {
         if (sessaoAtual(sm)) liberar();
