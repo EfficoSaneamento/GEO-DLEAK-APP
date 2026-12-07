@@ -1,6 +1,6 @@
 import { React, type AllWidgetProps, DataSourceComponent, type DataSource, type IMUseDataSource } from 'jimu-core'
 import { buscar, fmt, pct, T, S, FONTE, baixarCSV, imprimirPainel, filtroAtual, dia, dataBR } from 'widgets/shared-code/pc392'
-import { calcular, kpisDoMes, ORDEM_SIT, type Resumo, type Mes, type Rua, type Setor, type RelatorioLinha } from './calc'
+import { calcular, kpisDoMes, ORDEM_SIT, type Resumo, type Mes, type Rua, type Setor, type RelatorioLinha, type RuaLinha } from './calc'
 import { MapaPC392, COR_SIT, ROT_SIT, corTipo, whereValores } from 'widgets/shared-code/mapa-pc392'
 import { Icone, Esqueleto, ErroCaixa, EstiloUI, Tendencia, SeloMeta, corMeta, UI_CSS } from 'widgets/shared-code/ui-pc392'
 
@@ -389,6 +389,91 @@ function RelatoriosTabela ({ r, sel, onSel }: { r: Resumo, sel: RelatorioLinha |
   )
 }
 
+type OrdemRua = 'vaz' | 'data' | 'nome'
+/** Vazamentos por rua (endereço do apontamento): setor, último apontamento, relatórios, plantas e tipos. Clique para ver a rua no mapa. */
+function RuasTabela ({ r, sel, onSel }: { r: Resumo, sel: string | null, onSel: (x: RuaLinha) => void }) {
+  const [q, setQ] = React.useState('')
+  const [ordem, setOrdem] = React.useState<OrdemRua>('vaz')
+  const [pag, setPag] = React.useState(0)
+  const POR_PAG = 15
+  const tipos = r.tipos.slice(0, 5)
+  const outros = r.tipos.length > tipos.length
+  const norm = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase()
+  const lista = React.useMemo(() => {
+    const t = norm(q.trim())
+    const l = r.porRua.filter(x => !t || norm(`${x.nome} ${x.setor}`).includes(t))
+    if (ordem === 'data') l.sort((a, b) => (b.ultimo || 0) - (a.ultimo || 0) || b.vazamentos - a.vazamentos)
+    else if (ordem === 'nome') l.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+    return l
+  }, [r, q, ordem])
+  React.useEffect(() => { setPag(0) }, [q, ordem, r])
+  if (!r.porRua.length) return <div className='gpc-nota'>A camada de vazamentos não tem o campo de endereço (endereco_vaz).</div>
+  const paginas = Math.max(1, Math.ceil(lista.length / POR_PAG))
+  const p = Math.min(pag, paginas - 1)
+  const vis = lista.slice(p * POR_PAG, (p + 1) * POR_PAG)
+  const soma = (f: (x: RuaLinha) => number) => lista.reduce((s, x) => s + f(x), 0)
+  const nOut = (x: RuaLinha) => Object.entries(x.porTipo).filter(([t]) => !tipos.includes(t)).reduce((s, [, v]) => s + v, 0)
+  const totVaz = soma(x => x.vazamentos)
+  const totConf = soma(x => x.confirmados)
+  const n = (v: number) => v ? fmt(v) : <span className='z'>–</span>
+  const comRua = lista.filter(x => x.nome !== 'Rua não informada')
+  return (
+    <>
+      <div className='gpc-rl-res'>
+        <div>Ruas<b>{fmt(comRua.length)}</b></div>
+        <div>Com 2 ou mais vazamentos<b>{fmt(comRua.filter(x => x.vazamentos >= 2).length)}</b></div>
+        <div>Vazamentos<b>{fmt(totVaz)}</b></div>
+        <div>Confirmados<b>{fmt(totConf)}</b></div>
+        <div>Vazamentos por rua<b>{comRua.length ? fmt(comRua.reduce((s, x) => s + x.vazamentos, 0) / comRua.length, 2) : '–'}</b></div>
+      </div>
+      <div className='gpc-rl-bar'>
+        <input className='gpc-busca' type='search' placeholder='Buscar por rua ou setor…' value={q} onChange={e => setQ(e.target.value)} aria-label='Buscar rua' />
+        <select value={ordem} onChange={e => setOrdem(e.target.value as OrdemRua)} aria-label='Ordenar'>
+          <option value='vaz'>Mais vazamentos</option><option value='data'>Apontamento mais recente</option><option value='nome'>Nome da rua</option>
+        </select>
+      </div>
+      <div style={{ overflowX: 'auto' }}>
+        <table className='gpc-rl'>
+          <thead><tr>
+            <th className='e'>Rua</th><th className='e'>Setor</th><th className='e'>Último apontamento</th>
+            <th>Relatórios</th><th>Plantas</th><th>Vazamentos</th><th>Confirm.</th><th>Reparados</th>
+            {tipos.map(t => <th key={t}><i style={{ background: corTipo(t) }} />{t}</th>)}{outros && <th>Outros</th>}
+          </tr></thead>
+          <tbody>
+            {vis.map(x => (
+              <tr key={x.nome} className={sel === x.nome ? 'sel' : ''} title={`Ver no mapa os ${x.vazamentos} vazamentos da ${x.nome}`} onClick={() => onSel(x)}>
+                <td className='e' title={x.nome}><b style={{ fontWeight: 600 }}>{x.nome}</b></td>
+                <td className='e'>{x.setor || <span className='z'>–</span>}</td>
+                <td className='e'>{x.ultimo ? dataBR(x.ultimo) : <span className='z'>–</span>}</td>
+                <td>{n(x.relatorios)}</td><td>{n(x.plantas)}</td><td className='v'>{n(x.vazamentos)}</td><td>{n(x.confirmados)}</td><td>{n(x.reparados)}</td>
+                {tipos.map(t => <td key={t}>{n(x.porTipo[t] || 0)}</td>)}{outros && <td>{n(nOut(x))}</td>}
+              </tr>
+            ))}
+            {!vis.length && <tr><td colSpan={8 + tipos.length + (outros ? 1 : 0)} className='e' style={{ textAlign: 'center', color: T.muted, padding: 16 }}>Nenhuma rua encontrada.</td></tr>}
+          </tbody>
+          {lista.length > 0 && (
+            <tfoot><tr>
+              <td className='e' colSpan={5}>Total ({fmt(lista.length)} ruas)</td>
+              <td>{fmt(totVaz)}</td><td>{fmt(totConf)}</td><td>{fmt(soma(x => x.reparados))}</td>
+              {tipos.map(t => <td key={t}>{fmt(soma(x => x.porTipo[t] || 0))}</td>)}{outros && <td>{fmt(soma(nOut))}</td>}
+            </tr></tfoot>
+          )}
+        </table>
+      </div>
+      <div className='gpc-pag'>
+        <span>{lista.length ? `Mostrando ${fmt(p * POR_PAG + 1)}–${fmt(Math.min(lista.length, (p + 1) * POR_PAG))} de ${fmt(lista.length)} ruas` : ''}</span>
+        {paginas > 1 && <div>
+          <button type='button' disabled={p === 0} onClick={() => setPag(0)}>«</button>
+          <button type='button' disabled={p === 0} onClick={() => setPag(p - 1)}>‹ Anterior</button>
+          <span style={{ alignSelf: 'center' }}>Página {p + 1} de {paginas}</span>
+          <button type='button' disabled={p >= paginas - 1} onClick={() => setPag(p + 1)}>Próxima ›</button>
+          <button type='button' disabled={p >= paginas - 1} onClick={() => setPag(paginas - 1)}>»</button>
+        </div>}
+      </div>
+    </>
+  )
+}
+
 /** Plantas com mais vazamentos × tipo (cores = tipo; intensidade = quantidade). Clique na planta para vê-la no mapa. */
 function TipoPorPlanta ({ r, onPlanta }: { r: Resumo, onPlanta: (nome: string) => void }) {
   if (!r.tipoPorPlanta.length) return <div className='gpc-nota'>{r.tipos.length ? 'A camada não tem o campo Planta preenchido.' : 'A camada não tem o campo "Indício apontado em".'}</div>
@@ -657,6 +742,7 @@ function exportarExcel (r: Resumo, filtro: string, quando: Date) {
     ['PLANTAS COM MAIS VAZAMENTOS', 'Total', ...ORDEM_SIT.map(s => rot[s])], ...r.plantas.map(x => [x.nome, x.total, ...ORDEM_SIT.map(s => x.porSit[s] || 0)]), [],
     ['POR TIPO DE VAZAMENTO (Rede, Ramal, Registro…)', 'Quantidade'], ...r.porTipo.map(x => [x.nome, x.valor]), [],
     ['TIPO POR PLANTA', ...r.tipos, 'Total'], ...r.tipoPorPlanta.map(p => [p.planta, ...r.tipos.map(t => p.porTipo[t] || 0), p.total]), [],
+    ...(r.porRua.length ? [['VAZAMENTOS POR RUA', 'Setor', 'Último apontamento', 'Relatórios', 'Plantas', 'Vazamentos', 'Confirmados', 'Reparados', ...r.tipos], ...r.porRua.map(x => [x.nome, x.setor, x.ultimo ? dataBR(x.ultimo) : '', x.relatorios, x.plantas, x.vazamentos, x.confirmados, x.reparados, ...r.tipos.map(t => x.porTipo[t] || 0)]), []] : []),
     ...(r.temVinculo ? [['VAZAMENTOS POR RELATÓRIO', 'Data', 'Planta', 'Técnico', 'Setor', 'Turno', 'Km', 'Ligações', 'Vazamentos', 'Confirmados', 'Reparados', ...r.tipos], ...r.porRelatorio.map(x => [`Nº ${x.id}`, dataBR(x.data), x.planta, x.tecnico, x.setor, x.turno, x.km, x.ligacoes, x.vazamentos, x.confirmados, x.reparados, ...r.tipos.map(t => x.porTipo[t] || 0)]), []] : []),
     ['UVV / VV (outra classificação)', 'Quantidade'], ...r.porUvv.map(x => [x.nome, x.valor]), [],
     ['POR SETOR (subsetor de abastecimento)', 'Apontados', '% do total', 'Confirmados', 'Assertividade', 'Não confirmados', 'Aguardando validação', 'Reparados', 'Confirmados sem reparo', 'Ruas', 'Plantas', ...r.tipos],
@@ -680,7 +766,7 @@ const Widget = (props: AllWidgetProps<any>) => {
   const [rua, setRua] = React.useState<Rua | null>(null) // rua OU planta escolhida (conforme dim)
   const [foco, setFoco] = React.useState<number | null>(null)
   const [relSel, setRelSel] = React.useState<RelatorioLinha | null>(null) // relatório escolhido na tabela (destaca seus vazamentos)
-  const [abaRel, setAbaRel] = React.useState<'rel' | 'planta'>('rel')
+  const [abaRel, setAbaRel] = React.useState<'rel' | 'rua' | 'planta'>('rel')
   const [modoMapa, setModoMapa] = React.useState<'sit' | 'tipo'>('sit')
   const dimRef = React.useRef<Dim>('ruas'); dimRef.current = dim
   const timer = React.useRef<any>(null)
@@ -830,14 +916,17 @@ const Widget = (props: AllWidgetProps<any>) => {
                 </div>
                 <div className='gpc-card' id='gpc-s-planta' style={{ gridColumn: 'span 12', scrollMarginTop: 48 }}>
                   <div className='gpc-h'>
-                    <b>Vazamentos por relatório<Info t='Cada linha é um relatório de campo (camada RELATÓRIOS), identificado pelo seu número. Os vazamentos são os apontados naquele relatório, separados por tipo. Clique numa linha para ver os vazamentos do relatório no mapa.' /></b>
+                    <b>{abaRel === 'rua' ? 'Vazamentos por rua' : abaRel === 'planta' ? 'Vazamentos por planta' : 'Vazamentos por relatório'}<Info t={abaRel === 'rua' ? 'Cada linha é uma rua (endereço do apontamento), sem diferenciar acentos/maiúsculas. Setor = o mais frequente na rua. Relatórios e plantas = quantos diferentes apontaram vazamento ali. Clique numa linha para ver a rua no mapa.' : 'Cada linha é um relatório de campo (camada RELATÓRIOS), identificado pelo seu número. Os vazamentos são os apontados naquele relatório, separados por tipo. Clique numa linha para ver os vazamentos do relatório no mapa.'} /></b>
                     <span className='gpc-dim'>
                       <button type='button' className={abaRel === 'rel' ? 'on' : ''} onClick={() => setAbaRel('rel')}>Por relatório</button>
+                      <button type='button' className={abaRel === 'rua' ? 'on' : ''} onClick={() => setAbaRel('rua')}>Por rua</button>
                       <button type='button' className={abaRel === 'planta' ? 'on' : ''} onClick={() => setAbaRel('planta')}>Por planta</button>
                     </span>
                   </div>
                   {abaRel === 'rel'
                     ? <RelatoriosTabela r={resumo} sel={relSel} onSel={x => { setRua(null); setFoco(null); setRelSel(x); if (x.vazamentos) irMapa() }} />
+                    : abaRel === 'rua'
+                    ? <RuasTabela r={resumo} sel={dim === 'ruas' && rua ? rua.nome : null} onSel={x => { const ru = resumo.ruas.find(y => y.nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase() === x.nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase()); if (ru) { setDim('ruas'); setFoco(null); setRelSel(null); setRua(ru); irMapa() } }} />
                     : <>
                         <div className='gpc-nota' style={{ margin: '0 0 8px' }}>As 12 plantas com mais vazamentos. Vazamento sem planta preenchida usa a planta do seu relatório. Clique no nome da planta para vê-la no mapa.</div>
                         <TipoPorPlanta r={resumo} onPlanta={nome => { const p = resumo.plantas.find(x => x.nome === nome); if (p) { setDim('plantas'); setFoco(null); setRelSel(null); setRua(p); irMapa() } }} />

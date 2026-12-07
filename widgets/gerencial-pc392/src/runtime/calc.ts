@@ -26,6 +26,9 @@ export const ORDEM_SIT: Sit[] = ['semOS', 'osAberta', 'confirmado', 'reparado', 
 export interface VazRua { id: number, data: any, numero: string, tipo: string, sit: Sit, os: string }
 export interface Rua { nome: string, brutos: string[], total: number, porSit: { [k in Sit]?: number }, vazamentos: VazRua[] }
 
+/** Uma rua (endereco_vaz, sem diferenciar acento/maiúscula) com os vazamentos apontados nela */
+export interface RuaLinha { nome: string, setor: string, ultimo: number | null, relatorios: number, plantas: number, vazamentos: number, confirmados: number, reparados: number, porTipo: { [tipo: string]: number } }
+
 /** Um relatório de campo (camada RELATÓRIOS) com os vazamentos apontados nele (OCORRÊNCIAS.parentglobalid = globalid) */
 export interface RelatorioLinha {
   id: number // objectid = número do relatório
@@ -65,6 +68,7 @@ export interface Resumo {
   tipos: string[] // tipos presentes, do mais ao menos frequente
   tipoPorPlanta: Array<{ planta: string, total: number, porTipo: { [tipo: string]: number } }> // plantas com mais vazamentos × tipo
   porRelatorio: RelatorioLinha[] // um por relatório do filtro, do mais recente ao mais antigo
+  porRua: RuaLinha[] // uma por rua (endereco_vaz), da com mais vazamentos para a com menos
   temVinculo: boolean // OCORRÊNCIAS tem parentglobalid e RELATÓRIOS tem globalid
   porRegional: Array<{ nome: string, valor: number }>
   setores: Setor[]
@@ -218,6 +222,27 @@ export function calcular (oc: Fonte, rel: Fonte, ext: Fonte): Resumo {
     porRelatorio.sort((a, b) => (b.data || 0) - (a.data || 0) || b.id - a.id)
   }
 
+  // vazamentos por rua (setor = o mais frequente na rua; planta vazia herda a do relatório)
+  const ruasM = new Map<string, RuaLinha & { _s: Map<string, number>, _r: Set<string>, _p: Set<string> }>()
+  if (tem(oc, 'endereco_vaz')) {
+    oc.linhas.forEach(l => {
+      const nome = vazio(l.endereco_vaz) ? 'Rua não informada' : String(l.endereco_vaz).trim().replace(/\s+/g, ' ')
+      const k = nome.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase()
+      if (!ruasM.has(k)) ruasM.set(k, { nome, setor: '', ultimo: null, relatorios: 0, plantas: 0, vazamentos: 0, confirmados: 0, reparados: 0, porTipo: {}, _s: new Map(), _r: new Set(), _p: new Set() })
+      const x = ruasM.get(k)
+      x.vazamentos++
+      if (ehSim(oc, 'vaz_confirmado', l.vaz_confirmado)) x.confirmados++
+      if (ehSim(oc, 'vaz_repaarado', l.vaz_repaarado)) x.reparados++
+      const t = tipoDe(oc, l); x.porTipo[t] = (x.porTipo[t] || 0) + 1
+      const d = vazio(l.data_rel_v) ? null : Number(l.data_rel_v); if (d && (!x.ultimo || d > x.ultimo)) x.ultimo = d
+      const st = vazio(l.subsetor_abastecimento_v) ? '' : nomeDe(oc, 'subsetor_abastecimento_v', l.subsetor_abastecimento_v); if (st) x._s.set(st, (x._s.get(st) || 0) + 1)
+      if (temVinculo && !vazio(l.parentglobalid)) x._r.add(guid(l.parentglobalid))
+      const pl = !vazio(l.planta_v) ? String(l.planta_v).trim() : (temVinculo ? porGuid.get(guid(l.parentglobalid))?.planta || '' : ''); if (pl) x._p.add(pl.toUpperCase())
+    })
+  }
+  const porRua: RuaLinha[] = [...ruasM.values()].map(({ _s, _r, _p, ...x }) => ({ ...x, setor: [..._s.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '', relatorios: _r.size, plantas: _p.size }))
+    .sort((a, b) => b.vazamentos - a.vazamentos || (b.ultimo || 0) - (a.ultimo || 0) || a.nome.localeCompare(b.nome))
+
   // plantas e tipo × planta (vazamento sem planta herda a planta do relatório)
   const plantas = agruparLocal(oc, 'planta_v', 'Planta não informada')
   const contTipo = new Map<string, number>()
@@ -245,7 +270,7 @@ export function calcular (oc: Fonte, rel: Fonte, ext: Fonte): Resumo {
 
   return {
     temOS: tem(oc, 'num_os'), porSit, ruas: agruparLocal(oc, 'endereco_vaz', 'Rua não informada'),
-    plantas, tipos, tipoPorPlanta, porRelatorio, temVinculo, porUvv: tem(oc, 'tipo_vaz') ? agrupar(oc, 'tipo_vaz') : [],
+    plantas, tipos, tipoPorPlanta, porRelatorio, porRua, temVinculo, porUvv: tem(oc, 'tipo_vaz') ? agrupar(oc, 'tipo_vaz') : [],
     apontados, validados, confirmados, reparados, comOS, devolvidos, km, relatorios,
     diasTrabalhados: dias.size, ligacoes, mensal,
     porTipo: tem(oc, 'Local_vaz') ? agrupar(oc, 'Local_vaz', 99) : [],
