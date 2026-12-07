@@ -113,7 +113,8 @@ export function BaseVazamentos ({ r, agrupar, onAgrupar, selRel, selRua, selVaz,
   const relsF: RelatorioLinha[] = agrupar === 'rel' ? (lista as Grupo[]).map(g => g.rel) : []
   const nRel = agrupar === 'rel' ? relsF.length : new Set(vazF.map(v => v.relatorio).filter(x => x !== null)).size
   const nRua = new Set(vazF.map(v => v.chaveRua).filter(Boolean)).size
-  const km = agrupar === 'rel' ? relsF.reduce((s, x) => s + x.km, 0) : null
+  const km = agrupar === 'rel' ? relsF.reduce((s, x) => s + x.km, 0)
+    : agrupar === 'rua' ? [...new Set((lista as Grupo[]).flatMap(g => g.rua?.trechos || []))].reduce((s, i) => s + (r.kmTrecho[i] || 0), 0) : null // rua: cada trecho percorrido conta uma vez
   const conta = (f: (v: VazLinha) => boolean) => vazF.filter(f).length
 
   const paginas = Math.max(1, Math.ceil(lista.length / POR_PAG))
@@ -126,7 +127,7 @@ export function BaseVazamentos ({ r, agrupar, onAgrupar, selRel, selRua, selVaz,
   // regra das linhas: recolhida (relatório/rua) = planta e setor · expandida (vazamento) = tipo, confirmado e reparado
   const ehRel = agrupar === 'rel'
   const ehRua = agrupar === 'rua'
-  const COLS = (ehRel ? 10 : ehRua ? 13 : 14) + (r.temOS ? 1 : 0)
+  const COLS = (ehRel ? 10 : ehRua ? 13 : 12) + (r.temOS ? 1 : 0) // "Por vazamento": sem km/ligações
   const confTx = (x: VazLinha) => x.confirmado ? <span className='ok'>Sim</span> : x.sit === 'naoConfirmado' ? <span className='nao'>Não</span> : <span className='ag'>Aguardando</span>
   const repTx = (x: VazLinha) => x.reparado ? <span className='ok'>Sim</span> : <span className='ag'>Não</span>
   const plantasTx = (l: string[]) => !l.length ? z : l.length <= 2 ? l.join(', ') : <span title={l.join(', ')}>{l.slice(0, 2).join(', ')} <small className='mais'>+{l.length - 2}</small></span>
@@ -157,7 +158,7 @@ export function BaseVazamentos ({ r, agrupar, onAgrupar, selRel, selRua, selVaz,
       <td className='e'><i className='dt' style={{ background: corTipo(x.tipo) }} />{x.tipo}</td>
       <td className='e'><span className='st' style={{ background: `${COR_SIT[x.sit]}22`, color: COR_SIT[x.sit] }}>{rot[x.sit]}</span></td>
       {r.temOS && <td className='e'>{x.os || z}</td>}
-      <td>{z}</td><td>{z}</td><td className='v'>1</td>
+      {ehRua && <React.Fragment><td>{z}</td><td>{z}</td></React.Fragment>}<td className='v'>1</td>
       <td>{confTx(x)}</td><td>{repTx(x)}</td>
     </tr>
   )
@@ -204,7 +205,7 @@ export function BaseVazamentos ({ r, agrupar, onAgrupar, selRel, selRua, selVaz,
             <th className='e'>{agrupar === 'rua' ? 'Rua / EF.VAZ' : 'EF.VAZ'}</th>
             <th className='e'>Data</th><th className='e'>Técnico</th><th className='e'>Planta</th><th className='e'>Setor</th>{!ehRua && <th className='e'>Endereço</th>}
             <th className='e'>Tipo</th><th className='e'>Situação</th>{r.temOS && <th className='e'>OS</th>}
-            <th>Km</th><th>Ligações</th><th>Vazamentos</th><th>Confirm.</th><th>Reparados</th>
+            {ehRua && <React.Fragment><th title='Km dos trechos percorridos nesta rua (camada de ruas percorridas)'>Km</th><th>Ligações</th></React.Fragment>}<th>Vazamentos</th><th>Confirm.</th><th>Reparados</th>
           </tr>}</thead>
           <tbody>
             {agrupar === 'vaz' && (vis as VazLinha[]).map(x => linhaVaz(x, false))}
@@ -239,7 +240,7 @@ export function BaseVazamentos ({ r, agrupar, onAgrupar, selRel, selRua, selVaz,
                       <td className='e'>{z}</td>
                       <td className='e'>{z}</td>
                       {r.temOS && <td className='e'>{z}</td>}
-                      <td>{z}</td><td>{z}</td>
+                      <td>{n(g.rua.km, 2)}</td><td>{n(g.rua.ligacoes)}</td>
                       <td className='v'>{n(g.vaz.length)}{filtrando && g.total !== g.vaz.length ? <small className='sub'>de {fmt(g.total)}</small> : null}</td>
                       <td>{z}</td><td>{z}</td>
                     </React.Fragment>}
@@ -260,7 +261,7 @@ export function BaseVazamentos ({ r, agrupar, onAgrupar, selRel, selRua, selVaz,
                 </tr>
               : <tr>
               <td className='e' colSpan={(ehRua ? 7 : 8) + (r.temOS ? 1 : 0)}>Total ({fmt(lista.length)} {agrupar === 'rua' ? 'ruas' : 'vazamentos'})</td>
-              <td>{km !== null ? fmt(km, 2) : z}</td><td>{z}</td>
+              {ehRua && <React.Fragment><td>{fmt(km || 0, 2)}</td><td>{fmt((lista as Grupo[]).reduce((s, g) => s + (g.rua?.ligacoes || 0), 0))}</td></React.Fragment>}
               <td>{fmt(vazF.length)}</td><td>{fmt(conta(v => v.confirmado))}</td><td>{fmt(conta(v => v.reparado))}</td>
             </tr>}</tfoot>
           )}

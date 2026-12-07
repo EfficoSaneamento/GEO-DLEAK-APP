@@ -27,7 +27,7 @@ export interface VazRua { id: number, data: any, numero: string, tipo: string, s
 export interface Rua { nome: string, brutos: string[], total: number, porSit: { [k in Sit]?: number }, vazamentos: VazRua[] }
 
 /** Uma rua (endereco_vaz, sem diferenciar acento/maiúscula) com os vazamentos apontados nela */
-export interface RuaLinha { chave: string, nome: string, setor: string, ultimo: number | null, relatorios: number, plantas: number, plantasNomes: string[], vazamentos: number, confirmados: number, reparados: number, porTipo: { [tipo: string]: number } }
+export interface RuaLinha { chave: string, nome: string, setor: string, ultimo: number | null, relatorios: number, plantas: number, plantasNomes: string[], vazamentos: number, confirmados: number, reparados: number, porTipo: { [tipo: string]: number }, km: number, ligacoes: number, trechos: number[] }
 
 /** Um vazamento (OCORRÊNCIAS) com o relatório em que foi apontado */
 export interface VazLinha { id: number, data: number | null, rua: string, chaveRua: string, numero: string, setor: string, planta: string, tipo: string, sit: Sit, relatorio: number | null, tecnico: string, tecnicos: string[], os: string, confirmado: boolean, reparado: boolean }
@@ -75,6 +75,7 @@ export interface Resumo {
   tipoPorPlanta: Array<{ planta: string, total: number, porTipo: { [tipo: string]: number } }> // plantas com mais vazamentos × tipo
   porRelatorio: RelatorioLinha[] // um por relatório do filtro, do mais recente ao mais antigo
   porVaz: VazLinha[] // um por vazamento, do mais recente ao mais antigo
+  kmTrecho: number[] // km de cada trecho da camada de ruas percorridas (índice = RuaLinha.trechos)
   porRua: RuaLinha[] // uma por rua (endereco_vaz), da com mais vazamentos para a com menos
   temVinculo: boolean // OCORRÊNCIAS tem parentglobalid e RELATÓRIOS tem globalid
   porRegional: Array<{ nome: string, valor: number }>
@@ -231,12 +232,24 @@ export function calcular (oc: Fonte, rel: Fonte, ext: Fonte): Resumo {
   }
 
   // vazamentos por rua (setor = o mais frequente na rua; planta vazia herda a do relatório)
-  const ruasM = new Map<string, RuaLinha & { _s: Map<string, number>, _r: Set<string>, _p: Set<string> }>()
+  const ruasM = new Map<string, RuaLinha & { _s: Map<string, number>, _r: Set<string>, _p: Set<string>, _e: Set<number> }>()
+  // km/ligações da rua = trechos da camada de ruas percorridas (endereco) ligados à rua do vazamento:
+  // mesmo endereço (com numeração) em qualquer relatório, ou mesma rua (sem numeração) no relatório em que o vazamento foi apontado
+  const semNum = (v: any) => chaveRua(v).replace(/[\s\d\-,/]+$/, '').trim()
+  const extExato = new Map<string, number[]>(); const extRel = new Map<string, number[]>()
+  const poe = (m: Map<string, number[]>, k: string, i: number) => { const a = m.get(k); if (a) a.push(i); else m.set(k, [i]) }
+  if (tem(ext, 'endereco')) {
+    ext.linhas.forEach((l, i) => {
+      if (vazio(l.endereco)) return
+      poe(extExato, chaveRua(l.endereco), i)
+      if (!vazio(l.parentglobalid)) poe(extRel, `${guid(l.parentglobalid)}|${semNum(l.endereco)}`, i)
+    })
+  }
   if (tem(oc, 'endereco_vaz')) {
     oc.linhas.forEach(l => {
       const nome = vazio(l.endereco_vaz) ? 'Rua não informada' : String(l.endereco_vaz).trim().replace(/\s+/g, ' ')
       const k = nome.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase()
-      if (!ruasM.has(k)) ruasM.set(k, { chave: chaveRua(l.endereco_vaz), nome, setor: '', ultimo: null, relatorios: 0, plantas: 0, plantasNomes: [], vazamentos: 0, confirmados: 0, reparados: 0, porTipo: {}, _s: new Map(), _r: new Set(), _p: new Set() })
+      if (!ruasM.has(k)) ruasM.set(k, { chave: chaveRua(l.endereco_vaz), nome, setor: '', ultimo: null, relatorios: 0, plantas: 0, plantasNomes: [], vazamentos: 0, confirmados: 0, reparados: 0, porTipo: {}, km: 0, ligacoes: 0, trechos: [], _s: new Map(), _r: new Set(), _p: new Set(), _e: new Set() })
       const x = ruasM.get(k)
       x.vazamentos++
       if (ehSim(oc, 'vaz_confirmado', l.vaz_confirmado)) x.confirmados++
@@ -246,10 +259,14 @@ export function calcular (oc: Fonte, rel: Fonte, ext: Fonte): Resumo {
       const relDo = temVinculo && !vazio(l.parentglobalid) ? porGuid.get(guid(l.parentglobalid)) : null // relatório de origem: completa planta/setor vazios no apontamento
       const st = vazio(l.subsetor_abastecimento_v) ? (relDo?.setor || '') : nomeDe(oc, 'subsetor_abastecimento_v', l.subsetor_abastecimento_v); if (st) x._s.set(st, (x._s.get(st) || 0) + 1)
       if (temVinculo && !vazio(l.parentglobalid)) x._r.add(guid(l.parentglobalid))
+      if (!vazio(l.endereco_vaz)) {
+        (extExato.get(chaveRua(l.endereco_vaz)) || []).forEach(i => x._e.add(i))
+        if (!vazio(l.parentglobalid)) (extRel.get(`${guid(l.parentglobalid)}|${semNum(l.endereco_vaz)}`) || []).forEach(i => x._e.add(i))
+      }
       const pl = !vazio(l.planta_v) ? String(l.planta_v).trim() : (temVinculo ? porGuid.get(guid(l.parentglobalid))?.planta || '' : ''); if (pl) x._p.add(pl.toUpperCase())
     })
   }
-  const porRua: RuaLinha[] = [...ruasM.values()].map(({ _s, _r, _p, ...x }) => ({ ...x, setor: [..._s.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '', relatorios: _r.size, plantas: _p.size, plantasNomes: [..._p].sort() }))
+  const porRua: RuaLinha[] = [...ruasM.values()].map(({ _s, _r, _p, _e, ...x }) => ({ ...x, trechos: [..._e], km: [..._e].reduce((t, i) => t + (Number(ext.linhas[i].km_percorrido) || 0), 0), ligacoes: [..._e].reduce((t, i) => t + (Number(ext.linhas[i].qtde_ligacoes_verificadas) || 0), 0), setor: [..._s.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '', relatorios: _r.size, plantas: _p.size, plantasNomes: [..._p].sort() }))
     .sort((a, b) => b.vazamentos - a.vazamentos || (b.ultimo || 0) - (a.ultimo || 0) || a.nome.localeCompare(b.nome))
 
   const porVaz: VazLinha[] = oc.linhas.map(l => {
@@ -291,7 +308,7 @@ export function calcular (oc: Fonte, rel: Fonte, ext: Fonte): Resumo {
 
   return {
     temOS: tem(oc, 'num_os'), porSit, ruas: agruparLocal(oc, 'endereco_vaz', 'Rua não informada'),
-    plantas, tipos, tipoPorPlanta, porRelatorio, porRua, porVaz, temVinculo, porUvv: tem(oc, 'tipo_vaz') ? agrupar(oc, 'tipo_vaz') : [],
+    plantas, tipos, tipoPorPlanta, porRelatorio, porRua, kmTrecho: ext.linhas.map(l => Number(l.km_percorrido) || 0), porVaz, temVinculo, porUvv: tem(oc, 'tipo_vaz') ? agrupar(oc, 'tipo_vaz') : [],
     apontados, validados, confirmados, reparados, comOS, devolvidos, km, relatorios,
     diasTrabalhados: dias.size, ligacoes, mensal,
     porTipo: tem(oc, 'Local_vaz') ? agrupar(oc, 'Local_vaz', 99) : [],

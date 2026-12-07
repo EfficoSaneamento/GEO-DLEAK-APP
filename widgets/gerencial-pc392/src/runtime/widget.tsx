@@ -16,7 +16,7 @@ import { Icone, Esqueleto, ErroCaixa, EstiloUI, Tendencia, SeloMeta, corMeta, UI
 const CAMPOS = [
   ['objectid', 'data_rel_v', 'endereco_vaz', 'Num_imovel_vaz', 'planta_v', 'Local_vaz', 'vaz_confirmado', 'vaz_repaarado', 'tipo_vaz', 'regional', 'subsetor_abastecimento_v', 'num_os', 'status_os', 'parentglobalid'],
   ['objectid', 'globalid', 'data_relatorio', 'lider_tecnico', 'ligacao_total', 'planta', 'equipe_1', 'equipe_2', 'turno_executado', 'extensao_total', 'subsetor_abastecimento'],
-  ['data_rel_r', 'km_percorrido', 'lider_tecnico_r']
+  ['data_rel_r', 'km_percorrido', 'lider_tecnico_r', 'endereco', 'qtde_ligacoes_verificadas', 'parentglobalid']
 ]
 const WEBMAP = '699d64937a184cf89462f290d1a8e6c7'
 
