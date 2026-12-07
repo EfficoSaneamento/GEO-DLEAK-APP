@@ -53,11 +53,13 @@ const marcador = (cor: string) => ({ type: 'simple-marker', size: 8, color: hex(
 
 function expressaoSit (temOS: boolean) {
   return `
-function sim(c) { var v = $feature[c]; if (IsEmpty(v)) return false; var n = DomainName($feature, c); return Lower(Text(v)) == 'sim' || (!IsEmpty(n) && Lower(Text(n)) == 'sim') }
-${temOS ? "if (Lower(DefaultValue($feature.status_os, '')) == 'devolvida') return 'devolvido';" : ''}
-if (sim('vaz_repaarado')) return 'reparado';
-if (sim('vaz_confirmado')) return 'confirmado';
-if (!IsEmpty($feature.vaz_confirmado)) return 'naoConfirmado';
+// campos citados diretamente ($feature.x): com acesso dinâmico ($feature[c]) o mapa não baixa o campo, a expressão falha e tudo vira o símbolo padrão (cinza)
+var rep = $feature.vaz_repaarado; var conf = $feature.vaz_confirmado;
+function sim(v) { return !IsEmpty(v) && Lower(Trim(Text(v))) == 'sim' }
+${temOS ? "if (Lower(Trim(Text(DefaultValue($feature.status_os, '')))) == 'devolvida') return 'devolvido';" : ''}
+if (sim(rep)) return 'reparado';
+if (sim(conf)) return 'confirmado';
+if (!IsEmpty(conf) && Trim(Text(conf)) != '') return 'naoConfirmado';
 ${temOS ? "if (!IsEmpty($feature.num_os) && Trim(Text($feature.num_os)) != '') return 'osAberta';" : ''}
 return 'semOS';`
 }
@@ -181,6 +183,7 @@ export function MapaPC392 ({ webmap, temOS, ocWhere = '1=1', extWhere = '1=1', d
       ? { type: 'unique-value', valueExpression: expressaoSit(temOS), valueExpressionTitle: 'Situação', uniqueValueInfos: (Object.keys(COR_SIT) as Sit[]).map(k => ({ value: k, label: rot[k], symbol: png(ICONE_SIT[k], 15) })), defaultSymbol: png(iconeGota('#94A3B8'), 13), defaultLabel: 'Outros' }
       : { type: 'unique-value', valueExpression: "var n = DomainName($feature, 'Local_vaz'); return IIf(IsEmpty(n), DefaultValue($feature.Local_vaz, 'Não informado'), n)", valueExpressionTitle: 'Tipo de vazamento', uniqueValueInfos: tipos.map(t => ({ value: t, label: t, symbol: png(iconeGota(corTipo(t)), 15) })), defaultSymbol: png(iconeGota('#94A3B8'), 13), defaultLabel: 'Outros / não informado' }
     ;(st.current.ocs || [st.current.oc]).forEach((l: any) => {
+      try { l.outFields = ['*'] } catch (e) { /* ok */ } // garante os campos usados nas cores
       try { l.renderer = renderer() } catch (e) { /* camada sem os campos */ }
       // agrupamento (cluster) do mapa original esconderia as cores de cada ponto
       try { if (l.featureReduction) l.featureReduction = null } catch (e) { /* ok */ }
