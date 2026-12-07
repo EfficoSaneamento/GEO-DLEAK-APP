@@ -5,6 +5,7 @@ import { BotaoTrazerCamadas, ehCamadaReferencia } from './configurar'
 import { DiagnosticoMapa } from './diagnostico-mapa'
 import { Icone } from './ui-pc392'
 import { PNG_ALERTA, PNG_REPARADA, PNG_SETA } from './icones-pc392'
+import { ICONE_SIT, iconeGota, corTipoSimb } from './simbologia-pc392'
 
 // Mapa padrão dos widgets do PC 392 (Gerencial, Fluxo de OS): o mesmo mapa do app, com
 //  - vazamentos coloridos pela situação OU pelo tipo (Rede/Ramal/Registro… = campo Local_vaz);
@@ -13,12 +14,14 @@ import { PNG_ALERTA, PNG_REPARADA, PNG_SETA } from './icones-pc392'
 //  - destaque de um conjunto de vazamentos (rua, planta ou um único) e clique num ponto devolvendo seus dados.
 
 export type Sit = 'devolvido' | 'reparado' | 'confirmado' | 'naoConfirmado' | 'osAberta' | 'semOS'
-export const COR_SIT: { [k in Sit]: string } = { semOS: S.semOS, osAberta: S.osAberta, confirmado: S.confirmado, reparado: S.reparado, naoConfirmado: '#94a3b8', devolvido: S.devolvido }
+export const COR_SIT: { [k in Sit]: string } = { semOS: S.semOS, osAberta: S.osAberta, confirmado: S.confirmado, reparado: S.reparado, naoConfirmado: S.naoConfirmado, devolvido: S.devolvido }
 export const ROT_SIT = (temOS: boolean): { [k in Sit]: string } => ({ semOS: temOS ? 'Sem OS' : 'Em análise', osAberta: 'OS aberta', confirmado: 'Confirmado', reparado: 'Reparado', naoConfirmado: 'Não confirmado', devolvido: 'Reabertura (devolvido)' })
 
 /** Cor fixa por tipo de vazamento (presa ao nome, nunca à posição no ranking). Paleta validada para daltonismo. */
-const CORES_TIPO: Array<[RegExp, string]> = [[/rede/i, '#2563eb'], [/ramal/i, '#d97706'], [/registro/i, '#7c3aed'], [/cavalete/i, '#db2777'], [/hidr/i, '#0891b2']]
-export const corTipo = (nome: string) => (CORES_TIPO.find(([re]) => re.test(nome || '')) || [null, '#94a3b8'])[1]
+// uma cor por tipo, sem repetir (Registro de Rede ≠ Rede, Cavalete ≠ Pé de Cavalete): ver simbologia-pc392.ts
+export const corTipo = (nome: string) => corTipoSimb(nome)
+/** ícone de cada situação no mapa e nas legendas (mesma simbologia do mapa do Início) */
+export { ICONE_SIT }
 
 /** Ícones do monitoramento: cano quebrado (vazamento de rede em alerta) e cano remendado (reparado). */
 export const SVG_CANO_QUEBRADO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.5" fill="#fff" stroke="#dc2626" stroke-width="2"/><path d="M4.5 12.5h8.5l-1.6 2.2 1.6 2.3-1.2 1.5H4.5z" fill="#dc2626"/><path d="M27.5 12.5H19l1.6 2.2-1.6 2.3 1.2 1.5h7.3z" fill="#dc2626"/><path d="M14.4 7.6l1.6 2.6 1.6-2.6M12.4 9.4l1.6 1.6M19.6 9.4L18 11" stroke="#2563eb" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M16 19.2c-.9 1.4-1.6 2.4-1.6 3.4a1.6 1.6 0 0 0 3.2 0c0-1-.7-2-1.6-3.4z" fill="#2563eb"/></svg>'
@@ -175,8 +178,8 @@ export function MapaPC392 ({ webmap, temOS, ocWhere = '1=1', extWhere = '1=1', d
         ], defaultSymbol: marcador('#94a3b8'),
         visualVariables: [{ type: 'size', valueExpression: expressaoTamanho(), valueExpressionTitle: 'Tamanho', stops: [{ value: 1, size: 1 }, { value: 200, size: 200 }] }] }
       : modo === 'sit'
-      ? { type: 'unique-value', valueExpression: expressaoSit(temOS), valueExpressionTitle: 'Situação', uniqueValueInfos: (Object.keys(COR_SIT) as Sit[]).map(k => ({ value: k, label: rot[k], symbol: marcador(COR_SIT[k]) })), defaultSymbol: marcador('#94a3b8'), defaultLabel: 'Outros' }
-      : { type: 'unique-value', valueExpression: "var n = DomainName($feature, 'Local_vaz'); return IIf(IsEmpty(n), DefaultValue($feature.Local_vaz, 'Não informado'), n)", valueExpressionTitle: 'Tipo de vazamento', uniqueValueInfos: tipos.map(t => ({ value: t, label: t, symbol: marcador(corTipo(t)) })), defaultSymbol: marcador('#94a3b8'), defaultLabel: 'Outros / não informado' }
+      ? { type: 'unique-value', valueExpression: expressaoSit(temOS), valueExpressionTitle: 'Situação', uniqueValueInfos: (Object.keys(COR_SIT) as Sit[]).map(k => ({ value: k, label: rot[k], symbol: png(ICONE_SIT[k], 15) })), defaultSymbol: png(iconeGota('#94A3B8'), 13), defaultLabel: 'Outros' }
+      : { type: 'unique-value', valueExpression: "var n = DomainName($feature, 'Local_vaz'); return IIf(IsEmpty(n), DefaultValue($feature.Local_vaz, 'Não informado'), n)", valueExpressionTitle: 'Tipo de vazamento', uniqueValueInfos: tipos.map(t => ({ value: t, label: t, symbol: png(iconeGota(corTipo(t)), 15) })), defaultSymbol: png(iconeGota('#94A3B8'), 13), defaultLabel: 'Outros / não informado' }
     ;(st.current.ocs || [st.current.oc]).forEach((l: any) => {
       try { l.renderer = renderer() } catch (e) { /* camada sem os campos */ }
       // agrupamento (cluster) do mapa original esconderia as cores de cada ponto

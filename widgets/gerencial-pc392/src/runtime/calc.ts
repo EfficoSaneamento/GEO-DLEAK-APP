@@ -27,10 +27,10 @@ export interface VazRua { id: number, data: any, numero: string, tipo: string, s
 export interface Rua { nome: string, brutos: string[], total: number, porSit: { [k in Sit]?: number }, vazamentos: VazRua[] }
 
 /** Uma rua (endereco_vaz, sem diferenciar acento/maiúscula) com os vazamentos apontados nela */
-export interface RuaLinha { chave: string, nome: string, setor: string, ultimo: number | null, relatorios: number, plantas: number, vazamentos: number, confirmados: number, reparados: number, porTipo: { [tipo: string]: number } }
+export interface RuaLinha { chave: string, nome: string, setor: string, ultimo: number | null, relatorios: number, plantas: number, plantasNomes: string[], vazamentos: number, confirmados: number, reparados: number, porTipo: { [tipo: string]: number } }
 
 /** Um vazamento (OCORRÊNCIAS) com o relatório em que foi apontado */
-export interface VazLinha { id: number, data: number | null, rua: string, chaveRua: string, numero: string, setor: string, planta: string, tipo: string, sit: Sit, relatorio: number | null, tecnico: string, os: string, confirmado: boolean, reparado: boolean }
+export interface VazLinha { id: number, data: number | null, rua: string, chaveRua: string, numero: string, setor: string, planta: string, tipo: string, sit: Sit, relatorio: number | null, tecnico: string, tecnicos: string[], os: string, confirmado: boolean, reparado: boolean }
 /** chave de agrupamento de rua: sem acento, maiúsculas, espaços simples ('' = rua não informada) */
 export const chaveRua = (v: any) => vazio(v) ? '' : String(v).trim().replace(/\s+/g, ' ').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase()
 
@@ -42,6 +42,7 @@ export interface RelatorioLinha {
   planta: string
   tecnico: string
   equipe: string
+  tecnicos: string[] // equipe completa do relatório: técnico líder + equipe 1 + equipe 2, sem repetir
   turno: string
   setor: string
   km: number
@@ -210,6 +211,7 @@ export function calcular (oc: Fonte, rel: Fonte, ext: Fonte): Resumo {
         const x: RelatorioLinha = {
           id: Number(l.objectid), globalid: String(l.globalid ?? ''), data: vazio(l.data_relatorio) ? null : Number(l.data_relatorio),
           planta: texto(rel, 'planta', l.planta).trim(), tecnico: texto(rel, 'lider_tecnico', l.lider_tecnico), equipe: texto(rel, 'equipe_1', l.equipe_1),
+          tecnicos: [...new Set([texto(rel, 'lider_tecnico', l.lider_tecnico), texto(rel, 'equipe_1', l.equipe_1), texto(rel, 'equipe_2', l.equipe_2)].map(s => s.trim()).filter(Boolean))],
           turno: texto(rel, 'turno_executado', l.turno_executado), setor: texto(rel, 'subsetor_abastecimento', l.subsetor_abastecimento),
           km: Number(l.extensao_total) || 0, ligacoes: Number(l.ligacao_total) || 0, vazamentos: 0, confirmados: 0, reparados: 0, porTipo: {}
         }
@@ -234,19 +236,20 @@ export function calcular (oc: Fonte, rel: Fonte, ext: Fonte): Resumo {
     oc.linhas.forEach(l => {
       const nome = vazio(l.endereco_vaz) ? 'Rua não informada' : String(l.endereco_vaz).trim().replace(/\s+/g, ' ')
       const k = nome.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase()
-      if (!ruasM.has(k)) ruasM.set(k, { chave: chaveRua(l.endereco_vaz), nome, setor: '', ultimo: null, relatorios: 0, plantas: 0, vazamentos: 0, confirmados: 0, reparados: 0, porTipo: {}, _s: new Map(), _r: new Set(), _p: new Set() })
+      if (!ruasM.has(k)) ruasM.set(k, { chave: chaveRua(l.endereco_vaz), nome, setor: '', ultimo: null, relatorios: 0, plantas: 0, plantasNomes: [], vazamentos: 0, confirmados: 0, reparados: 0, porTipo: {}, _s: new Map(), _r: new Set(), _p: new Set() })
       const x = ruasM.get(k)
       x.vazamentos++
       if (ehSim(oc, 'vaz_confirmado', l.vaz_confirmado)) x.confirmados++
       if (ehSim(oc, 'vaz_repaarado', l.vaz_repaarado)) x.reparados++
       const t = tipoDe(oc, l); x.porTipo[t] = (x.porTipo[t] || 0) + 1
       const d = vazio(l.data_rel_v) ? null : Number(l.data_rel_v); if (d && (!x.ultimo || d > x.ultimo)) x.ultimo = d
-      const st = vazio(l.subsetor_abastecimento_v) ? '' : nomeDe(oc, 'subsetor_abastecimento_v', l.subsetor_abastecimento_v); if (st) x._s.set(st, (x._s.get(st) || 0) + 1)
+      const relDo = temVinculo && !vazio(l.parentglobalid) ? porGuid.get(guid(l.parentglobalid)) : null // relatório de origem: completa planta/setor vazios no apontamento
+      const st = vazio(l.subsetor_abastecimento_v) ? (relDo?.setor || '') : nomeDe(oc, 'subsetor_abastecimento_v', l.subsetor_abastecimento_v); if (st) x._s.set(st, (x._s.get(st) || 0) + 1)
       if (temVinculo && !vazio(l.parentglobalid)) x._r.add(guid(l.parentglobalid))
       const pl = !vazio(l.planta_v) ? String(l.planta_v).trim() : (temVinculo ? porGuid.get(guid(l.parentglobalid))?.planta || '' : ''); if (pl) x._p.add(pl.toUpperCase())
     })
   }
-  const porRua: RuaLinha[] = [...ruasM.values()].map(({ _s, _r, _p, ...x }) => ({ ...x, setor: [..._s.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '', relatorios: _r.size, plantas: _p.size }))
+  const porRua: RuaLinha[] = [...ruasM.values()].map(({ _s, _r, _p, ...x }) => ({ ...x, setor: [..._s.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '', relatorios: _r.size, plantas: _p.size, plantasNomes: [..._p].sort() }))
     .sort((a, b) => b.vazamentos - a.vazamentos || (b.ultimo || 0) - (a.ultimo || 0) || a.nome.localeCompare(b.nome))
 
   const porVaz: VazLinha[] = oc.linhas.map(l => {
@@ -254,9 +257,9 @@ export function calcular (oc: Fonte, rel: Fonte, ext: Fonte): Resumo {
     return {
       id: Number(l.objectid), data: vazio(l.data_rel_v) ? null : Number(l.data_rel_v),
       rua: vazio(l.endereco_vaz) ? '' : String(l.endereco_vaz).trim().replace(/\s+/g, ' '), chaveRua: chaveRua(l.endereco_vaz), numero: vazio(l.Num_imovel_vaz) ? '' : String(l.Num_imovel_vaz).trim(),
-      setor: vazio(l.subsetor_abastecimento_v) ? '' : nomeDe(oc, 'subsetor_abastecimento_v', l.subsetor_abastecimento_v),
+      setor: vazio(l.subsetor_abastecimento_v) ? (relx?.setor || '') : nomeDe(oc, 'subsetor_abastecimento_v', l.subsetor_abastecimento_v),
       planta: !vazio(l.planta_v) ? String(l.planta_v).trim() : (relx?.planta || ''),
-      tipo: tipoDe(oc, l), sit: situacaoDe(oc, l), relatorio: relx ? relx.id : null, tecnico: relx?.tecnico || '', os: vazio(l.num_os) ? '' : String(l.num_os),
+      tipo: tipoDe(oc, l), sit: situacaoDe(oc, l), relatorio: relx ? relx.id : null, tecnico: relx ? relx.tecnicos.join(', ') : '', tecnicos: relx ? relx.tecnicos : [], os: vazio(l.num_os) ? '' : String(l.num_os),
       confirmado: ehSim(oc, 'vaz_confirmado', l.vaz_confirmado), reparado: ehSim(oc, 'vaz_repaarado', l.vaz_repaarado)
     }
   }).sort((a, b) => (b.data || 0) - (a.data || 0) || b.id - a.id)

@@ -412,9 +412,9 @@
           "bbox": {
             "left": "0px",
             "top": "0px",
-            "width": "25%",
+            "width": "31%",
             "height": "56px",
-            "right": "75%",
+            "right": "69%",
             "bottom": "40px"
           },
           "setting": {
@@ -434,9 +434,9 @@
           "type": "WIDGET",
           "widgetId": "widget_13",
           "bbox": {
-            "left": "25.5%",
+            "left": "31%",
             "top": "12px",
-            "width": "74%",
+            "width": "68.5%",
             "height": "32px",
             "right": "0.5%",
             "bottom": "52px"
@@ -460,9 +460,9 @@
           "bbox": {
             "left": "12px",
             "top": "58px",
-            "width": "64%",
+            "width": "69%",
             "height": "36px",
-            "right": "35%",
+            "right": "30%",
             "bottom": "2px"
           },
           "setting": {
@@ -481,9 +481,9 @@
           "type": "WIDGET",
           "widgetId": "widget_110",
           "bbox": {
-            "left": "66%",
+            "left": "71%",
             "top": "58px",
-            "width": "33%",
+            "width": "28%",
             "height": "36px",
             "right": "1%",
             "bottom": "2px"
@@ -561,7 +561,7 @@
         "4": {
           "type": "WIDGET",
           "bbox": {
-            "left": "28.8889%",
+            "left": "86%",
             "top": "3px",
             "width": "50.00px",
             "height": "50px",
@@ -590,7 +590,7 @@
             "right": "50.00px",
             "top": "0px",
             "bottom": "42px",
-            "width": "100%",
+            "width": "85%",
             "height": "56px"
           },
           "setting": {
@@ -600,7 +600,7 @@
               "top": true,
               "bottom": false,
               "height": "CUSTOM",
-              "width": "STRETCH"
+              "width": "CUSTOM"
             },
             "vCenter": false,
             "hCenter": false
@@ -643,8 +643,8 @@
           "type": "WIDGET",
           "widgetId": "widget_7",
           "bbox": {
-            "width": "50.00px",
-            "height": "30px"
+            "width": "92px",
+            "height": "24px"
           },
           "setting": {
             "autoProps": {
@@ -736,7 +736,7 @@
             "right": "50.00px",
             "top": "0px",
             "bottom": "42px",
-            "width": "100%",
+            "width": "90%",
             "height": "56px"
           },
           "setting": {
@@ -745,7 +745,7 @@
               "right": false,
               "top": true,
               "bottom": false,
-              "width": "STRETCH",
+              "width": "CUSTOM",
               "height": "CUSTOM"
             },
             "vCenter": false,
@@ -2176,11 +2176,11 @@
           "widgetId": "widget_50",
           "bbox": {
             "left": "1%",
-            "top": "0.5%",
+            "top": "76.5%",
             "width": "98%",
-            "height": "44%",
+            "height": "23%",
             "right": "1%",
-            "bottom": "55.5%"
+            "bottom": "0.5%"
           },
           "setting": {
             "autoProps": {
@@ -2198,11 +2198,11 @@
           "widgetId": "widget_47",
           "bbox": {
             "left": "1%",
-            "top": "45.5%",
+            "top": "0.5%",
             "width": "98%",
-            "height": "27%",
+            "height": "34%",
             "right": "1%",
-            "bottom": "27.5%"
+            "bottom": "65.5%"
           },
           "setting": {
             "autoProps": {
@@ -2220,11 +2220,11 @@
           "widgetId": "widget_70",
           "bbox": {
             "left": "1%",
-            "top": "73.5%",
+            "top": "35.5%",
             "width": "98%",
-            "height": "26%",
+            "height": "40%",
             "right": "1%",
-            "bottom": "0.5%"
+            "bottom": "24.5%"
           },
           "setting": {
             "autoProps": {
@@ -2603,7 +2603,7 @@
               "filename": null,
               "originalName": null,
               "path": null,
-              "color": "#fff",
+              "color": "#1f3b4d",
               "size": 20,
               "inlineSvg": false
             }
@@ -8362,12 +8362,12 @@
           "dnCavalete": 0.001,
           "diasVisivel": 7,
           "diasNaoVisivel": 9,
-          "tarifaM3": 6.98,
+          "tarifaM3": 3,
           "tarifa": {
-            "valor": 6.98,
+            "valor": 3,
             "categoria": "Valor de referência informado pela Effico",
-            "fonte": "Informado pelo usuário em 04/12/2026",
-            "vigencia": "a partir de 04/12/2026",
+            "fonte": "Informado pelo usuário em 07/12/2026",
+            "vigencia": "a partir de 07/12/2026",
             "historico": [
               {
                 "valor": 2.18,
@@ -8390,6 +8390,13 @@
                 "fonte": "Informado pelo usuário",
                 "alteradoEm": "2026-12-04",
                 "obs": "em uso"
+              },
+              {
+                "valor": 6.98,
+                "categoria": "Valor de referência informado pela Effico",
+                "fonte": "Informado pelo usuário em 04/12/2026",
+                "alteradoEm": "2026-12-07",
+                "obs": "substituído por 3,00"
               }
             ]
           }
@@ -8440,12 +8447,12 @@
           "dnCavalete": 0.001,
           "diasVisivel": 7,
           "diasNaoVisivel": 9,
-          "tarifaM3": 6.98,
+          "tarifaM3": 3,
           "tarifa": {
-            "valor": 6.98,
+            "valor": 3,
             "categoria": "Valor de referência informado pela Effico",
-            "fonte": "Informado pelo usuário em 04/12/2026",
-            "vigencia": "a partir de 04/12/2026",
+            "fonte": "Informado pelo usuário em 07/12/2026",
+            "vigencia": "a partir de 07/12/2026",
             "historico": [
               {
                 "valor": 2.18,
@@ -8468,6 +8475,13 @@
                 "fonte": "Informado pelo usuário",
                 "alteradoEm": "2026-12-04",
                 "obs": "em uso"
+              },
+              {
+                "valor": 6.98,
+                "categoria": "Valor de referência informado pela Effico",
+                "fonte": "Informado pelo usuário em 04/12/2026",
+                "alteradoEm": "2026-12-07",
+                "obs": "substituído por 3,00"
               }
             ]
           },

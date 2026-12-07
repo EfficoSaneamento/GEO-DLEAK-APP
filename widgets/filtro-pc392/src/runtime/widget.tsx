@@ -87,6 +87,15 @@ const CSS = `
 .fpc-sep{width:1px;height:20px;background:${T.border};margin:0 2px}
 .fpc-n{color:${T.muted};font-size:12px}
 .fpc-n b{color:${T.text};font-size:14px;font-variant-numeric:tabular-nums}
+/* notebook (≤1600px): chips mais justos e só o ícone no lugar do rótulo, para caber o contador */
+@media (max-width:1600px){.fpc{gap:6px}.fpc-ch{padding:0 9px;gap:5px}.fpc-ch .v{max-width:140px}}
+@media (max-width:1300px){.fpc-ch svg:first-child+.k{display:none}}
+@media (max-width:1250px) and (min-width:641px){.fpc-n{font-size:0}.fpc-n b{font-size:13px}}
+/* cabeçalho do app (este widget está em todas as páginas): menu (widget_13) e nome do projeto (widget_8) cabendo em cada tela */
+@media (max-width:1700px){[data-widgetid="widget_13"] .jimu-nav-link{padding-left:9px!important;padding-right:9px!important}}
+@media (max-width:1450px){[data-widgetid="widget_13"] .jimu-nav-link{font-size:13px!important}}
+@media (max-width:1250px){[data-widgetid="widget_13"] .jimu-nav-link .jimu-icon{display:none!important}[data-widgetid="widget_13"] .jimu-nav-link{padding-left:7px!important;padding-right:7px!important}}
+@media (max-width:1250px) and (min-width:641px){[data-widgetid="widget_8"] p:not(:first-child){display:none}}
 .fpc-limpar{border:0;background:none;color:${T.accent};font:inherit;font-size:12px;font-weight:600;cursor:pointer;padding:4px 6px;border-radius:6px}
 .fpc-limpar:hover{background:${T.accentSoft}}
 .fpc-pop{position:fixed;z-index:20000;background:#fff;border:1px solid ${T.border};border-radius:10px;box-shadow:0 12px 32px rgba(16,24,40,.18);padding:8px;font-family:${FONTE};font-size:13px;color:${T.text};min-width:240px;max-height:min(420px,70vh);overflow:auto}

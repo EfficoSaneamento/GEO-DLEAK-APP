@@ -8,13 +8,13 @@ export const T = {
 /** Cor fixa de cada situação do vazamento — a mesma em listas, indicadores, gráficos e etiquetas.
  *  Total/apontados usa T.accent (não é uma situação). */
 export const S = {
-  semOS: '#d97706', // aguardando OS
-  osAberta: '#2563eb', // OS aberta, aguardando validação
-  confirmado: '#65a30d', // confirmado pelo cliente
+  semOS: '#E0A100', // aguardando OS (cores = simbologia-pc392.ts / mapa do Início)
+  osAberta: '#007AC2', // em validação (azul do Início)
+  confirmado: '#71C96E', // confirmado pelo cliente (verde do Início)
   reparado: '#0f766e', // reparado (verde-azulado: o verde-escuro ficava igual ao "confirmado")
   total: '#334e68', // total de apontados (neutro)
-  devolvido: '#dc2626', // devolvido para nova OS
-  naoConfirmado: '#5f6b76'
+  devolvido: '#7C3AED', // reabertura: devolvido para nova OS
+  naoConfirmado: '#C93100' // não confirmado / descartado (vermelho do Início)
 }
 export const FONTE ='"Segoe UI", Roboto, Arial, sans-serif'
 

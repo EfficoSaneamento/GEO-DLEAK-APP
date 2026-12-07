@@ -34,7 +34,12 @@ export const CSS_BASE = `
 .gpc-rl .tp i,.gpc-rl .dt{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:baseline}
 .gpc-rl .st{border-radius:999px;padding:1px 8px;font-weight:600;white-space:nowrap;font-size:11px}
 .gpc-rl .ok{color:#2e7d32;font-weight:700}
+.gpc-rl .nao{color:#C93100;font-weight:700}
+.gpc-rl .ag{color:#8a97a3}
+.gpc-rl small.mais{color:#8a97a3;font-weight:600}
 .gpc-lnk{border:0;background:none;color:${T.navy};text-decoration:underline;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+.gpc-rl td.tecs{white-space:normal;max-width:none;min-width:150px;line-height:1.35}
+.gpc-rl td.tecs span{display:block;white-space:nowrap}
 .gpc-rl small.sub{display:block;color:${T.muted};font-weight:400;font-size:11px}
 `
 
@@ -84,7 +89,7 @@ export function BaseVazamentos ({ r, agrupar, onAgrupar, selRel, selRua, selVaz,
     }
     const casaGrupo = (g: Grupo) => {
       if (!t) return true
-      if (g.rel) return num ? !pedeVaz && String(g.rel.id) === t : norm(`${g.rel.planta} ${g.rel.tecnico} ${g.rel.setor} ${dataBR(g.rel.data)}`).includes(t)
+      if (g.rel) return num ? !pedeVaz && String(g.rel.id) === t : norm(`${g.rel.planta} ${g.rel.tecnicos.join(' ')} ${g.rel.setor} ${dataBR(g.rel.data)}`).includes(t)
       return !num && norm(`${g.rua.nome} ${g.rua.setor}`).includes(t)
     }
     const l = grupos.map(g => {
@@ -116,26 +121,44 @@ export function BaseVazamentos ({ r, agrupar, onAgrupar, selRel, selRua, selVaz,
   const vis = lista.slice(p * POR_PAG, (p + 1) * POR_PAG)
   const z = <span className='z'>–</span>
   const n = (v: number, d = 0) => v ? fmt(v, d) : z
-  const resumoTipos = (vs: VazLinha[]) => {
-    const m = new Map<string, number>(); vs.forEach(v => m.set(v.tipo, (m.get(v.tipo) || 0) + 1))
-    return <span className='tp'>{[...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([tp, c]) => <span key={tp}><i style={{ background: corTipo(tp) }} />{tp} {c}</span>)}{m.size > 3 ? <span>+{m.size - 3}</span> : null}</span>
-  }
   const alternar = (k: string) => setAbertos(a => { const b = new Set(a); if (b.has(k)) b.delete(k); else b.add(k); return b })
-  const COLS = 14 + (r.temOS ? 1 : 0)
+  // "Por relatório": sem endereço, sem confirmados/reparados; Vazamentos → Tipo → Km → Ligações; técnicos = equipe completa
+  // regra das linhas: recolhida (relatório/rua) = planta e setor · expandida (vazamento) = tipo, confirmado e reparado
+  const ehRel = agrupar === 'rel'
+  const ehRua = agrupar === 'rua'
+  const COLS = (ehRel ? 10 : ehRua ? 13 : 14) + (r.temOS ? 1 : 0)
+  const confTx = (x: VazLinha) => x.confirmado ? <span className='ok'>Sim</span> : x.sit === 'naoConfirmado' ? <span className='nao'>Não</span> : <span className='ag'>Aguardando</span>
+  const repTx = (x: VazLinha) => x.reparado ? <span className='ok'>Sim</span> : <span className='ag'>Não</span>
+  const plantasTx = (l: string[]) => !l.length ? z : l.length <= 2 ? l.join(', ') : <span title={l.join(', ')}>{l.slice(0, 2).join(', ')} <small className='mais'>+{l.length - 2}</small></span>
+  const sit1 = (x: VazLinha) => <td className='e'><span className='st' style={{ background: `${COR_SIT[x.sit]}22`, color: COR_SIT[x.sit] }}>{rot[x.sit]}</span></td>
+  const tecs = (l: string[]) => <td className='e tecs'>{l.length ? l.map(nm => <span key={nm}>{nm}</span>) : z}</td>
 
-  const linhaVaz = (x: VazLinha, filho: boolean) => (
+  const linhaVaz = (x: VazLinha, filho: boolean) => ehRel ? (
     <tr key={`v${x.id}`} className={`${filho ? 'f' : ''} ${selVaz === x.id ? 'sel' : ''}`} title={`Ver no mapa o EF.VAZ.${x.id}`} onClick={() => onVaz(x)}>
-      <td className='e'><span className='gpc-nr'>EF.VAZ.{x.id}</span>{agrupar !== 'rel' && x.relatorio ? <small className='sub'>relatório Nº {x.relatorio}</small> : null}</td>
+      <td className='e'><span className='gpc-nr'>EF.VAZ.{x.id}</span></td>
+      <td className='e'>{x.data ? dataBR(x.data) : z}</td>
+      <td className='e'>{z}</td>
+      <td className='e'>{z}</td>
+      <td className='e'>{z}</td>
+      <td className='v'>1</td>
+      <td className='e'><i className='dt' style={{ background: corTipo(x.tipo) }} />{x.tipo}</td>
+      <td>{z}</td><td>{z}</td>
+      {sit1(x)}
+      {r.temOS && <td className='e'>{x.os || z}</td>}
+    </tr>
+  ) : (
+    <tr key={`v${x.id}`} className={`${filho ? 'f' : ''} ${selVaz === x.id ? 'sel' : ''}`} title={`Ver no mapa o EF.VAZ.${x.id}`} onClick={() => onVaz(x)}>
+      <td className='e'><span className='gpc-nr'>EF.VAZ.{x.id}</span>{x.relatorio ? <small className='sub'>relatório Nº {x.relatorio}</small> : null}</td>
       <td className='e'>{x.data ? dataBR(x.data) : z}</td>
       <td className='e' title={x.tecnico}>{x.tecnico || z}</td>
-      <td className='e'>{x.planta || z}</td>
-      <td className='e'>{x.setor || z}</td>
-      <td className='e' title={`${x.rua}${x.numero ? `, ${x.numero}` : ''}`}>{x.rua ? `${x.rua}${x.numero ? `, ${x.numero}` : ''}` : z}</td>
+      <td className='e'>{ehRua ? z : (x.planta || z)}</td>
+      <td className='e'>{ehRua ? z : (x.setor || z)}</td>
+      {!ehRua && <td className='e' title={`${x.rua}${x.numero ? `, ${x.numero}` : ''}`}>{x.rua ? `${x.rua}${x.numero ? `, ${x.numero}` : ''}` : z}</td>}
       <td className='e'><i className='dt' style={{ background: corTipo(x.tipo) }} />{x.tipo}</td>
       <td className='e'><span className='st' style={{ background: `${COR_SIT[x.sit]}22`, color: COR_SIT[x.sit] }}>{rot[x.sit]}</span></td>
       {r.temOS && <td className='e'>{x.os || z}</td>}
       <td>{z}</td><td>{z}</td><td className='v'>1</td>
-      <td>{x.confirmado ? <span className='ok'>✓</span> : z}</td><td>{x.reparado ? <span className='ok'>✓</span> : z}</td>
+      <td>{confTx(x)}</td><td>{repTx(x)}</td>
     </tr>
   )
 
@@ -145,8 +168,8 @@ export function BaseVazamentos ({ r, agrupar, onAgrupar, selRel, selRua, selVaz,
         <div>Relatórios<b>{fmt(nRel)}</b></div>
         <div>Ruas<b>{fmt(nRua)}</b></div>
         <div>Vazamentos<b>{fmt(vazF.length)}</b></div>
-        <div>Confirmados<b>{fmt(conta(v => v.confirmado))}</b></div>
-        <div>Reparados<b>{fmt(conta(v => v.reparado))}</b></div>
+        {!ehRel && <div>Confirmados<b>{fmt(conta(v => v.confirmado))}</b></div>}
+        {!ehRel && <div>Reparados<b>{fmt(conta(v => v.reparado))}</b></div>}
         {km !== null && <div>Km percorridos<b>{fmt(km, 1)}</b></div>}
         {km !== null && <div>Vazamentos por km<b>{km ? fmt(vazF.length / km, 2) : '–'}</b></div>}
       </div>
@@ -172,17 +195,21 @@ export function BaseVazamentos ({ r, agrupar, onAgrupar, selRel, selRua, selVaz,
       </div>
       <div style={{ overflowX: 'auto' }}>
         <table className='gpc-rl'>
-          <thead><tr>
-            <th className='e'>{agrupar === 'rel' ? 'Nº relatório / EF.VAZ' : agrupar === 'rua' ? 'Rua / EF.VAZ' : 'EF.VAZ'}</th>
-            <th className='e'>Data</th><th className='e'>Técnico</th><th className='e'>Planta</th><th className='e'>Setor</th><th className='e'>Endereço</th>
+          <thead>{ehRel
+            ? <tr>
+                <th className='e'>Nº relatório / EF.VAZ</th><th className='e'>Data</th><th className='e'>Técnicos</th><th className='e'>Planta</th><th className='e'>Setor</th>
+                <th>Vazamentos</th><th className='e'>Tipo</th><th>Km</th><th>Ligações</th><th className='e'>Situação</th>{r.temOS && <th className='e'>OS</th>}
+              </tr>
+            : <tr>
+            <th className='e'>{agrupar === 'rua' ? 'Rua / EF.VAZ' : 'EF.VAZ'}</th>
+            <th className='e'>Data</th><th className='e'>Técnico</th><th className='e'>Planta</th><th className='e'>Setor</th>{!ehRua && <th className='e'>Endereço</th>}
             <th className='e'>Tipo</th><th className='e'>Situação</th>{r.temOS && <th className='e'>OS</th>}
             <th>Km</th><th>Ligações</th><th>Vazamentos</th><th>Confirm.</th><th>Reparados</th>
-          </tr></thead>
+          </tr>}</thead>
           <tbody>
             {agrupar === 'vaz' && (vis as VazLinha[]).map(x => linhaVaz(x, false))}
             {agrupar !== 'vaz' && (vis as Grupo[]).map(g => {
               const aberto = abertos.has(g.k)
-              const conf = g.vaz.filter(v => v.confirmado).length; const rep = g.vaz.filter(v => v.reparado).length
               const clicar = () => { if (g.vaz.length) alternar(g.k); if (g.rel) onRel(g.rel); else onRua(g.rua) }
               const sel = g.rel ? selRel === g.rel.id : selRua === g.rua.nome
               return (
@@ -193,25 +220,29 @@ export function BaseVazamentos ({ r, agrupar, onAgrupar, selRel, selRua, selVaz,
                       ? <React.Fragment>
                           <td className='e'><span className='seta'>{g.vaz.length ? '›' : ''}</span><span className='gpc-nr'>Nº {g.rel.id}</span></td>
                           <td className='e'>{dataBR(g.rel.data)}{g.rel.turno && g.rel.turno.toLowerCase() !== 'diurno' ? <small style={{ color: T.muted }}> · {g.rel.turno}</small> : null}</td>
-                          <td className='e' title={g.rel.tecnico}>{g.rel.tecnico || z}</td>
+                          {tecs(g.rel.tecnicos)}
                           <td className='e'>{g.rel.planta || z}</td>
                           <td className='e'>{g.rel.setor || z}</td>
-                          <td className='e'>{g.vaz.length ? <span className='tp'>{fmt(new Set(g.vaz.map(v => v.chaveRua).filter(Boolean)).size)} rua(s)</span> : z}</td>
+                          <td className='v'>{n(g.vaz.length)}{filtrando && g.total !== g.vaz.length ? <small className='sub'>de {fmt(g.total)}</small> : null}</td>
+                          <td className='e'>{z}</td>
+                          <td>{n(g.rel.km, 2)}</td><td>{n(g.rel.ligacoes)}</td>
+                          <td className='e'>{z}</td>
+                          {r.temOS && <td className='e'>{z}</td>}
                         </React.Fragment>
-                      : <React.Fragment>
-                          <td className='e' title={g.rua.nome}><span className='seta'>{g.vaz.length ? '›' : ''}</span>{g.rua.nome}</td>
-                          <td className='e'>{g.rua.ultimo ? dataBR(g.rua.ultimo) : z}<small className='sub'>último apontamento</small></td>
-                          <td className='e'><span className='tp'>{fmt(new Set(g.vaz.map(v => v.tecnico).filter(Boolean)).size)} técnico(s)</span></td>
-                          <td className='e'><span className='tp'>{fmt(g.rua.plantas)} planta(s)</span></td>
-                          <td className='e'>{g.rua.setor || z}</td>
-                          <td className='e'><span className='tp'>{fmt(g.rua.relatorios)} relatório(s)</span></td>
-                        </React.Fragment>}
-                    <td className='e'>{g.vaz.length ? resumoTipos(g.vaz) : z}</td>
-                    <td className='e'>{z}</td>
-                    {r.temOS && <td className='e'>{z}</td>}
-                    <td>{g.rel ? n(g.rel.km, 2) : z}</td><td>{g.rel ? n(g.rel.ligacoes) : z}</td>
-                    <td className='v'>{n(g.vaz.length)}{filtrando && g.total !== g.vaz.length ? <small className='sub'>de {fmt(g.total)}</small> : null}</td>
-                    <td>{n(conf)}</td><td>{n(rep)}</td>
+                      : null}
+                    {!g.rel && <React.Fragment>
+                      <td className='e' title={g.rua.nome}><span className='seta'>{g.vaz.length ? '›' : ''}</span>{g.rua.nome}</td>
+                      <td className='e'>{g.rua.ultimo ? dataBR(g.rua.ultimo) : z}<small className='sub'>último apontamento</small></td>
+                      <td className='e'><span className='tp'>{fmt(new Set(g.vaz.flatMap(v => v.tecnicos)).size)} técnico(s)</span></td>
+                      <td className='e'>{plantasTx(g.rua.plantasNomes)}</td>
+                      <td className='e'>{g.rua.setor || z}</td>
+                      <td className='e'>{z}</td>
+                      <td className='e'>{z}</td>
+                      {r.temOS && <td className='e'>{z}</td>}
+                      <td>{z}</td><td>{z}</td>
+                      <td className='v'>{n(g.vaz.length)}{filtrando && g.total !== g.vaz.length ? <small className='sub'>de {fmt(g.total)}</small> : null}</td>
+                      <td>{z}</td><td>{z}</td>
+                    </React.Fragment>}
                   </tr>
                   {aberto && g.vaz.map(v => linhaVaz(v, true))}
                 </React.Fragment>
@@ -220,11 +251,18 @@ export function BaseVazamentos ({ r, agrupar, onAgrupar, selRel, selRua, selVaz,
             {!vis.length && <tr><td colSpan={COLS} className='e' style={{ textAlign: 'center', color: T.muted, padding: 16 }}>Nada encontrado.</td></tr>}
           </tbody>
           {lista.length > 0 && (
-            <tfoot><tr>
-              <td className='e' colSpan={8 + (r.temOS ? 1 : 0)}>Total ({fmt(lista.length)} {agrupar === 'rel' ? 'relatórios' : agrupar === 'rua' ? 'ruas' : 'vazamentos'})</td>
-              <td>{km !== null ? fmt(km, 2) : z}</td><td>{agrupar === 'rel' ? fmt(relsF.reduce((s, x) => s + x.ligacoes, 0)) : z}</td>
+            <tfoot>{ehRel
+              ? <tr>
+                  <td className='e' colSpan={5}>Total ({fmt(lista.length)} relatórios)</td>
+                  <td>{fmt(vazF.length)}</td><td />
+                  <td>{fmt(km || 0, 2)}</td><td>{fmt(relsF.reduce((s, x) => s + x.ligacoes, 0))}</td>
+                  <td colSpan={1 + (r.temOS ? 1 : 0)} />
+                </tr>
+              : <tr>
+              <td className='e' colSpan={(ehRua ? 7 : 8) + (r.temOS ? 1 : 0)}>Total ({fmt(lista.length)} {agrupar === 'rua' ? 'ruas' : 'vazamentos'})</td>
+              <td>{km !== null ? fmt(km, 2) : z}</td><td>{z}</td>
               <td>{fmt(vazF.length)}</td><td>{fmt(conta(v => v.confirmado))}</td><td>{fmt(conta(v => v.reparado))}</td>
-            </tr></tfoot>
+            </tr>}</tfoot>
           )}
         </table>
       </div>

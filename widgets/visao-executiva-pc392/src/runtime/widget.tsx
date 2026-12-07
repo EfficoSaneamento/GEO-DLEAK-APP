@@ -195,11 +195,11 @@ const CSS = `
 .vex-sim .res b{display:block;font-size:1.5em;color:${C.texto};font-variant-numeric:tabular-nums}
 .vex-sim .res .r b{color:${C.vermelho}}.vex-sim .res .g b{color:${C.verde}}
 .vex-selo{display:inline-block;font-size:.72em;font-weight:800;letter-spacing:.08em;color:#0b1917;background:${C.ambar};border-radius:6px;padding:2px 8px}
-@container vex (max-width:1400px){.vex-corpo{grid-template-columns:minmax(0,1fr) minmax(300px,34%)}.vex-k .t{font-size:11px}.vex-k .v{font-size:clamp(22px,2.9cqw,40px)}.vex-k .v2{font-size:clamp(13px,1.4cqw,20px)}.vex-k .s,.vex-k .s2{font-size:11px}}
+@container vex (max-width:1400px){.vex-corpo{grid-template-columns:minmax(0,1fr) minmax(300px,34%)}.vex-k .t{font-size:11px}.vex-k .v{font-size:clamp(20px,2.2cqw,34px)}.vex-k .v2{font-size:clamp(13px,1.4cqw,20px)}.vex-k .s,.vex-k .s2{font-size:11px}}
 @container vex (max-width:1280px){.vex-top{flex-wrap:wrap}.vex-dir{margin-left:0;flex:1 1 100%;justify-content:space-between}}
 @container vex (max-width:1100px){.vex-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.vex-k{min-height:118px}.vex-k .v{font-size:clamp(24px,4cqw,40px)}.vex-k .v2{font-size:clamp(14px,2cqw,22px)}.vex-ficha{width:auto;left:12px}.vex-sim{grid-template-columns:1fr}.vex-corpo{grid-template-columns:1fr}.vex-mapa{height:min(460px,60vh)}.vex-av{max-height:420px}}
 @container vex (max-width:640px){.vex-dir{justify-content:flex-start;gap:6px}.vex-bt{height:32px;padding:0 10px;font-size:12px}.vex-rel b{font-size:26px}.vex-marca p{white-space:normal}.vex-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.vex-k{min-height:108px}.vex-k .v{font-size:clamp(22px,7cqw,34px)}.vex-k .v2{font-size:clamp(13px,3.6cqw,18px)}.vex-top{flex-wrap:wrap}.vex-dir{margin-left:0}}
-@container vex (max-width:380px){.vex-kpis{grid-template-columns:1fr}}
+@container vex (max-width:330px){.vex-kpis{grid-template-columns:1fr}}
 @media (max-width:1100px){.vex{overflow:auto;grid-template-rows:auto auto auto auto;align-content:start}.vex-slide{min-height:min(560px,75vh)}.vex-ch svg{min-height:300px}}
 @media (max-width:700px){.vex-ev{grid-template-columns:1fr}.vex-st{flex-direction:row;flex-wrap:wrap}.vex-st .vex-k{flex:1 1 140px}.vex-sr{grid-template-columns:24px minmax(90px,1fr) repeat(2,minmax(56px,.6fr));font-size:12px}.vex-sr>:nth-child(3),.vex-sr>:nth-child(6){display:none}}
 @media (prefers-reduced-motion:reduce){.vex-avl.rola,.vex-tk div,.vex-vivo i,.vex-k.alerta.pulsa{animation:none}}

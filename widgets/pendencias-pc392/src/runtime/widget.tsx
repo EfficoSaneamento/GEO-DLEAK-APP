@@ -34,6 +34,8 @@ const CSS = `
 .pdc-aj:hover{border-color:${T.navy};background:#fff}
 .pdc-rod{font-size:11px;color:${T.muted};border-top:1px solid #eef1f4;padding-top:8px;display:flex;align-items:center;gap:6px}
 .pdc-rod i{width:8px;height:8px;border-radius:50%;display:inline-block}
+@media (max-width:1250px){.pdc{padding:10px;gap:8px}.pdc-c{padding:8px 9px;gap:8px}.pdc-c .ic{width:28px;height:28px;border-radius:8px}.pdc-c .t{font-size:12px;flex-wrap:wrap;gap:3px 6px;line-height:1.25}.pdc-c .ir{padding:3px 7px}}
+@media (max-width:1100px) and (min-width:641px){.pdc-c .ic{display:none}}
 `
 
 const hojeISO = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date())

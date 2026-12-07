@@ -7,13 +7,13 @@ import { U, Icone, EstiloUI, Tendencia, Mini, janelas, semanas, ErroCaixa } from
 // useDataSources: [0] OCORRÊNCIAS · [1] RELATÓRIOS · [2] EXTENSÃO PERCORRIDA.
 
 const CAMPOS = [
-  ['objectid', 'data_rel_v', 'vaz_confirmado'],
+  ['objectid', 'data_rel_v', 'vaz_confirmado', 'rua_esq_vaz'],
   ['objectid', 'data_relatorio', 'ligacao_total'],
   ['objectid', 'data_rel_r', 'km_percorrido']
 ]
 
 const CSS = `
-.cin{height:100%;width:100%;box-sizing:border-box;font-family:${FONTE};color:${T.text};display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:2px}
+.cin{height:100%;width:100%;box-sizing:border-box;font-family:${FONTE};color:${T.text};display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:2px}
 .cin *{box-sizing:border-box}
 .cin-c{background:#fff;border:1px solid ${T.border};border-radius:${U.raio};box-shadow:${U.sombra};padding:10px 14px;display:flex;flex-direction:column;min-width:0;overflow:hidden;position:relative}
 .cin-c:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
@@ -24,8 +24,15 @@ const CSS = `
 .cin-v small{font-size:.5em;color:${T.muted};font-weight:600;margin-left:4px}
 .cin-s{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:${T.muted};margin-top:3px;min-height:18px}
 .cin-s b{color:#15803d}
-@media (max-width:1100px){.cin{grid-template-columns:repeat(3,minmax(0,1fr));height:auto}}
-@media (max-width:640px){.cin{grid-template-columns:repeat(2,minmax(0,1fr))}.cin-c:last-child{grid-column:1/-1}}
+.cin-h{flex:none}
+.cin-s{flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
+.cin-c svg{flex:none}
+/* telas baixas (notebook 1366×768 e afins): o cartão encolhe sem perder o título */
+@media (max-height:900px){.cin{gap:8px}.cin-c{padding:7px 12px}.cin-h{font-size:10.5px;gap:6px}.cin-h .ic{width:20px;height:20px;border-radius:6px}.cin-v{font-size:clamp(18px,1.7vw,26px)}.cin-s{font-size:11px;margin-top:1px;min-height:0}.cin-m svg{height:22px;width:64px}}
+@media (max-height:700px){.cin-s{display:none}}
+@media (max-width:1250px){.cin-m svg{display:none}.cin-h .ic{display:none}}
+@media (max-width:860px){.cin{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr}}
+@media (max-width:640px){.cin{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.cin-c{padding:6px 10px}.cin-h{font-size:10px;letter-spacing:.03em}.cin-v{font-size:19px}.cin-s{font-size:10.5px;min-height:0}}
 `
 
 const ehVal = (f: Fonte, v: any, re: RegExp) => !vazio(v) && re.test(String(nomeDe(f, 'vaz_confirmado', v) || v).trim())
@@ -53,14 +60,18 @@ const Widget = (props: AllWidgetProps<any>) => {
   const c = React.useMemo(() => {
     const out: any = {}
     if (oc) {
-      const pts = oc.linhas.map(l => ({ t: Number(l.data_rel_v) || null }))
+      // apontamentos "vazios" (formulário enviado sem dados: sem rua de referência, data e tipo) não contam como apontados
+      const temRef = oc.linhas.some(l => l.rua_esq_vaz !== undefined)
+      const validos = temRef ? oc.linhas.filter(l => !vazio(l.rua_esq_vaz)) : oc.linhas
+      const pts = validos.map(l => ({ t: Number(l.data_rel_v) || null }))
       const sim = oc.linhas.filter(l => ehVal(oc, l.vaz_confirmado, /^sim$/i))
       const nao = oc.linhas.filter(l => ehVal(oc, l.vaz_confirmado, /^n[aã]o$/i))
       const ptsSim = sim.map(l => ({ t: Number(l.data_rel_v) || null }))
       const ptsNao = nao.map(l => ({ t: Number(l.data_rel_v) || null }))
       const js = janelas(ptsSim); const jn = janelas(ptsNao)
       const ss = semanas(ptsSim); const sn = semanas(ptsNao)
-      out.ap = { total: oc.linhas.length, j: janelas(pts), serie: semanas(pts) }
+      out.ap = { total: validos.length, j: janelas(pts), serie: semanas(pts) }
+      out.nc = { total: nao.length, j: jn, serie: sn, pct: sim.length + nao.length ? nao.length / (sim.length + nao.length) * 100 : null }
       out.cf = {
         total: sim.length, validados: sim.length + nao.length,
         taxa: sim.length + nao.length ? sim.length / (sim.length + nao.length) * 100 : null,
@@ -116,6 +127,10 @@ const Widget = (props: AllWidgetProps<any>) => {
             v={c.cf ? <>{fmt(c.cf.total)}<small>{c.cf.taxa === null ? '' : `${fmt(c.cf.taxa, 1)}%`}</small></> : carregando}
             tend={c.cf && <Tendencia atual={c.cf.tAtual} anterior={c.cf.tAnt} modo='pp' />}
             sub={c.cf ? <span title='Assertividade = confirmados ÷ validados pelo cliente (sim + não)'>assertividade · {fmt(c.cf.validados)} validados</span> : ''} />
+          <Cartao t='Não confirmados pelo cliente' ic='fechar' cor={S.naoConfirmado} serie={c.nc?.serie}
+            v={c.nc ? <>{fmt(c.nc.total)}<small>{c.nc.pct === null ? '' : `${fmt(c.nc.pct, 1)}%`}</small></> : carregando}
+            tend={c.nc && <Tendencia atual={c.nc.j.atual} anterior={c.nc.j.anterior} sobeEhBom={false} />}
+            sub={c.nc ? <span title='Validados pelo cliente como NÃO (vaz_confirmado = Não)'>{fmt(c.nc.j.atual)} nos {ult30}</span> : ''} />
         </>}
     </div>
   )

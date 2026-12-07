@@ -23,7 +23,7 @@ const CAMPOS_EXT = ['objectid', 'data_rel_r', 'km_percorrido', 'diametro_rede']
 type Conf = 'sim' | 'nao' | 'aguardando'
 type Aba = 'tipos' | 'diaria' | 'vazkm' | 'diametro'
 const ORDEM_SIT: Sit[] = ['semOS', 'osAberta', 'confirmado', 'reparado', 'naoConfirmado', 'devolvido']
-const COR_CONF: { [k in Conf]: string } = { sim: S.confirmado, nao: '#94a3b8', aguardando: '#d6dde3' }
+const COR_CONF: { [k in Conf]: string } = { sim: S.confirmado, nao: S.naoConfirmado, aguardando: '#A9D3EE' } // mesmas cores do mapa do Início (aguardando = azul de "em validação", claro)
 const ROT_CONF: { [k in Conf]: string } = { sim: 'Confirmado (Sim)', nao: 'Não confirmado (Não)', aguardando: 'Aguardando validação' }
 
 interface Vz { id: number, data: number | null, dia: string | null, rua: string, ruaBruta: string, numero: string, tipoCod: string, tipo: string, visivel: string, conf: Conf, preenchido: boolean, sit: Sit, os: string }
@@ -94,6 +94,10 @@ const CSS = `
 .ind-nota{font-size:11px;color:${T.muted}}
 .ind-msg{display:flex;align-items:center;justify-content:center;height:100%;min-height:200px;color:${T.muted};font-size:13px;text-align:center}
 .ind-btn{border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:6px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+@media (max-width:1560px){.ind-k{padding:10px 12px;gap:9px}.ind-k .ic{width:30px;height:30px;border-radius:8px}.ind-k .ic svg{width:17px;height:17px}.ind-k .v{font-size:21px}}
+@media (max-width:1400px) and (min-width:761px){.ind-k .ic{display:none}.ind-kpis{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@media (max-width:1150px) and (min-width:761px){.ind-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:760px){.ind-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ind-k{padding:9px 11px}.ind-k .ic{display:none}.ind-k:last-child{grid-column:1/-1}.ind-k .v{font-size:20px}}
 @media (max-width:1300px){.ind-main{grid-template-columns:1fr 1fr;height:auto}.ind-main>.ind-card{height:460px}}
 @media (max-width:760px){.ind-main{grid-template-columns:1fr}}
 `

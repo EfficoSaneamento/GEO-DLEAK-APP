@@ -1,7 +1,8 @@
 import { React, type AllWidgetProps, DataSourceComponent, type DataSource, type IMUseDataSource } from 'jimu-core'
 import { buscar, fmt, pct, T, S, FONTE, baixarCSV, imprimirPainel, filtroAtual, dia, dataBR } from 'widgets/shared-code/pc392'
 import { calcular, kpisDoMes, ORDEM_SIT, type Resumo, type Mes, type Rua, type Setor, type RelatorioLinha, chaveRua } from './calc'
-import { MapaPC392, COR_SIT, ROT_SIT, corTipo, whereValores } from 'widgets/shared-code/mapa-pc392'
+import { MapaPC392, COR_SIT, ROT_SIT, corTipo, whereValores, ICONE_SIT } from 'widgets/shared-code/mapa-pc392'
+import { iconeGota } from 'widgets/shared-code/simbologia-pc392'
 import { BaseVazamentos, CSS_BASE, type Agrupar } from './base'
 import { Icone, Esqueleto, ErroCaixa, EstiloUI, Tendencia, SeloMeta, corMeta, UI_CSS } from 'widgets/shared-code/ui-pc392'
 
@@ -14,7 +15,7 @@ import { Icone, Esqueleto, ErroCaixa, EstiloUI, Tendencia, SeloMeta, corMeta, UI
 
 const CAMPOS = [
   ['objectid', 'data_rel_v', 'endereco_vaz', 'Num_imovel_vaz', 'planta_v', 'Local_vaz', 'vaz_confirmado', 'vaz_repaarado', 'tipo_vaz', 'regional', 'subsetor_abastecimento_v', 'num_os', 'status_os', 'parentglobalid'],
-  ['objectid', 'globalid', 'data_relatorio', 'lider_tecnico', 'ligacao_total', 'planta', 'equipe_1', 'turno_executado', 'extensao_total', 'subsetor_abastecimento'],
+  ['objectid', 'globalid', 'data_relatorio', 'lider_tecnico', 'ligacao_total', 'planta', 'equipe_1', 'equipe_2', 'turno_executado', 'extensao_total', 'subsetor_abastecimento'],
   ['data_rel_r', 'km_percorrido', 'lider_tecnico_r']
 ]
 const WEBMAP = '699d64937a184cf89462f290d1a8e6c7'
@@ -61,6 +62,7 @@ const CSS = `
 .gpc-leg{display:flex;flex-wrap:wrap;gap:6px}
 .gpc-chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;border:1px solid ${T.border};border-radius:999px;padding:3px 10px;background:#fff;color:${T.text}}
 .gpc-chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.gpc-chip img.ico{width:15px;height:15px;flex:none}
 .gpc-chip b{font-variant-numeric:tabular-nums}
 .gpc-foco{display:flex;align-items:center;gap:8px;background:${T.navy};color:#fff;border-radius:8px;padding:6px 10px;font-size:12px;margin-bottom:8px}
 .gpc-foco button{margin-left:auto;border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:6px;padding:3px 9px;font:inherit;font-size:12px;cursor:pointer}
@@ -190,6 +192,7 @@ const CSS = `
 .gpc-pag button{border:1px solid ${T.border};background:#fff;border-radius:6px;padding:4px 10px;font:inherit;font-size:12px;color:${T.navy};cursor:pointer}
 .gpc-pag button:disabled{opacity:.4;cursor:default}
 .gpc-rod{grid-column:span 12;font-size:11px;color:${T.muted};text-align:right}
+@media (max-width:1280px) and (min-width:641px){.gpc-k{min-width:0;padding:10px 11px}.gpc-k .t{font-size:10px;letter-spacing:.03em}.gpc-k .v{font-size:22px}.gpc-k .s{font-size:11px}.gpc-seta{width:50px}.gpc-seta svg{width:30px}.gpc-seta small{font-size:9.5px}}
 @media (max-width:1100px){.gpc-main{grid-template-columns:1fr;height:auto}.gpc-mapa{height:460px}.gpc-ruas{height:460px}.gpc-w8,.gpc-w4{grid-column:span 12!important}}
 @media (max-width:640px){.gpc{padding:8px}.gpc-funil{flex-direction:column;overflow:visible}.gpc-seta{width:auto;flex-direction:row;gap:8px;padding:2px 0}.gpc-seta svg{transform:rotate(90deg);width:18px}.gpc-sep{height:8px}.gpc-k{min-width:0}.gpc-idx{flex-wrap:nowrap;overflow-x:auto}.gpc-idx button{flex:none}.gpc-se .num{grid-template-columns:repeat(2,minmax(0,1fr))}.gpc-top h2{font-size:17px}.gpc-acoes{width:100%}.gpc-acoes .gpc-btn{flex:1;justify-content:center}}
 @media print{.gpc{overflow:visible;height:auto}.gpc-acoes,.gpc-mapa,.gpc-busca,.gpc-idx,.gpc-rl-bar,.gpc-pag div{display:none}.gpc-rl thead th{position:static}.gpc-main{grid-template-columns:1fr;height:auto}.gpc-lista{overflow:visible}}
@@ -352,7 +355,17 @@ function ListaRuas ({ r, dim, onDim, sel, onSel, foco, onFoco }: { r: Resumo, di
   const termo = busca.trim().normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase()
   const lista = itens.filter(x => !termo || x.nome.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().includes(termo))
   const ref = React.useRef<HTMLDivElement>(null)
-  React.useEffect(() => { if (sel) ref.current?.querySelector('.gpc-rua.sel')?.scrollIntoView?.({ block: 'nearest' }) }, [sel])
+  // rola só a lista de ruas até o item (scrollIntoView rolaria a página inteira junto)
+  React.useEffect(() => {
+    if (!sel) return
+    const it = ref.current?.querySelector('.gpc-rua.sel') as HTMLElement
+    let box = it?.parentElement
+    const fim = ref.current?.parentElement
+    while (box && box !== fim && !(box.scrollHeight > box.clientHeight && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement
+    if (!it || !box || box === fim) return
+    const a = it.getBoundingClientRect(); const b = box.getBoundingClientRect()
+    if (a.top < b.top || a.bottom > b.bottom) box.scrollTop += a.top - b.top - (b.height - a.height) / 2
+  }, [sel])
   const nome = dim === 'ruas' ? 'ruas' : 'plantas'
   return (
     <div className='gpc-card gpc-ruas'>
@@ -502,7 +515,8 @@ function Funil ({ r, meta = 0, metaKm = 0, metaAssert = 0 }: { r: Resumo, meta?:
   const Seta = ({ v, txt }: { v: string, txt: string }) => (
     <div className='gpc-seta'><b>{v}</b><svg viewBox='0 0 40 10' fill='none' stroke='#b8c3cc' strokeWidth='1.5' strokeLinecap='round'><path d='M2 5h34M31 1.5l5 3.5-5 3.5' /></svg><small>{txt}</small></div>
   )
-  const base = r.comOS ?? r.apontados
+  // base da seta "confirmados": com OS só quando a OS vem antes da confirmação na prática; senão (OS pouco preenchida) = apontados, nunca >100%
+  const base = r.comOS !== null && r.comOS >= r.confirmados ? r.comOS : r.apontados
   return (
     <div className='gpc-funil'>
       <div className='gpc-k' style={{ '--c': S.total } as any}>
@@ -517,7 +531,7 @@ function Funil ({ r, meta = 0, metaKm = 0, metaAssert = 0 }: { r: Resumo, meta?:
         <div className='v'>{r.comOS === null ? '—' : fmt(r.comOS)}</div>
         <div className='s'>{r.comOS === null ? 'campo num_os não criado' : `${pct(r.comOS, r.apontados)} dos apontados`}</div>
       </div>
-      <Seta v={pct(r.confirmados, base)} txt='confirmados' />
+      <Seta v={pct(r.confirmados, base)} txt={base === r.apontados && r.comOS !== null ? 'dos apontados confirmados' : 'confirmados'} />
       <div className='gpc-k' style={{ '--c': S.confirmado } as any}>
         <div className='t'>Confirmados<Info t='Vazamentos confirmados pelo cliente (vaz_confirmado = Sim). Taxa de assertividade = confirmados ÷ validados pelo cliente (sim + não). Os que aguardam validação não entram.' /></div>
         <div className='v'>{fmt(r.confirmados)}</div>
@@ -569,7 +583,7 @@ function exportarExcel (r: Resumo, filtro: string, quando: Date) {
     ['TIPO POR PLANTA', ...r.tipos, 'Total'], ...r.tipoPorPlanta.map(p => [p.planta, ...r.tipos.map(t => p.porTipo[t] || 0), p.total]), [],
     ['BASE DE VAZAMENTOS', 'Data', 'Relatório', 'Técnico', 'Planta', 'Setor', 'Rua', 'Nº', 'Tipo', 'Situação', 'OS', 'Confirmado', 'Reparado'], ...r.porVaz.map(x => [`EF.VAZ.${x.id}`, x.data ? dataBR(x.data) : '', x.relatorio ? `Nº ${x.relatorio}` : '', x.tecnico, x.planta, x.setor, x.rua, x.numero, x.tipo, rot[x.sit], x.os, x.confirmado ? 'Sim' : '', x.reparado ? 'Sim' : '']), [],
     ...(r.porRua.length ? [['VAZAMENTOS POR RUA', 'Setor', 'Último apontamento', 'Relatórios', 'Plantas', 'Vazamentos', 'Confirmados', 'Reparados', ...r.tipos], ...r.porRua.map(x => [x.nome, x.setor, x.ultimo ? dataBR(x.ultimo) : '', x.relatorios, x.plantas, x.vazamentos, x.confirmados, x.reparados, ...r.tipos.map(t => x.porTipo[t] || 0)]), []] : []),
-    ...(r.temVinculo ? [['VAZAMENTOS POR RELATÓRIO', 'Data', 'Planta', 'Técnico', 'Setor', 'Turno', 'Km', 'Ligações', 'Vazamentos', 'Confirmados', 'Reparados', ...r.tipos], ...r.porRelatorio.map(x => [`Nº ${x.id}`, dataBR(x.data), x.planta, x.tecnico, x.setor, x.turno, x.km, x.ligacoes, x.vazamentos, x.confirmados, x.reparados, ...r.tipos.map(t => x.porTipo[t] || 0)]), []] : []),
+    ...(r.temVinculo ? [['VAZAMENTOS POR RELATÓRIO', 'Data', 'Planta', 'Técnico', 'Setor', 'Turno', 'Km', 'Ligações', 'Vazamentos', 'Confirmados', 'Reparados', ...r.tipos], ...r.porRelatorio.map(x => [`Nº ${x.id}`, dataBR(x.data), x.planta, x.tecnicos.join(', '), x.setor, x.turno, x.km, x.ligacoes, x.vazamentos, x.confirmados, x.reparados, ...r.tipos.map(t => x.porTipo[t] || 0)]), []] : []),
     ['UVV / VV (outra classificação)', 'Quantidade'], ...r.porUvv.map(x => [x.nome, x.valor]), [],
     ['POR SETOR (subsetor de abastecimento)', 'Apontados', '% do total', 'Confirmados', 'Assertividade', 'Não confirmados', 'Aguardando validação', 'Reparados', 'Confirmados sem reparo', 'Ruas', 'Plantas', ...r.tipos],
     ...r.setores.map(s => [s.nome, s.apontados, k(s.apontados, r.apontados), s.confirmados, k(s.confirmados, s.confirmados + s.naoConfirmados), s.naoConfirmados, s.aguardando, s.reparados, s.confirmados - s.reparados, s.ruas, s.plantas, ...r.tipos.map(t => s.porTipo.find(x => x.nome === t)?.valor || 0)])
@@ -681,8 +695,8 @@ const Widget = (props: AllWidgetProps<any>) => {
                       <b>Mapa dos vazamentos</b>
                       <span className='gpc-leg'>
                         {modoMapa === 'sit'
-                          ? ORDEM_SIT.filter(s => resumo.porSit[s]).map(s => <span key={s} className='gpc-chip'><i style={{ background: COR_SIT[s] }} />{rot[s]} <b>{fmt(resumo.porSit[s])}</b></span>)
-                          : resumo.porTipo.map(t => <span key={t.nome} className='gpc-chip'><i style={{ background: corTipo(t.nome) }} />{t.nome} <b>{fmt(t.valor)}</b></span>)}
+                          ? ORDEM_SIT.filter(s => resumo.porSit[s]).map(s => <span key={s} className='gpc-chip'><img className='ico' src={ICONE_SIT[s]} alt='' />{rot[s]} <b>{fmt(resumo.porSit[s])}</b></span>)
+                          : resumo.porTipo.map(t => <span key={t.nome} className='gpc-chip'><img className='ico' src={iconeGota(corTipo(t.nome))} alt='' />{t.nome} <b>{fmt(t.valor)}</b></span>)}
                       </span>
                     </div>
                     {relSel && (
@@ -751,12 +765,12 @@ const Widget = (props: AllWidgetProps<any>) => {
                   {abaRel !== 'planta'
                     ? <BaseVazamentos r={resumo} agrupar={abaRel} onAgrupar={setAbaRel}
                         selRel={relSel ? relSel.id : null} selRua={dim === 'ruas' && rua ? rua.nome : null} selVaz={foco}
-                        onRel={x => { setRua(null); setFoco(null); setRelSel(x); if (x.vazamentos) irMapa() }}
-                        onRua={x => { const ru = resumo.ruas.find(y => chaveRua(y.nome === 'Rua não informada' ? '' : y.nome) === x.chave); if (ru) { setDim('ruas'); setFoco(null); setRelSel(null); setRua(ru); irMapa() } }}
-                        onVaz={x => { const ru = resumo.ruas.find(y => chaveRua(y.nome === 'Rua não informada' ? '' : y.nome) === x.chaveRua); setDim('ruas'); setRelSel(null); setRua(ru || null); setFoco(x.id); irMapa() }} />
+                        onRel={x => { setRua(null); setFoco(null); setRelSel(x) }}
+                        onRua={x => { const ru = resumo.ruas.find(y => chaveRua(y.nome === 'Rua não informada' ? '' : y.nome) === x.chave); if (ru) { setDim('ruas'); setFoco(null); setRelSel(null); setRua(ru) } }}
+                        onVaz={x => { const ru = resumo.ruas.find(y => chaveRua(y.nome === 'Rua não informada' ? '' : y.nome) === x.chaveRua); setDim('ruas'); setRelSel(null); setRua(ru || null); setFoco(x.id) }} />
                     : <>
                         <div className='gpc-nota' style={{ margin: '0 0 8px' }}>As 12 plantas com mais vazamentos. Vazamento sem planta preenchida usa a planta do seu relatório. Clique no nome da planta para vê-la no mapa.</div>
-                        <TipoPorPlanta r={resumo} onPlanta={nome => { const p = resumo.plantas.find(x => x.nome === nome); if (p) { setDim('plantas'); setFoco(null); setRelSel(null); setRua(p); irMapa() } }} />
+                        <TipoPorPlanta r={resumo} onPlanta={nome => { const p = resumo.plantas.find(x => x.nome === nome); if (p) { setDim('plantas'); setFoco(null); setRelSel(null); setRua(p) } }} />
                       </>}
                 </div>
                 <div className='gpc-rod'>Respeita o filtro do cabeçalho · clique numa rua ou num ponto do mapa para destacar · atualizado às {quando.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</div>

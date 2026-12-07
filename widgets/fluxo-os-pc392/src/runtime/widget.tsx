@@ -92,7 +92,7 @@ const CSS = `
 .fos-aviso{background:#fff8ed;border:1px solid #fcd9a8;border-radius:10px;padding:10px 12px;font-size:12.5px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .fos-abas{display:none}
 @media (max-width:1250px){.fos-corpo{grid-template-columns:320px minmax(0,1fr)}.fos-painel{grid-column:1 / 3;max-height:none}.fos{overflow:auto}.fos-corpo{min-height:900px}}
-@media (max-width:760px){.fos-corpo{display:flex;flex-direction:column;min-height:0}.fos-mapa{display:none}.fos-lista{min-height:360px}.fos-et{min-width:130px}.fos-seta{display:none}.fos-etapas{gap:6px}}
+@media (max-width:760px){.fos-corpo{display:flex;flex-direction:column;min-height:0}.fos-mapa{display:none}.fos-lista{min-height:360px}.fos-et{min-width:0;padding:8px 10px}.fos-seta{display:none}.fos-etapas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;overflow:visible}}
 `
 
 const Seta = ({ txt, volta }: { txt: string, volta?: boolean }) => (
