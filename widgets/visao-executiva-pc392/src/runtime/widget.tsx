@@ -29,16 +29,16 @@ const WHERE_ALERTA = "Local_vaz = 'rede' AND (vaz_repaarado IS NULL OR vaz_repaa
 const C = { bg: '#0b1917', painel: '#12241f', borda: 'rgba(190,220,195,.11)', texto: '#eef3ee', fraco: '#9bb2a4', verde: '#7fd18b', vermelho: '#f87171', ambar: '#fbbf24', azul: '#3fd6b0', effico: '#8fae7a' }
 
 const CSS = `
-.vex{position:relative;height:100%;width:100%;background:radial-gradient(1100px 520px at -5% -10%,rgba(104,124,90,.32),transparent 60%),radial-gradient(900px 600px at 105% 110%,rgba(31,74,74,.45),transparent 60%),${C.bg};color:${C.texto};font-family:"Segoe UI",Roboto,Arial,sans-serif;box-sizing:border-box;padding:clamp(8px,1vw,18px);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:clamp(8px,.9vw,16px);overflow:hidden}
+.vex{position:relative;height:100%;width:100%;background:radial-gradient(1100px 520px at -5% -10%,rgba(104,124,90,.32),transparent 60%),radial-gradient(900px 600px at 105% 110%,rgba(31,74,74,.45),transparent 60%),${C.bg};color:${C.texto};font-family:"Segoe UI",Roboto,Arial,sans-serif;box-sizing:border-box;container-type:inline-size;container-name:vex;padding:clamp(8px,1vw,18px);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:clamp(8px,.9vw,16px);overflow:hidden}
 .vex *{box-sizing:border-box}
-.vex-top{display:flex;align-items:center;gap:clamp(10px,1.4vw,28px)}
+.vex-top{display:flex;align-items:center;gap:clamp(10px,1.4vw,28px);min-width:0}
 .vex-marca{display:flex;align-items:center;gap:12px;min-width:0}
 .vex-marca .lg{height:clamp(38px,3.2vw,62px);width:auto;flex:none;display:block}
 .vex-marca .sep{width:1px;align-self:stretch;margin:4px 2px;background:linear-gradient(180deg,transparent,rgba(190,220,195,.35),transparent);flex:none}
 .vex-marca h1{margin:0;color:${C.texto};font-size:clamp(17px,1.5vw,30px);font-weight:700;letter-spacing:.01em;white-space:nowrap}
 .vex-marca h1 b{color:${C.effico};font-weight:800}
 .vex-marca p{margin:2px 0 0;font-size:clamp(11px,.8vw,15px);color:${C.fraco};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vex-dir{margin-left:auto;display:flex;align-items:center;gap:clamp(10px,1.2vw,24px)}
+.vex-dir{margin-left:auto;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:clamp(8px,1vw,20px);min-width:0}
 .vex-vivo{display:inline-flex;align-items:center;gap:8px;font-size:clamp(11px,.8vw,15px);color:${C.fraco};white-space:nowrap}
 .vex-vivo i{width:10px;height:10px;border-radius:50%;background:${C.verde};animation:vexp 2s infinite}
 .vex-vivo.atraso i{background:${C.ambar};animation:none}
@@ -49,13 +49,14 @@ const CSS = `
 .vex-bt{border:1px solid ${C.borda};background:rgba(255,255,255,.05);color:${C.texto};border-radius:10px;height:clamp(32px,2.4vw,44px);padding:0 clamp(10px,.8vw,16px);font:inherit;font-size:clamp(12px,.8vw,15px);cursor:pointer;white-space:nowrap}
 .vex-bt:hover{background:rgba(255,255,255,.12)}
 .vex-bt.on{border-color:${C.azul};color:${C.azul}}
-.vex-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,.8vw,16px)}
-.vex-k{background:linear-gradient(180deg,rgba(255,255,255,.025),transparent),${C.painel};border:1px solid ${C.borda};border-radius:14px;padding:clamp(10px,.9vw,18px) clamp(12px,1vw,20px);position:relative;overflow:hidden;min-width:0}
+.vex-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,.8cqw,16px)}
+.vex-k{background:linear-gradient(180deg,rgba(255,255,255,.025),transparent),${C.painel};border:1px solid ${C.borda};border-radius:14px;padding:clamp(10px,.9cqw,18px) clamp(12px,1cqw,20px);position:relative;overflow:hidden;min-width:0;display:flex;flex-direction:column;min-height:clamp(104px,7.4cqw,156px)}
 .vex-k:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--c)}
-.vex-k .t{font-size:clamp(10px,.72vw,14px);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:${C.fraco};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vex-k .v{font-size:clamp(26px,2.7vw,58px);font-weight:700;line-height:1.08;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vex-k .t{font-size:clamp(10px,.7cqw,14px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:${C.fraco};line-height:1.25;min-height:2.5em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vex-k.alerta .t,.vex-k:has(.ic) .t{padding-right:clamp(30px,2.4cqw,46px)}
+.vex-k .v{font-size:clamp(24px,2.5cqw,54px);font-weight:700;line-height:1.08;margin-top:auto;padding-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vex-k .v small{font-size:.45em;font-weight:600;color:${C.fraco};margin-left:6px}
-.vex-k .s{font-size:clamp(11px,.78vw,15px);color:${C.fraco};margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vex-k .s{font-size:clamp(11px,.74cqw,15px);color:${C.fraco};margin-top:4px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .vex-k .s b{color:var(--c)}
 .vex-k.alerta .v{color:${C.vermelho}}
 .vex-k.alerta.pulsa{animation:vexa 2.4s infinite}
@@ -68,16 +69,20 @@ const CSS = `
 .vex-leg img{height:18px}
 .vex-foco{position:absolute;right:12px;top:12px;z-index:3;background:rgba(11,25,23,.92);border:1px solid rgba(248,113,113,.5);border-radius:12px;padding:10px 14px;max-width:min(420px,60%);font-size:clamp(12px,.85vw,16px)}
 .vex-foco .h{color:${C.vermelho};font-weight:700;font-size:.85em;letter-spacing:.06em;text-transform:uppercase}
-.vex-lado{min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(8px,.8vw,16px);min-height:0}
+.vex-lado{min-width:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:clamp(8px,.8vw,16px);min-height:0}
 .vex-p{min-width:0;background:${C.painel};border:1px solid ${C.borda};border-radius:14px;padding:clamp(10px,.9vw,16px);display:flex;flex-direction:column;min-height:0}
 .vex-p h3{margin:0 0 8px;font-size:clamp(12px,.85vw,16px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:${C.fraco};display:flex;justify-content:space-between;align-items:center;gap:8px}
 .vex-p h3 small{font-weight:600;letter-spacing:0;text-transform:none;font-size:.9em}
-.vex-fr{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow:hidden}
-.vex-v{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid transparent}
-.vex-v img{width:clamp(34px,2.4vw,46px);flex:none}
-.vex-v .c{flex:1;min-width:0}
-.vex-v .pl{font-size:clamp(14px,1vw,19px);font-weight:700;letter-spacing:.03em}
-.vex-v .m{font-size:clamp(11px,.75vw,14px);color:${C.fraco};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vex-frota{min-width:0;background:${C.painel};border:1px solid ${C.borda};border-radius:14px;padding:clamp(8px,.7cqw,12px) clamp(10px,.9cqw,16px);display:flex;flex-direction:column;gap:6px}
+.vex-frota .lin{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;font-size:clamp(11px,.74cqw,14px);color:${C.fraco}}
+.vex-frota .lin b.tit{color:${C.texto};font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.95em}
+.vex-frota .lin .q{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.vex-frota .lin .q i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.vex-frota .lin .q b{color:${C.texto};font-variant-numeric:tabular-nums}
+.vex-frota .lin .hr{margin-left:auto;white-space:nowrap}
+.vex-fr{display:flex;flex-wrap:wrap;gap:4px 6px}
+.vex-v{display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 4px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--c, transparent);font-size:clamp(11px,.72cqw,13px);font-weight:700;letter-spacing:.03em;white-space:nowrap}
+.vex-v img{width:clamp(18px,1.3cqw,24px);flex:none}
 .vex-tag{font-size:clamp(10px,.72vw,13px);font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
 .vex-av{flex:1;min-height:0;overflow:hidden;position:relative}
 .vex-avl{display:flex;flex-direction:column;gap:6px}
@@ -108,7 +113,7 @@ const CSS = `
 .vex-slide{min-height:0;display:grid;gap:clamp(8px,.8vw,16px);animation:vexf .6s ease}
 @keyframes vexf{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .vex-sl-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.vex-sl-h h2{margin:0;font-size:clamp(16px,1.3vw,26px)}
+.vex-sl-h h2{margin:0;font-size:clamp(16px,1.3vw,26px);color:${C.texto};font-weight:700}
 .vex-sl-h span{color:${C.fraco};font-size:clamp(11px,.8vw,15px)}
 .vex-ev{grid-template-columns:minmax(0,1fr) clamp(240px,20vw,380px);grid-template-rows:minmax(0,1fr)}
 .vex-ch{background:${C.painel};border:1px solid ${C.borda};border-radius:14px;padding:clamp(10px,1vw,20px);display:flex;flex-direction:column;min-height:0}
@@ -133,9 +138,9 @@ const CSS = `
 .vex-k.clic{cursor:pointer;transition:border-color .15s,transform .15s}
 .vex-k.clic:hover{border-color:rgba(190,220,195,.35)}
 .vex-k.clic.on{border-color:var(--c);box-shadow:0 0 0 1px var(--c) inset}
-.vex-k .v2{font-size:clamp(15px,1.25vw,26px);font-weight:700;line-height:1.15;margin-top:2px;font-variant-numeric:tabular-nums;color:var(--c);white-space:nowrap}
-.vex-k .s2{font-size:clamp(10px,.72vw,13px);color:${C.ambar};margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vex-k .ic{position:absolute;right:clamp(8px,.8vw,14px);top:clamp(8px,.8vw,14px);width:clamp(26px,2vw,40px);height:auto;opacity:.95}
+.vex-k .v2{font-size:clamp(14px,1.15cqw,26px);font-weight:700;line-height:1.15;margin-top:2px;font-variant-numeric:tabular-nums;color:var(--c);white-space:nowrap}
+.vex-k .s2{font-size:clamp(10px,.7cqw,13px);color:${C.ambar};margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vex-k .ic{position:absolute;right:clamp(8px,.8cqw,14px);top:clamp(8px,.8cqw,14px);width:clamp(24px,1.9cqw,38px);height:auto;opacity:.95}
 .vex-k.perda .v,.vex-k.perda .t{color:${C.vermelho}}
 .vex-k.evit .v,.vex-k.evit .t{color:${C.verde}}
 .vex-k .v .cont{display:inline-block;min-width:5ch}
@@ -190,8 +195,13 @@ const CSS = `
 .vex-sim .res b{display:block;font-size:1.5em;color:${C.texto};font-variant-numeric:tabular-nums}
 .vex-sim .res .r b{color:${C.vermelho}}.vex-sim .res .g b{color:${C.verde}}
 .vex-selo{display:inline-block;font-size:.72em;font-weight:800;letter-spacing:.08em;color:#0b1917;background:${C.ambar};border-radius:6px;padding:2px 8px}
-@media (max-width:1100px){.vex{overflow:auto;grid-template-rows:auto auto auto auto}.vex-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.vex-ficha{width:auto;left:12px}.vex-sim{grid-template-columns:1fr}.vex-corpo{grid-template-columns:1fr}.vex-mapa{height:460px}.vex-fr{max-height:none}.vex-av{max-height:420px}}
-@media (max-width:640px){.vex-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.vex-top{flex-wrap:wrap}.vex-dir{margin-left:0}}
+@container vex (max-width:1400px){.vex-corpo{grid-template-columns:minmax(0,1fr) minmax(300px,34%)}.vex-k .t{font-size:11px}.vex-k .v{font-size:clamp(22px,2.9cqw,40px)}.vex-k .v2{font-size:clamp(13px,1.4cqw,20px)}.vex-k .s,.vex-k .s2{font-size:11px}}
+@container vex (max-width:1280px){.vex-top{flex-wrap:wrap}.vex-dir{margin-left:0;flex:1 1 100%;justify-content:space-between}}
+@container vex (max-width:1100px){.vex-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.vex-k{min-height:118px}.vex-k .v{font-size:clamp(24px,4cqw,40px)}.vex-k .v2{font-size:clamp(14px,2cqw,22px)}.vex-ficha{width:auto;left:12px}.vex-sim{grid-template-columns:1fr}.vex-corpo{grid-template-columns:1fr}.vex-mapa{height:min(460px,60vh)}.vex-av{max-height:420px}}
+@container vex (max-width:640px){.vex-dir{justify-content:flex-start;gap:6px}.vex-bt{height:32px;padding:0 10px;font-size:12px}.vex-rel b{font-size:26px}.vex-marca p{white-space:normal}.vex-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.vex-k{min-height:108px}.vex-k .v{font-size:clamp(22px,7cqw,34px)}.vex-k .v2{font-size:clamp(13px,3.6cqw,18px)}.vex-top{flex-wrap:wrap}.vex-dir{margin-left:0}}
+@container vex (max-width:380px){.vex-kpis{grid-template-columns:1fr}}
+@media (max-width:1100px){.vex{overflow:auto;grid-template-rows:auto auto auto auto;align-content:start}.vex-slide{min-height:min(560px,75vh)}.vex-ch svg{min-height:300px}}
+@media (max-width:700px){.vex-ev{grid-template-columns:1fr}.vex-st{flex-direction:row;flex-wrap:wrap}.vex-st .vex-k{flex:1 1 140px}.vex-sr{grid-template-columns:24px minmax(90px,1fr) repeat(2,minmax(56px,.6fr));font-size:12px}.vex-sr>:nth-child(3),.vex-sr>:nth-child(6){display:none}}
 @media (prefers-reduced-motion:reduce){.vex-avl.rola,.vex-tk div,.vex-vivo i,.vex-k.alerta.pulsa{animation:none}}
 `
 
@@ -214,11 +224,12 @@ const ehNao = (f: Fonte, v: any) => !vazio(v) && /^n[aã]o$/i.test(String(nomeDe
 
 type MesV = { mes: string, ap: number, cf: number, nao: number }
 function TelaEvolucao ({ mensal }: { mensal: MesV[] }) {
-  const W = 1000; const H = 420; const m = { l: 56, r: 56, t: 24, b: 40 }
+  const W = 1000; const H = 420; const m = { l: 56, r: 56, t: 30, b: 40 }
   const iw = W - m.l - m.r; const ih = H - m.t - m.b
   const max = Math.max(1, ...mensal.map(x => x.ap))
-  const y = (v: number) => m.t + ih - v / max * ih
-  const yp = (p: number) => m.t + ih - p / 100 * ih
+  // barras nos 66% de baixo; linha de assertividade numa faixa própria no alto (rótulos não se sobrepõem)
+  const y = (v: number) => m.t + ih - v / max * ih * 0.66
+  const yp = (p: number) => m.t + ih * 0.24 * (1 - p / 100)
   const gw = iw / Math.max(1, mensal.length); const bw = Math.min(34, gw / 2 - 6)
   const taxa = (x: MesV) => x.cf + x.nao ? x.cf / (x.cf + x.nao) * 100 : null
   const pts = mensal.map((x, i) => [m.l + gw * i + gw / 2, taxa(x)] as [number, number | null]).filter(p => p[1] !== null) as Array<[number, number]>
@@ -298,6 +309,8 @@ const duracao = (ms: number) => {
   const d = Math.floor(h / 24)
   return d >= 3 ? `${fmt(d)} dias` : `${d} dia${d > 1 ? 's' : ''} e ${Math.floor(h - d * 24)} h`
 }
+/** R$ curto para os cards: acima de 1 milhão vira "R$ 4,13 mi" */
+const brlCurto = (v: number) => Math.abs(v) >= 1e6 ? `R$ ${fmt(v / 1e6, 2)} mi` : brl(v, 0)
 const ROT_GRUPO: { [g in Grupo]: string } = { rede: 'Rede', ramal: 'Ramal', cavalete: 'Cavalete' }
 
 /** Simulador de impacto (não mistura com os números reais) */
@@ -403,8 +416,8 @@ const Widget = (props: AllWidgetProps<any>) => {
   const [cheia, setCheia] = React.useState(false)
   const [tour, setTour] = React.useState(!!props.config?.tourAutomatico)
   const [passo, setPasso] = React.useState(-1)
-  const rodizioMs = Math.max(10, Number(props.config?.rodizioSeg) || 25) * 1000
-  const [rodizio, setRodizio] = React.useState(!!props.config?.rodizioAutomatico)
+  const rodizioMs = Math.max(3, Number(props.config?.rodizioSeg) || 5) * 1000
+  const [rodizio, setRodizio] = React.useState(props.config?.rodizioAutomatico !== false)
   const [slide, setSlide] = React.useState(0)
   const [som, setSom] = React.useState(false)
   const somRef = React.useRef(false); somRef.current = som
@@ -556,12 +569,13 @@ const Widget = (props: AllWidgetProps<any>) => {
   const tarifa = perdas?.tarifa.valor ?? null
   const reais = (v: number, d = 2) => tarifa !== null ? brl(v * tarifa, d) : '—'
 
+  const temDados = !!n
   // ---- rodízio de telas (pausa enquanto a ficha de um vazamento estiver aberta) ----
   React.useEffect(() => {
-    if (!rodizio || ficha) return
-    const t = setInterval(() => setSlide(x => (x + 1) % 3), rodizioMs)
-    return () => clearInterval(t)
-  }, [rodizio, rodizioMs, ficha])
+    if (!rodizio || ficha || tour || !temDados) return // só roda depois que os dados carregam
+    const t = setTimeout(() => setSlide(x => (x + 1) % 3), rodizioMs)
+    return () => clearTimeout(t)
+  }, [rodizio, rodizioMs, ficha, tour, slide, temDados])
 
   // ---- vazamento de rede NOVO: aviso grande na tela (e bipe, se o som estiver ligado) ----
   React.useEffect(() => {
@@ -749,7 +763,7 @@ const Widget = (props: AllWidgetProps<any>) => {
         <div className='vex-dir'>
           <span className={`vex-vivo ${atrasoV ? 'atraso' : ''}`}><i />{quando ? `Atualizado às ${quando.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : 'Carregando…'}</span>
           <span className='vex-dots' aria-label='Telas'>{['Mapa e frota', 'Evolução mensal', 'Setores'].map((t, i) => <i key={t} className={slide === i ? 'on' : ''} title={t} onClick={() => setSlide(i)} />)}</span>
-          <button type='button' className={`vex-bt ${rodizio ? 'on' : ''}`} onClick={() => setRodizio(!rodizio)} title='Alterna sozinho entre as telas: mapa e frota, evolução mensal e setores'><Icone n='atualizar' s={13} /> {rodizio ? 'Rodízio ligado' : 'Rodízio'}</button>
+          <button type='button' className={`vex-bt ${rodizio ? 'on' : ''}`} onClick={() => setRodizio(!rodizio)} title={`Alterna sozinho entre as telas (mapa, evolução mensal e setores) a cada ${fmt(rodizioMs / 1000)} s. Pausa durante o tour e com a ficha aberta.`}><Icone n='atualizar' s={13} /> {rodizio ? 'Rodízio ligado' : 'Rodízio'}</button>
           <button type='button' className={`vex-bt ${som ? 'on' : ''}`} onClick={() => { const x = !som; setSom(x); if (x) bipe() }} title='Bipe quando surgir um vazamento de rede novo ou um reparo'><Icone n={som ? 'som' : 'semSom'} s={14} /></button>
           <button type='button' className={`vex-bt ${tour ? 'on' : ''}`} onClick={() => { if (ficha) fecharFicha(); setSlide(0); setTour(!tour) }} title='Passa pelos vazamentos de rede em alerta, um a um'>{tour ? <><Icone n='stop' s={13} /> Parar tour</> : <><Icone n='play' s={13} /> Tour</>}</button>
           <button type='button' className='vex-bt' onClick={() => setSim({ grupo: 'rede', qLs: +(perdas?.vazaoLs.rede || 0).toFixed(4), dias: 10, tarifa: tarifa ?? 0, posDias: 30 })} title='Simulador de impacto de vazamentos (não altera os números reais)'><Icone n='grafico' s={13} /> Simulador</button>
@@ -769,11 +783,11 @@ const Widget = (props: AllWidgetProps<any>) => {
           titulo={n ? `Rede não reparada e não descartada pelo cliente. ${fmt(n.redeOk)} de rede já reparados${n.redeDesc ? ` · ${fmt(n.redeDesc)} de rede não confirmados pelo cliente (fora do alerta)` : ''}.` : undefined} />
         <Kpi t='Perdas acumuladas' c={C.vermelho} cls='perda' titulo={tituloPerdas}
           v={tot ? <span className='cont'>{fmt(tot.perdido, 0)}<small>m³</small></span> : (fonte ? '—' : '…')}
-          v2={tot ? reais(tot.perdido) : undefined}
+          v2={tot ? (tarifa !== null ? <span title={brl(tot.perdido * tarifa, 2)}>{brlCurto(tot.perdido * tarifa)}</span> : '—') : undefined}
           s={tot ? <>{m3(tot.perdidoConf)} de confirmados · {m3(tot.perdidoPend)} em validação</> : ''} />
         <Kpi t='Receita recuperada recorrente' c={C.verde} cls='evit'
           titulo={`Receita recuperada recorrente (por mês) = soma das vazões dos vazamentos reparados × 3,6 × 24 h × ${DIAS_MES} dias × tarifa${tarifa !== null ? ` (${brl(tarifa, 2)}/m³)` : ''}. É o que os reparos deixam de perder a cada mês. Equivalente tarifário estimado, não é receita faturada.`}
-          v={tot ? (tarifa !== null ? <span className='cont'>{brl(tot.recorrenteMesM3 * tarifa, 0)}<small>/mês</small></span> : <span className='cont'>{fmt(tot.recorrenteMesM3, 0)}<small>m³/mês</small></span>) : (fonte ? '—' : '…')}
+          v={tot ? (tarifa !== null ? <span className='cont' title={`${brl(tot.recorrenteMesM3 * tarifa, 2)}/mês`}>{brlCurto(tot.recorrenteMesM3 * tarifa)}<small>/mês</small></span> : <span className='cont'>{fmt(tot.recorrenteMesM3, 0)}<small>m³/mês</small></span>) : (fonte ? '—' : '…')}
           v2={tot && tarifa !== null ? `${m3(tot.recorrenteMesM3)}/mês` : undefined}
           s={tot ? <>{fmt(tot.reparados)} reparos · evitado desde os reparos: {m3(tot.evitado)}{tarifa !== null ? ` (${reais(tot.evitado, 0)})` : ''}</> : ''} />
         <Kpi t='Equipes em campo' c={COR.ligado} v={veics ? <>{fmt(cont('ligado'))}<small>de {fmt(veics.length)}</small></> : (procV ? '…' : '—')}
@@ -857,25 +871,6 @@ const Widget = (props: AllWidgetProps<any>) => {
 
         <div className='vex-lado'>
           <div className='vex-p'>
-            <h3>Frota agora <small style={{ color: atrasoV ? C.ambar : C.fraco }}>{ultimaSync ? `Contele às ${hora(ultimaSync)}` : ''}</small></h3>
-            <div className='vex-fr'>
-              {procV && <div className='vex-msg'>Procurando a camada de veículos…</div>}
-              {!procV && !urlV && <div className='vex-msg'>Camada de veículos não encontrada.</div>}
-              {erroV && <div className='vex-msg' style={{ color: C.vermelho }}>Erro: {erroV}</div>}
-              {veics && !veics.length && <div className='vex-msg'>Nenhum veículo na camada.</div>}
-              {(veics || []).map(v => (
-                <div key={v.id} className='vex-v'>
-                  <img src={urlCarro(COR[v.sit])} alt='' />
-                  <div className='c'>
-                    <div className='pl'>{v.placa}</div>
-                    <div className='m'>{v.motorista || 'Motorista não vinculado'} · posição {haQuanto(v.em)}</div>
-                  </div>
-                  <span className='vex-tag' style={{ color: v.sit === 'semSinal' ? C.fraco : COR[v.sit], background: `${COR[v.sit]}2b` }}>{ROT[v.sit]}{v.sit === 'ligado' && v.velocidade !== null ? ` · ${fmt(v.velocidade)} km/h` : ''}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className='vex-p'>
             <h3>Vazamentos em alerta <small style={{ color: C.vermelho }}>{n ? `${fmt(alertas.length)} de rede` : ''}</small></h3>
             {n && !!alertas.length && (
               <div className='vex-ord' role='group' aria-label='Ordenar alertas' style={{ marginBottom: 6 }}>
@@ -902,6 +897,27 @@ const Widget = (props: AllWidgetProps<any>) => {
                     )
                   })}
                 </div>
+              </div>
+            )}
+          </div>
+          <div className='vex-frota' aria-label='Resumo da frota'>
+            <div className='lin'>
+              <b className='tit'>Frota</b>
+              {veics && (['ligado', 'desligado', 'semSinal'] as Sit[]).map(k => <span key={k} className='q'><i style={{ background: COR[k] }} /><b>{fmt(cont(k))}</b> {ROT[k].toLowerCase()}</span>)}
+              {procV && <span>procurando a camada de veículos…</span>}
+              {!procV && !urlV && <span>camada de veículos não encontrada</span>}
+              {erroV && <span style={{ color: C.vermelho }}>erro: {erroV}</span>}
+              {veics && !veics.length && <span>nenhum veículo na camada</span>}
+              <span className='hr' style={{ color: atrasoV ? C.ambar : undefined }}>{ultimaSync ? `Contele às ${hora(ultimaSync)}` : ''}</span>
+            </div>
+            {!!veics?.length && (
+              <div className='vex-fr'>
+                {veics.map(v => (
+                  <span key={v.id} className='vex-v' style={{ '--c': v.sit === 'ligado' ? COR.ligado : 'transparent' } as any}
+                    title={`${v.placa} · ${ROT[v.sit]}${v.sit === 'ligado' && v.velocidade !== null ? ` · ${fmt(v.velocidade)} km/h` : ''} · posição ${haQuanto(v.em)}`}>
+                    <img src={urlCarro(COR[v.sit])} alt='' />{v.placa}
+                  </span>
+                ))}
               </div>
             )}
           </div>

@@ -8475,7 +8475,9 @@
         },
         "tourSeg": 10,
         "tourAutomatico": false,
-        "notifReparoSeg": 25
+        "notifReparoSeg": 25,
+        "rodizioAutomatico": true,
+        "rodizioSeg": 5
       },
       "useDataSources": [
         {
