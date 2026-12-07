@@ -3,23 +3,31 @@ import { buscar, fmt, pct, T, S, dia, rotuloMes, dataBR, vazio, nomeDe, ehSim, b
 import { MapaPC392, COR_SIT, ROT_SIT, corTipo, whereValores, type Sit } from './mapa-pc392'
 import { Icone, Esqueleto, ErroCaixa, EstiloUI } from './ui-pc392'
 
-// Indicadores PC 392: a mesma lógica do painel antigo (ArcGIS Dashboards) com o visual do app.
-//  useDataSources: [0] OCORRÊNCIAS, [1] RELATÓRIOS, [2] EXTENSÃO PERCORRIDA. Respeita o filtro do cabeçalho
-//  e tem filtros próprios (período, tipo de vazamento, validado pelo cliente).
+// Indicadores PC 392: a mesma lógica do painel antigo "PC 392 - INDICADORES DV EXTREMO NORTE II (SABESP)"
+// (ArcGIS Dashboards 053c6b8c921f4454af15c8ffa1aae177), com o visual do app.
+//  useDataSources: [0] OCORRÊNCIAS, [1] RELATÓRIOS, [2] EXTENSÃO PERCORRIDA. Os filtros são os do cabeçalho do app
+//  (Período em todas as camadas; Tipo e Validado pelo cliente só em OCORRÊNCIAS — igual ao painel antigo).
+//  Indicadores (fórmulas do painel antigo):
+//   Extensão percorrida      = Σ km_percorrido (EXTENSÃO)
+//   Vazamentos apontados     = nº de OCORRÊNCIAS
+//   Ligações verificadas     = Σ ligacao_total (RELATÓRIOS)
+//   Confirmados              = nº com vaz_confirmado = 'sim' (abaixo: nº com 'nao')
+//   Índice de vazamento/km   = Σ vaz_total ÷ Σ extensao_total (RELATÓRIOS)
+//   Índice por confirmação   = nº 'sim' ÷ nº com vaz_confirmado preenchido (IS NOT NULL — inclui texto vazio)
+//   Assertividade            = nº 'sim' ÷ nº ('sim' + 'nao')
 const WEBMAP = '699d64937a184cf89462f290d1a8e6c7'
 const CAMPOS_OC = ['objectid', 'data_rel_v', 'endereco_vaz', 'Num_imovel_vaz', 'Local_vaz', 'tipo_vaz', 'vaz_confirmado', 'vaz_repaarado', 'num_os', 'status_os']
-const CAMPOS_REL = ['objectid', 'data_relatorio', 'ligacao_total']
+const CAMPOS_REL = ['objectid', 'data_relatorio', 'ligacao_total', 'vaz_total', 'extensao_total']
 const CAMPOS_EXT = ['objectid', 'data_rel_r', 'km_percorrido', 'diametro_rede']
 
 type Conf = 'sim' | 'nao' | 'aguardando'
-type Periodo = 'tudo' | 'mes' | '30d' | 'ano' | 'faixa'
 type Aba = 'tipos' | 'diaria' | 'vazkm' | 'diametro'
 const ORDEM_SIT: Sit[] = ['semOS', 'osAberta', 'confirmado', 'reparado', 'naoConfirmado', 'devolvido']
 const COR_CONF: { [k in Conf]: string } = { sim: S.confirmado, nao: '#94a3b8', aguardando: '#d6dde3' }
 const ROT_CONF: { [k in Conf]: string } = { sim: 'Confirmado (Sim)', nao: 'Não confirmado (Não)', aguardando: 'Aguardando validação' }
 
-interface Vz { id: number, data: number | null, dia: string | null, rua: string, ruaBruta: string, numero: string, tipoCod: string, tipo: string, visivel: string, conf: Conf, sit: Sit, os: string }
-interface Base { vz: Vz[], ext: Array<{ dia: string | null, km: number, diam: number | null }>, rel: Array<{ dia: string | null, lig: number }>, tipos: Array<{ cod: string, nome: string }> }
+interface Vz { id: number, data: number | null, dia: string | null, rua: string, ruaBruta: string, numero: string, tipoCod: string, tipo: string, visivel: string, conf: Conf, preenchido: boolean, sit: Sit, os: string }
+interface Base { vz: Vz[], ext: Array<{ dia: string | null, km: number, diam: number | null }>, rel: Array<{ dia: string | null, lig: number, vaz: number, ext: number }>, tipos: Array<{ cod: string, nome: string }> }
 
 const CSS = `
 .ind{height:100%;width:100%;overflow:auto;background:${T.bg};font-family:"Segoe UI",Roboto,Arial,sans-serif;color:${T.text};box-sizing:border-box;padding:12px;display:flex;flex-direction:column;gap:12px}
@@ -105,11 +113,7 @@ const IC = {
 // ---------- utilidades ----------
 const diaBR = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d)
 const hoje = () => diaBR(new Date())
-const somaDias = (d: string, n: number) => { const x = new Date(`${d}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10) }
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase()
-const sqlTxt = (v: string) => `'${v.replace(/'/g, "''")}'`
-/** Dia de Brasília 'AAAA-MM-DD' -> instante UTC da meia-noite (03:00 UTC), no formato do WHERE do ArcGIS */
-const tsBR = (d: string) => `timestamp '${d} 03:00:00'`
 function useLargura (ref: React.RefObject<HTMLElement>) {
   const [w, setW] = React.useState(600); const [h, setH] = React.useState(300)
   React.useEffect(() => {
@@ -143,6 +147,7 @@ function montarBase (oc: Fonte, rel: Fonte, ext: Fonte): Base {
       tipoCod: vazio(l.Local_vaz) ? '' : String(l.Local_vaz), tipo: nomeDe(oc, 'Local_vaz', l.Local_vaz),
       visivel: vazio(l.tipo_vaz) ? '' : nomeDe(oc, 'tipo_vaz', l.tipo_vaz),
       conf: ehSim(oc, 'vaz_confirmado', l.vaz_confirmado) ? 'sim' : vazio(l.vaz_confirmado) ? 'aguardando' : 'nao',
+      preenchido: l.vaz_confirmado !== null && l.vaz_confirmado !== undefined, // IS NOT NULL (o painel antigo conta o texto vazio)
       sit: situacao(oc, l), os: vazio(l.num_os) ? '' : String(l.num_os)
     }
   })
@@ -151,21 +156,10 @@ function montarBase (oc: Fonte, rel: Fonte, ext: Fonte): Base {
   return {
     vz,
     ext: ext.linhas.map(l => ({ dia: dia(l.data_rel_r), km: Number(l.km_percorrido) || 0, diam: vazio(l.diametro_rede) ? null : Number(l.diametro_rede) })),
-    rel: rel.linhas.map(l => ({ dia: dia(l.data_relatorio), lig: Number(l.ligacao_total) || 0 })),
+    rel: rel.linhas.map(l => ({ dia: dia(l.data_relatorio), lig: Number(l.ligacao_total) || 0, vaz: Number(l.vaz_total) || 0, ext: Number(l.extensao_total) || 0 })),
     tipos: [...cont.entries()].sort((a, b) => b[1].n - a[1].n).map(([cod, x]) => ({ cod, nome: x.nome }))
   }
 }
-
-/** Faixa de dias [de, até] (inclusive) do período escolhido; null = sem limite */
-function faixa (p: Periodo, de: string, ate: string): [string | null, string | null] {
-  const h = hoje()
-  if (p === 'mes') return [`${h.slice(0, 7)}-01`, h]
-  if (p === '30d') return [somaDias(h, -29), h]
-  if (p === 'ano') return [`${h.slice(0, 4)}-01-01`, h]
-  if (p === 'faixa') return [de || null, ate || null]
-  return [null, null]
-}
-const dentro = (d: string | null, [a, b]: [string | null, string | null]) => (!a && !b) || (!!d && (!a || d >= a) && (!b || d <= b))
 
 // ---------- gráficos ----------
 interface Ponto { x: string, rot: string, vals: number[], tip: Array<[string, string, string?]> }
@@ -245,10 +239,6 @@ export const Indicadores = (props: AllWidgetProps<any>) => {
   const [erro, setErro] = React.useState('')
   const [where, setWhere] = React.useState('1=1')
   const [whereExt, setWhereExt] = React.useState('1=1')
-  const [periodo, setPeriodo] = React.useState<Periodo>('tudo')
-  const [de, setDe] = React.useState(''); const [ate, setAte] = React.useState('')
-  const [tiposSel, setTiposSel] = React.useState<string[]>([])
-  const [valid, setValid] = React.useState<'todos' | Conf>('todos')
   const [aba, setAba] = React.useState<Aba>('tipos')
   const [buscaRua, setBuscaRua] = React.useState(''); const [buscaVz, setBuscaVz] = React.useState('')
   const [rua, setRua] = React.useState<string | null>(null)
@@ -276,13 +266,14 @@ export const Indicadores = (props: AllWidgetProps<any>) => {
   }, [uds.length])
   React.useEffect(() => () => clearTimeout(timer.current), [])
 
-  const fx = faixa(periodo, de, ate)
   const calc = React.useMemo(() => {
     if (!base) return null
-    const vz = base.vz.filter(v => dentro(v.dia, fx) && (!tiposSel.length || tiposSel.includes(v.tipoCod)) && (valid === 'todos' || v.conf === valid))
-    const ext = base.ext.filter(e => dentro(e.dia, fx)); const rel = base.rel.filter(r => dentro(r.dia, fx))
+    // os dados já chegam filtrados pelo cabeçalho (cada camada com o seu campo de data, como no painel antigo)
+    const vz = base.vz; const ext = base.ext; const rel = base.rel
     const km = ext.reduce((s, e) => s + e.km, 0); const lig = rel.reduce((s, r) => s + r.lig, 0)
     const sim = vz.filter(v => v.conf === 'sim').length; const nao = vz.filter(v => v.conf === 'nao').length
+    const preenchidos = vz.filter(v => v.preenchido).length
+    const relVaz = rel.reduce((s, r) => s + r.vaz, 0); const relExt = rel.reduce((s, r) => s + r.ext, 0)
     // ruas
     const ruas = new Map<string, { nome: string, brutos: Set<string>, total: number, por: { [k in Sit]?: number } }>()
     vz.forEach(v => {
@@ -310,21 +301,12 @@ export const Indicadores = (props: AllWidgetProps<any>) => {
     const diam = new Map<string, number>()
     ext.forEach(e => { const k = e.diam ? String(e.diam) : 'n/i'; diam.set(k, (diam.get(k) || 0) + e.km) })
     const porDiam = [...diam.entries()].sort((a, b) => (a[0] === 'n/i' ? 1e9 : Number(a[0])) - (b[0] === 'n/i' ? 1e9 : Number(b[0])))
-    return { vz, km, lig, sim, nao, listaRuas, porTipo: [...porTipo.values()].sort((a, b) => (b.sim + b.nao + b.ag) - (a.sim + a.nao + a.ag)), diaria, mensal, porDiam }
-  }, [base, fx[0], fx[1], tiposSel.join(','), valid])
+    return { vz, km, lig, sim, nao, preenchidos, relVaz, relExt, listaRuas, porTipo: [...porTipo.values()].sort((a, b) => (b.sim + b.nao + b.ag) - (a.sim + a.nao + a.ag)), diaria, mensal, porDiam }
+  }, [base])
 
   if (uds.length < 1) return <div className='ind'><style>{CSS}</style><div className='ind-msg'>Configure as fontes de dados: OCORRÊNCIAS, RELATÓRIOS e EXTENSÃO PERCORRIDA.</div></div>
 
-  // filtros locais também no mapa
-  const partesOc: string[] = []; const partesExt: string[] = []
-  if (fx[0]) { partesOc.push(`data_rel_v >= ${tsBR(fx[0])}`); partesExt.push(`data_rel_r >= ${tsBR(fx[0])}`) }
-  if (fx[1]) { partesOc.push(`data_rel_v < ${tsBR(somaDias(fx[1], 1))}`); partesExt.push(`data_rel_r < ${tsBR(somaDias(fx[1], 1))}`) }
-  if (tiposSel.length) partesOc.push(`(${tiposSel.map(c => c ? `Local_vaz = ${sqlTxt(c)}` : "(Local_vaz IS NULL OR Local_vaz = '')").join(' OR ')})`)
-  if (valid === 'sim') partesOc.push("vaz_confirmado = 'sim'")
-  if (valid === 'nao') partesOc.push("vaz_confirmado = 'nao'")
-  if (valid === 'aguardando') partesOc.push("(vaz_confirmado IS NULL OR vaz_confirmado = '')")
-  const junta = (w: string, ps: string[]) => ps.length ? [`(${w})`, ...ps].join(' AND ') : w
-  const ocWhere = junta(where, partesOc); const extWhere = junta(whereExt, partesExt)
+  const ocWhere = where; const extWhere = whereExt
 
   const ruaSel = calc && rua ? calc.listaRuas.find(r => norm(r.nome) === rua) : null
   const destaque = ruaSel ? whereValores('endereco_vaz', [...ruaSel.brutos]) : null
@@ -332,16 +314,20 @@ export const Indicadores = (props: AllWidgetProps<any>) => {
   const ruasVis = calc ? calc.listaRuas.filter(r => !tR || norm(r.nome).includes(tR)) : []
   const vzVis = calc ? calc.vz.filter(v => (!ruaSel || norm(v.rua) === rua) && (!tV || norm(`EF.VAZ.${v.id} ${v.rua} ${v.numero} ${v.tipo} ${v.os}`).includes(tV))).sort((a, b) => b.id - a.id) : []
   const rot = ROT_SIT(true)
-  const filtrosAtivos = periodo !== 'tudo' || tiposSel.length > 0 || valid !== 'todos'
-  const textoPeriodo = periodo === 'tudo' ? 'todo o período' : fx[0] || fx[1] ? `${fx[0] ? dataBR(Date.parse(`${fx[0]}T15:00:00Z`)) : 'início'} a ${fx[1] ? dataBR(Date.parse(`${fx[1]}T15:00:00Z`)) : 'hoje'}` : 'todo o período'
+  const filtrosAtivos = (where && where !== '1=1') || (whereExt && whereExt !== '1=1')
+  const textoPeriodo = filtrosAtivos ? 'com o filtro do cabeçalho' : 'todo o período'
+  const idxKm = calc && calc.relExt ? calc.relVaz / calc.relExt : null
+  const idxConf = calc && calc.preenchidos ? calc.sim / calc.preenchidos : null
+  const assert = calc && calc.sim + calc.nao ? calc.sim / (calc.sim + calc.nao) : null
 
   const exportar = () => {
     if (!calc) return
     baixarCSV(`indicadores_pc392_${hoje()}.csv`, [
       ['Indicadores PC 392', `período: ${textoPeriodo}`], [],
       ['Extensão percorrida (km)', calc.km], ['Vazamentos apontados', calc.vz.length], ['Ligações verificadas', calc.lig],
-      ['Confirmados', calc.sim], ['Não confirmados', calc.nao], ['Vazamentos por km', calc.km ? calc.vz.length / calc.km : ''],
-      ['Confirmados por km', calc.km ? calc.sim / calc.km : ''], ['Assertividade (conf ÷ validados)', calc.sim + calc.nao ? calc.sim / (calc.sim + calc.nao) : ''], [],
+      ['Confirmados (vaz_confirmado = sim)', calc.sim], ['Não confirmados (vaz_confirmado = nao)', calc.nao],
+      ['Índice de vazamento por km (Σ vaz_total ÷ Σ extensao_total dos relatórios)', idxKm ?? ''],
+      ['Índice de vazamento por confirmação (sim ÷ vaz_confirmado preenchido)', idxConf ?? ''], ['Assertividade (sim ÷ (sim + nao))', assert ?? ''], [],
       ['VAZAMENTOS', 'Data', 'Endereço', 'Nº', 'Tipo', 'Visível', 'Validado', 'Situação', 'OS'],
       ...vzVis.map(v => [`EF.VAZ.${v.id}`, dataBR(v.data), v.rua, v.numero, v.tipo, v.visivel, ROT_CONF[v.conf], rot[v.sit], v.os])
     ])
@@ -362,25 +348,7 @@ export const Indicadores = (props: AllWidgetProps<any>) => {
           <p>DV Extremo Norte II · Sabesp · {textoPeriodo}{filtrosAtivos ? ' · filtros ativos' : ''}</p>
         </div>
         <div className='ind-fil'>
-          <div className='ind-f'><span>Período</span>
-            <div className='ind-seg'>{([['tudo', 'Tudo'], ['mes', 'Este mês'], ['30d', '30 dias'], ['ano', 'Este ano'], ['faixa', 'Escolher…']] as Array<[Periodo, string]>).map(([k, t]) =>
-              <button type='button' key={k} className={periodo === k ? 'on' : ''} onClick={() => setPeriodo(k)}>{t}</button>)}</div>
-          </div>
-          {periodo === 'faixa' && <div className='ind-f'><span>De / até</span>
-            <div className='ind-dt'><input type='date' value={de} onChange={e => setDe(e.target.value)} aria-label='De' /><input type='date' value={ate} onChange={e => setAte(e.target.value)} aria-label='Até' /></div>
-          </div>}
-          <div className='ind-f'><span>Tipo de vazamento</span>
-            <div className='ind-seg'>
-              <button type='button' className={!tiposSel.length ? 'on' : ''} onClick={() => setTiposSel([])}>Todos</button>
-              {(base?.tipos || []).slice(0, 8).map(t => <button type='button' key={t.cod || 'ni'} className={tiposSel.includes(t.cod) ? 'on' : ''}
-                onClick={() => setTiposSel(s => s.includes(t.cod) ? s.filter(x => x !== t.cod) : [...s, t.cod])}><i style={{ background: corTipo(t.nome) }} />{t.nome}</button>)}
-            </div>
-          </div>
-          <div className='ind-f'><span>Validado pelo cliente</span>
-            <div className='ind-seg'>{([['todos', 'Todos'], ['sim', 'Sim'], ['nao', 'Não'], ['aguardando', 'Aguardando']] as Array<['todos' | Conf, string]>).map(([k, t]) =>
-              <button type='button' key={k} className={valid === k ? 'on' : ''} onClick={() => setValid(k)}>{t}</button>)}</div>
-          </div>
-          {filtrosAtivos && <button type='button' className='ind-limpa' onClick={() => { setPeriodo('tudo'); setTiposSel([]); setValid('todos'); setDe(''); setAte('') }}>Limpar filtros</button>}
+          <span className='ind-nota' style={{ color: 'rgba(255,255,255,.8)' }}>Filtros: Período, Tipo, Validado pelo cliente e Setor no cabeçalho do app</span>
           <button type='button' className='ind-btn' title='Planilha (CSV) com os indicadores e a lista de vazamentos do filtro' onClick={exportar}><Icone n='baixar' s={14} /> Excel</button>
         </div>
       </div>
@@ -395,13 +363,14 @@ export const Indicadores = (props: AllWidgetProps<any>) => {
                 <div className='ind-k' style={{ '--c': S.total } as any}><span className='ic'>{IC.vaz}</span><div><div className='t'>Vazamentos apontados</div><div className='v'>{fmt(calc.vz.length)}</div><div className='s'>indícios encontrados</div></div></div>
                 <div className='ind-k' style={{ '--c': '#0e7c86' } as any}><span className='ic'>{IC.casa}</span><div><div className='t'>Ligações verificadas</div><div className='v'>{fmt(calc.lig)}</div><div className='s'>soma dos relatórios diários</div></div></div>
                 <div className='ind-k' style={{ '--c': S.confirmado } as any}><span className='ic'>{IC.ok}</span><div><div className='t'>Vazamentos confirmados</div><div className='v'>{fmt(calc.sim)}</div><div className='s'><b style={{ color: T.red }}>⊖ {fmt(calc.nao)}</b> não confirmados · {fmt(calc.vz.length - calc.sim - calc.nao)} aguardando</div></div></div>
-                <div className='ind-k' style={{ '--c': '#7c3aed' } as any}><span className='ic'>{IC.graf}</span><div><div className='t'>Índice de vazamento por km</div><div className='v'>{calc.km ? fmt(calc.vz.length / calc.km, 2) : '—'}</div><div className='s'>apontados ÷ km percorridos</div></div></div>
-                <div className='ind-k' style={{ '--c': '#d97706' } as any}><span className='ic'>{IC.caixa}</span><div><div className='t'>Índice por confirmação</div><div className='v'>{calc.km ? fmt(calc.sim / calc.km, 2) : '—'}</div><div className='s'>confirmados ÷ km percorridos</div></div></div>
-                <div className='ind-k' style={{ '--c': '#15803d' } as any}><span className='ic'>{IC.alvo}</span><div><div className='t'>Assertividade</div><div className='v'>{calc.sim + calc.nao ? `${fmt(calc.sim / (calc.sim + calc.nao) * 100, 0)}%` : '—'}</div><div className='s'>confirmados ÷ validados pelo cliente</div></div></div>
+                <div className='ind-k' style={{ '--c': '#7c3aed' } as any}><span className='ic'>{IC.graf}</span><div><div className='t'>Índice de vazamento por km</div><div className='v'>{idxKm === null ? '—' : fmt(idxKm, 2)}</div><div className='s'>vazamentos ÷ extensão dos relatórios ({fmt(calc.relVaz)} ÷ {fmt(calc.relExt, 0)} km)</div></div></div>
+                <div className='ind-k' style={{ '--c': '#d97706' } as any}><span className='ic'>{IC.caixa}</span><div><div className='t'>Índice de vazamento por confirmação</div><div className='v'>{idxConf === null ? '—' : fmt(idxConf, 2)}</div><div className='s'>confirmados ÷ com validação preenchida ({fmt(calc.sim)} ÷ {fmt(calc.preenchidos)})</div></div></div>
+                <div className='ind-k' style={{ '--c': '#15803d' } as any}><span className='ic'>{IC.alvo}</span><div><div className='t'>Assertividade</div><div className='v'>{assert === null ? '—' : `${fmt(assert * 100, 0)}%`}</div><div className='s'>confirmados ÷ validados pelo cliente</div></div></div>
               </div>
               <div className='ind-leg' style={{ marginTop: -4 }}>
-                <b>Como ler:</b><span>km e ligações seguem só o <b style={{ color: T.text }}>período</b> (não têm tipo nem validação)</span>
-                <span>· os demais seguem todos os filtros</span><span>· "validados" = confirmados + não confirmados</span><span>· o filtro do cabeçalho do app também vale aqui</span>
+                <b>Como ler (mesma lógica do painel antigo):</b><span>extensão, ligações e índice por km seguem só o <b style={{ color: T.text }}>período</b> (vêm dos relatórios e da extensão)</span>
+                <span>· apontados, confirmados, assertividade e índice por confirmação seguem também <b style={{ color: T.text }}>tipo</b> e <b style={{ color: T.text }}>validado pelo cliente</b></span>
+                <span>· "com validação preenchida" inclui registros com o campo em branco ({fmt(calc.preenchidos - calc.sim - calc.nao)}), como no painel antigo</span>
               </div>
 
               <div className='ind-main'>

@@ -2,15 +2,18 @@ import { React, ReactDOM, type AllWidgetProps, DataSourceComponent, type DataSou
 import { T, FONTE, fmt, rest, MESES } from 'widgets/shared-code/pc392'
 import { Icone } from 'widgets/shared-code/ui-pc392'
 
-// Filtro geral do cabeçalho (substitui o widget Filtro nativo): Período, Tipo de vazamento e Regional.
+// Filtro geral do cabeçalho (substitui o widget Filtro nativo): Período, Tipo de vazamento, UVV/VV, Validado pelo cliente e Setor.
+// Mesma lógica do painel antigo (ArcGIS Dashboards): Período vale para todas as camadas (cada uma pelo seu campo de data);
+// Tipo e Validado pelo cliente só nas camadas que têm Local_vaz / vaz_confirmado (vazamentos).
 // Aplica um WHERE em cada data source de useDataSources (camadas e data views) via updateQueryParams.
 // Em cada fonte: campo de data = 1º campo "data_*" de fields; tipo_vaz / regional só se existirem na camada.
 // A escolha vale durante a sessão (sessionStorage): ao abrir o app de novo, volta para "Todo o período".
 
 type Periodo = { tipo: 'tudo' | 'mes' | 'mesAnterior' | '3m' | '12m' | 'ano' | 'pers', de?: string, ate?: string }
 // tipos = Local_vaz (Rede/Ramal/Registro…) · uvv = tipo_vaz (UVV/VV) · regionais = setores (subsetor de abastecimento)
-interface Estado { periodo: Periodo, tipos: string[], uvv: string[], regionais: string[] }
-const VAZIO: Estado = { periodo: { tipo: 'tudo' }, tipos: [], uvv: [], regionais: [] }
+// conf = vaz_confirmado (Validado pelo cliente: sim / nao)
+interface Estado { periodo: Periodo, tipos: string[], uvv: string[], conf: string[], regionais: string[] }
+const VAZIO: Estado = { periodo: { tipo: 'tudo' }, tipos: [], uvv: [], conf: [], regionais: [] }
 const CHAVE = 'pc392_filtro_cabecalho'
 const OC_ID = 'dataSource_2-19905731c2e-layer-12-19905731fb9-layer-13'
 
@@ -53,7 +56,7 @@ function rotuloPeriodo (p: Periodo): string {
 const q = (v: string) => `'${String(v).replace(/'/g, "''")}'`
 const lista = (campo: string, vals: string[]) => vals.length === 1 ? `${campo} = ${q(vals[0])}` : `${campo} IN (${vals.map(q).join(',')})`
 
-function whereDe (e: Estado, campos: { data?: string, tipo: boolean, uvv: boolean, setor?: string, local?: boolean }): string {
+function whereDe (e: Estado, campos: { data?: string, tipo: boolean, uvv: boolean, conf?: boolean, setor?: string, local?: boolean }): string {
   const partes: string[] = []
   const iv = intervalo(e.periodo)
   if (iv && campos.data) {
@@ -63,6 +66,7 @@ function whereDe (e: Estado, campos: { data?: string, tipo: boolean, uvv: boolea
   }
   if (e.tipos.length && campos.tipo) partes.push(lista('Local_vaz', e.tipos))
   if (e.uvv?.length && campos.uvv) partes.push(lista('tipo_vaz', e.uvv))
+  if (e.conf?.length && campos.conf) partes.push(lista('vaz_confirmado', e.conf))
   if (e.regionais.length && campos.setor) partes.push(lista(campos.setor, e.regionais))
   return partes.length ? partes.join(' AND ') : '1=1'
 }
@@ -108,6 +112,7 @@ const CSS = `
 `
 
 const Ic = {
+  ok: <svg viewBox='0 0 16 16' fill='none' strokeWidth='1.6' strokeLinecap='round' strokeLinejoin='round'><path d='M3 8.5l3 3 7-7' /></svg>,
   cal: <svg viewBox='0 0 16 16' fill='none' strokeWidth='1.4' strokeLinecap='round'><rect x='2' y='3' width='12' height='11' rx='2' /><path d='M2 6.5h12M5.5 1.8v2.4M10.5 1.8v2.4' /></svg>,
   gota: <svg viewBox='0 0 16 16' fill='none' strokeWidth='1.4' strokeLinejoin='round'><path d='M8 1.8S3.5 7 3.5 10a4.5 4.5 0 0 0 9 0C12.5 7 8 1.8 8 1.8z' /></svg>,
   pin: <svg viewBox='0 0 16 16' fill='none' strokeWidth='1.4' strokeLinejoin='round'><path d='M8 14.5s4.5-4.2 4.5-8a4.5 4.5 0 0 0-9 0c0 3.8 4.5 8 4.5 8z' /><circle cx='8' cy='6.5' r='1.6' /></svg>,
@@ -153,7 +158,7 @@ const Widget = (props: AllWidgetProps<any>) => {
   const uds: any[] = (props.useDataSources as any) || []
   const dss = React.useRef<Array<DataSource | null>>([])
   const [est, setEst] = React.useState<Estado>(ler)
-  const [aberto, setAberto] = React.useState<null | 'p' | 't' | 'u' | 'r' | 'f'>(null)
+  const [aberto, setAberto] = React.useState<null | 'p' | 't' | 'u' | 'v' | 'r' | 'f'>(null)
   // largura do widget: abaixo de 640px (celular/tablet) vira um botão único "Filtros"
   const raiz = React.useRef<HTMLDivElement>(null)
   const [compacto, setCompacto] = React.useState(false)
@@ -164,7 +169,7 @@ const Widget = (props: AllWidgetProps<any>) => {
     return () => ro.disconnect()
   }, [])
   const [ancora, setAncora] = React.useState<HTMLElement | null>(null)
-  const [ops, setOps] = React.useState<{ tipo: Opcao[] | null, uvv: Opcao[] | null, regional: Opcao[] | null }>({ tipo: null, uvv: null, regional: null })
+  const [ops, setOps] = React.useState<{ tipo: Opcao[] | null, uvv: Opcao[] | null, conf: Opcao[] | null, regional: Opcao[] | null }>({ tipo: null, uvv: null, conf: null, regional: null })
   const [total, setTotal] = React.useState<number | null>(null)
   const [pers, setPers] = React.useState({ de: est.periodo.de || '', ate: est.periodo.ate || '' })
   const estRef = React.useRef(est); estRef.current = est
@@ -178,6 +183,7 @@ const Widget = (props: AllWidgetProps<any>) => {
       data: (u?.fields || []).find((f: string) => /^data_/.test(f)),
       tipo: sch.includes('Local_vaz'), // Rede / Ramal / Registro…
       uvv: sch.includes('tipo_vaz'), // UVV / VV
+      conf: sch.includes('vaz_confirmado'), // Validado pelo cliente
       setor: sch.find((f: string) => /^subsetor_abastecimento/.test(f)) // subsetor_abastecimento(_v|_r)
     }
   }
@@ -216,14 +222,14 @@ const Widget = (props: AllWidgetProps<any>) => {
         return (r.features || []).map((x: any) => String(x.attributes[campo])).filter((v: string) => v.trim()).map((v: string) => ({ valor: v, nome: v }))
       } catch (x) { return [] }
     }
-    const [tipo, uvv, s2, s0, s1] = await Promise.all([
-      um(url, 'Local_vaz'), um(url, 'tipo_vaz'),
+    const [tipo, uvv, conf, s2, s0, s1] = await Promise.all([
+      um(url, 'Local_vaz'), um(url, 'tipo_vaz'), um(url, 'vaz_confirmado'),
       um(url, 'subsetor_abastecimento_v'), um(`${base}/0`, 'subsetor_abastecimento'), um(`${base}/1`, 'subsetor_abastecimento_r')
     ])
     const setores = new Map<string, Opcao>()
     ;[s2, s0, s1].forEach(l => (l || []).forEach(o => { if (!setores.has(o.valor)) setores.set(o.valor, o) }))
     const regional = s2 === null && s0 === null && s1 === null ? null : [...setores.values()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
-    setOps({ tipo, uvv, regional })
+    setOps({ tipo, uvv, conf: conf === null ? null : conf.filter(o => /^(sim|nao|não)$/i.test(o.valor)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')), regional })
   }
 
   const mudar = (e: Estado) => {
@@ -233,7 +239,7 @@ const Widget = (props: AllWidgetProps<any>) => {
   }
   React.useEffect(() => () => clearTimeout(timer.current), [])
 
-  const abrir = (qual: 'p' | 't' | 'u' | 'r' | 'f') => (ev: React.MouseEvent<HTMLButtonElement>) => {
+  const abrir = (qual: 'p' | 't' | 'u' | 'v' | 'r' | 'f') => (ev: React.MouseEvent<HTMLButtonElement>) => {
     if (aberto === qual) { setAberto(null); return }
     setAncora(ev.currentTarget); setAberto(qual)
     if (qual === 'p') setPers({ de: est.periodo.de || '', ate: est.periodo.ate || '' })
@@ -248,9 +254,10 @@ const Widget = (props: AllWidgetProps<any>) => {
     return `${sel.length} selecionados`
   }
   const uvvSel = est.uvv || []
-  const ativo = est.periodo.tipo !== 'tudo' || est.tipos.length > 0 || uvvSel.length > 0 || est.regionais.length > 0
+  const confSel = est.conf || []
+  const ativo = est.periodo.tipo !== 'tudo' || est.tipos.length > 0 || uvvSel.length > 0 || confSel.length > 0 || est.regionais.length > 0
   const semRegional = ops.regional === null
-  const nAtivos = (est.periodo.tipo !== 'tudo' ? 1 : 0) + (est.tipos.length ? 1 : 0) + (uvvSel.length ? 1 : 0) + (est.regionais.length ? 1 : 0)
+  const nAtivos = (est.periodo.tipo !== 'tudo' ? 1 : 0) + (est.tipos.length ? 1 : 0) + (uvvSel.length ? 1 : 0) + (confSel.length ? 1 : 0) + (est.regionais.length ? 1 : 0)
 
   return (
     <div className='jimu-widget fpc' ref={raiz}>
@@ -283,6 +290,11 @@ const Widget = (props: AllWidgetProps<any>) => {
           <span className='k'>UVV/VV</span><span className='v'>{nomes(ops.uvv, uvvSel, 'Todos')}</span>{Ic.seta}
         </button>
       )}
+      {ops.conf !== null && (
+        <button type='button' className={`fpc-ch ${confSel.length ? 'on' : ''}`} onClick={abrir('v')} title='Validado pelo cliente (vaz_confirmado): Sim / Não'>
+          {Ic.ok}<span className='k'>Validado</span><span className='v'>{nomes(ops.conf, confSel, 'Todos')}</span>{Ic.seta}
+        </button>
+      )}
       <button type='button' className={`fpc-ch ${est.regionais.length ? 'on' : ''}`} onClick={abrir('r')} disabled={semRegional}
         title={semRegional ? 'As camadas não têm o campo "Subsetor de abastecimento"' : 'Setor (subsetor de abastecimento): Santana, Freguesia do Ó, Pirituba…'}>
         {Ic.pin}<span className='k'>Setor</span><span className='v'>{semRegional ? 'indisponível' : nomes(ops.regional, est.regionais, 'Todos')}</span>{Ic.seta}
@@ -309,6 +321,11 @@ const Widget = (props: AllWidgetProps<any>) => {
             <div className='fpc-hr' />
             <div className='fpc-tit'>UVV / VV</div>
             <Multi opcoes={ops.uvv || []} sel={uvvSel} vazioTxt='Todos' onChange={v => mudar({ ...est, uvv: v })} />
+          </>}
+          {ops.conf !== null && <>
+            <div className='fpc-hr' />
+            <div className='fpc-tit'>Validado pelo cliente</div>
+            <Multi opcoes={ops.conf || []} sel={confSel} vazioTxt='Todos' onChange={v => mudar({ ...est, conf: v })} />
           </>}
           {!semRegional && <>
             <div className='fpc-hr' />
@@ -349,6 +366,12 @@ const Widget = (props: AllWidgetProps<any>) => {
         <Pop ancora={ancora} fechar={fechar}>
           <div className='fpc-tit'>UVV / VV</div>
           <Multi opcoes={ops.uvv || []} sel={uvvSel} vazioTxt='Todos' onChange={v => mudar({ ...est, uvv: v })} />
+        </Pop>
+      )}
+      {aberto === 'v' && ancora && (
+        <Pop ancora={ancora} fechar={fechar}>
+          <div className='fpc-tit'>Validado pelo cliente</div>
+          <Multi opcoes={ops.conf || []} sel={confSel} vazioTxt='Todos' onChange={v => mudar({ ...est, conf: v })} />
         </Pop>
       )}
       {aberto === 'r' && ancora && (
