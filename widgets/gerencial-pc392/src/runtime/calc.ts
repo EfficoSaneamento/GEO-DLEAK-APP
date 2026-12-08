@@ -34,6 +34,21 @@ export interface VazLinha { id: number, data: number | null, rua: string, chaveR
 /** chave de agrupamento de rua: sem acento, maiúsculas, espaços simples ('' = rua não informada) */
 export const chaveRua = (v: any) => vazio(v) ? '' : String(v).trim().replace(/\s+/g, ' ').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase()
 
+/** nome da rua sem numeração nem complemento ("Rua X 56, Lote 20" → "RUA X"; hífen e ponto viram espaço) */
+export function baseRua (v: any): string {
+  const t = chaveRua(v).split(',')[0].replace(/[-.]/g, ' ').replace(/'/g, '').split(' ').filter(Boolean)
+  while (t.length > 2 && /\d/.test(t[t.length - 1])) t.pop()
+  return t.length >= 2 ? t.join(' ') : chaveRua(v)
+}
+/** semelhança entre dois nomes (Dice dos pares de letras, 0 a 1) */
+export function parecido (a: string, b: string): number {
+  const pares = (x: string) => { const y = x.replace(/ /g, ''); const m = new Map<string, number>(); for (let i = 0; i < y.length - 1; i++) { const p = y.slice(i, i + 2); m.set(p, (m.get(p) || 0) + 1) } return m }
+  const A = pares(a); const B = pares(b); let na = 0; let nb = 0; let comum = 0
+  A.forEach(v => { na += v }); B.forEach(v => { nb += v })
+  A.forEach((v, p) => { comum += Math.min(v, B.get(p) || 0) })
+  return na && nb ? 2 * comum / (na + nb) : 0
+}
+
 /** Um relatório de campo (camada RELATÓRIOS) com os vazamentos apontados nele (OCORRÊNCIAS.parentglobalid = globalid) */
 export interface RelatorioLinha {
   id: number // objectid = número do relatório
@@ -234,16 +249,25 @@ export function calcular (oc: Fonte, rel: Fonte, ext: Fonte): Resumo {
   // vazamentos por rua (setor = o mais frequente na rua; planta vazia herda a do relatório)
   const ruasM = new Map<string, RuaLinha & { _s: Map<string, number>, _r: Set<string>, _p: Set<string>, _e: Set<number> }>()
   // km/ligações da rua = trechos da camada de ruas percorridas (endereco) ligados à rua do vazamento:
-  // mesmo endereço (com numeração) em qualquer relatório, ou mesma rua (sem numeração) no relatório em que o vazamento foi apontado
-  const semNum = (v: any) => chaveRua(v).replace(/[\s\d\-,/]+$/, '').trim()
-  const extExato = new Map<string, number[]>(); const extRel = new Map<string, number[]>()
+  // mesmo endereço (com numeração) em qualquer relatório, ou a mesma rua no relatório em que o vazamento foi apontado:
+  // nome sem numeração/complemento e, se não houver igual, o mais parecido do relatório (grafia: Av/Avenida, Souza/Sousa, Zumkeller/Zunkeller…)
+  const extExato = new Map<string, number[]>(); const extRel = new Map<string, Map<string, number[]>>()
   const poe = (m: Map<string, number[]>, k: string, i: number) => { const a = m.get(k); if (a) a.push(i); else m.set(k, [i]) }
   if (tem(ext, 'endereco')) {
     ext.linhas.forEach((l, i) => {
       if (vazio(l.endereco)) return
       poe(extExato, chaveRua(l.endereco), i)
-      if (!vazio(l.parentglobalid)) poe(extRel, `${guid(l.parentglobalid)}|${semNum(l.endereco)}`, i)
+      if (vazio(l.parentglobalid)) return
+      const g = guid(l.parentglobalid); if (!extRel.has(g)) extRel.set(g, new Map())
+      poe(extRel.get(g), baseRua(l.endereco), i)
     })
+  }
+  const trechosDoRel = (pg: any, end: any): number[] => {
+    const m = extRel.get(guid(pg)); if (!m) return []
+    const b = baseRua(end); if (m.has(b)) return m.get(b)
+    let melhor = ''; let nota = 0
+    m.forEach((_, c) => { const d = parecido(b, c); if (d > nota) { nota = d; melhor = c } })
+    return nota >= 0.8 ? m.get(melhor) : []
   }
   if (tem(oc, 'endereco_vaz')) {
     oc.linhas.forEach(l => {
@@ -261,7 +285,7 @@ export function calcular (oc: Fonte, rel: Fonte, ext: Fonte): Resumo {
       if (temVinculo && !vazio(l.parentglobalid)) x._r.add(guid(l.parentglobalid))
       if (!vazio(l.endereco_vaz)) {
         (extExato.get(chaveRua(l.endereco_vaz)) || []).forEach(i => x._e.add(i))
-        if (!vazio(l.parentglobalid)) (extRel.get(`${guid(l.parentglobalid)}|${semNum(l.endereco_vaz)}`) || []).forEach(i => x._e.add(i))
+        if (!vazio(l.parentglobalid)) trechosDoRel(l.parentglobalid, l.endereco_vaz).forEach(i => x._e.add(i))
       }
       const pl = !vazio(l.planta_v) ? String(l.planta_v).trim() : (temVinculo ? porGuid.get(guid(l.parentglobalid))?.planta || '' : ''); if (pl) x._p.add(pl.toUpperCase())
     })
